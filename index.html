@@ -94,7 +94,7 @@
 
 <link rel="stylesheet" href="css/base.css?v=7">
 <script src="js/analytics.js?v=5" defer></script>
-<link rel="stylesheet" href="css/home.css?v=17">
+<link rel="stylesheet" href="css/home.css?v=18">
 <link rel="stylesheet" href="css/burger.css?v=3">
 </head>
 <body>
@@ -529,20 +529,23 @@
           <a href="#visita" class="btn btn-clay" data-umami-event="como-llegar">Pásate a jugar
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
-          <a href="woodpetankers-juego.html" class="btn btn-ghost" data-umami-event="jugar-woodpetankers">Juega a Woodpetanker's
+          <a href="woodpetankers-juego.html" class="btn btn-ghost petanca-cta-game" data-umami-event="jugar-woodpetankers">Juega a Woodpetanker's
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
-          <span class="petanca-schedule"><strong>Mié–Dom</strong><span>desde las 12:00</span></span>
         </div>
+        <p class="petanca-hours">
+          <span class="petanca-badge">Pista propia</span>
+          <span class="petanca-schedule"><strong>Mié–Dom</strong><span>desde las 12:00</span></span>
+        </p>
       </div>
 
       <a class="petanca-visual petanca-game reveal" style="--delay: .2s;" href="woodpetankers-juego.html" data-umami-event="jugar-woodpetankers">
-        <img src="img/woodpetankers-1000.webp" srcset="img/woodpetankers-600.webp 600w, img/woodpetankers-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 560px" alt="Juan y los jugadores del barrio en la pista de Woodpetanker's, la petanca 3D de Woodpecker's" width="1000" height="728" loading="lazy" decoding="async">
-        <span class="petanca-badge">Pista propia</span>
+        <span class="petanca-game-shot"><img src="img/woodpetankers-1000.webp" srcset="img/woodpetankers-600.webp 600w, img/woodpetankers-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 560px" alt="Juan y los jugadores del barrio en la pista de Woodpetanker's, la petanca 3D de Woodpecker's" width="1000" height="728" loading="lazy" decoding="async"></span>
         <span class="petanca-game-body">
-          <em class="petanca-game-tag">Nuevo · Juego 3D</em>
+          <span class="petanca-game-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+          <em class="petanca-game-tag">Nuevo juego en 3D</em>
           <strong>Woodpetanker's</strong>
-          <span>Elige jugador, apunta y gana la mène en nuestra pista. Gratis, también en el móvil.</span>
+          <span class="petanca-game-desc">Elige jugador, apunta y gana la mène en nuestra pista. Gratis, también en el móvil.</span>
           <span class="petanca-game-cta">Jugar ahora <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
         </span>
       </a>
@@ -573,6 +576,7 @@
       <div class="gallery-item g5"><img src="img/cds_g5.webp" alt="Cajón lleno de cintas y discos de música del bar" loading="lazy" decoding="async" width="800" height="700" /></div>
       <div class="gallery-item g6"><img src="img/chupitos_g6.webp" alt="Grupo de amigas brindando con chupitos" loading="lazy" decoding="async" width="1400" height="640" /></div>
     </div>
+    <p class="gallery-hint">Toca una foto para verla entera.</p>
   </div>
 </section>
 
