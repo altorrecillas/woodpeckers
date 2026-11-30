@@ -1,0 +1,31 @@
+{
+  "name": "Woodpetanker's · Petanca 3D del Woodpecker's",
+  "short_name": "Woodpetanker's",
+  "description": "La petanca 3D del Woodpecker's Gavà: tria jugador del barri i guanya la mène.",
+  "lang": "ca",
+  "id": "woodpetankers-juego.html",
+  "start_url": "woodpetankers-juego.html",
+  "scope": "woodpetankers",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#0e0a08",
+  "theme_color": "#0e0a08",
+  "icons": [
+    {
+      "src": "../img/woodpetankers-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../img/woodpetankers-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

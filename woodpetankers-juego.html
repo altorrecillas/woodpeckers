@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e0a08" />
+<meta name="description" content="Woodpetanker's, la petanca 3D de Woodpecker's Gavà: elige jugador del barrio y gana la mène en una réplica de nuestra pista. Gratis y desde el móvil." />
+<meta property="og:title" content="Woodpetanker's · Petanca 3D de Woodpecker's Gavà" />
+<meta property="og:description" content="Seis jugadores del barrio, una pista de verdad y una sola pregunta: ¿quién deja la bola más cerca del boliche?" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://woodpeckers.es/woodpetankers-juego.html" />
+<meta property="og:image" content="https://woodpeckers.es/img/og-es.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:locale:alternate" content="ca_ES" />
+<meta property="og:site_name" content="Woodpecker's Gavà" />
+<link rel="canonical" href="https://woodpeckers.es/woodpetankers-juego.html" />
+<link rel="alternate" hreflang="es" href="https://woodpeckers.es/woodpetankers-juego.html" />
+<link rel="alternate" hreflang="ca" href="https://woodpeckers.es/ca/woodpetankers-juego.html" />
+<link rel="alternate" hreflang="x-default" href="https://woodpeckers.es/woodpetankers-juego.html" />
+<title>Woodpetanker's · Petanca 3D de Woodpecker's Gavà</title>
+
+<link rel="icon" href="img/woodpetankers-icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="img/woodpetankers-icon-192.png" />
+<link rel="manifest" href="woodpetankers.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Woodpetanker's" />
+
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="stylesheet" href="css/base.css?v=7">
+<link rel="stylesheet" href="css/petanca3d.css?v=7">
+<script src="js/analytics.js?v=5" defer></script>
+</head>
+<body class="p3d-body">
+
+<a class="skip-link" href="#ui">Saltar al juego</a>
+
+<section class="p3d-stage" aria-label="Pista de petanca en 3D"><canvas id="p3dCanvas" tabindex="0" aria-label="Pista de petanca en 3D. Arrastra sobre la pista para apuntar y dar fuerza, y suelta para lanzar."></canvas></section>
+
+<header class="p3d-top">
+  <a href="woodpetankers.html" class="brand p3d-brand" aria-label="Woodpetanker's"><img class="brand-mark" src="img/woodpetankers-escudo-128.webp" alt="" width="44" height="44"></a>
+  <span class="p3d-tag">Woodpetanker's</span>
+  <div class="lang-switch"><a href="woodpetankers-juego.html" lang="es" hreflang="es" title="Castellano" aria-label="ES, Castellano" aria-current="true">ES</a><a href="ca/woodpetankers-juego.html" lang="ca" hreflang="ca" title="Català" aria-label="CA, Català" data-umami-event="cambiar-idioma" data-umami-event-idioma="ca">CA</a></div>
+  <button class="p3d-icon" id="p3dSound" type="button" aria-label="Sonido" aria-pressed="true">
+    <svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+  </button>
+    <button class="p3d-icon" id="p3dFull" type="button" aria-label="Pantalla completa" aria-pressed="false" hidden>
+    <svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+  </button>
+  <a class="p3d-exit" href="woodpetankers.html">← Volver a la web</a>
+</header>
+
+<main id="ui"></main>
+<div class="p3d-toast" id="p3dToast" role="status" aria-live="polite"></div>
+
+<div class="p3d-loading" id="p3dLoading">
+  <img src="img/woodpetankers-escudo-320.webp" alt="" width="140" height="140">
+  <p>Preparando la pista…</p>
+</div>
+
+<noscript><p style="position:fixed;inset:auto 1rem 1rem;z-index:60;background:#221814;padding:1rem;border-radius:12px">Este juego necesita JavaScript. <a href="woodpetankers.html">Volver a la web</a>.</p></noscript>
+
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<script type="module" src="js/petanca3d/main.js?v=9"></script>
+</body>
+</html>

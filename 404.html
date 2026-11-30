@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e0a08" />
+<meta name="description" content="La página que buscas no existe. Vuelve a Woodpecker's Gavà y descubre las mejores hamburguesas del barrio." />
+<meta name="robots" content="noindex, nofollow" />
+<title>404 · Página no encontrada · Woodpecker's Gavà</title>
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<!-- Rutas absolutas: el 404 puede mostrarse bajo cualquier URL profunda -->
+<link rel="stylesheet" href="/css/base.css?v=7">
+<script src="/js/analytics.js?v=5" defer></script>
+<style>
+.notfound {
+  min-height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 4rem 1.25rem;
+  position: relative; overflow: hidden;
+}
+.notfound::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(123,228,149,.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(123,228,149,.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+.notfound-inner { position: relative; z-index: 1; max-width: 640px; }
+.notfound-code {
+  font-family: var(--font-display); font-weight: 800; font-stretch: 75%;
+  font-size: clamp(6rem, 24vw, 12rem); line-height: .9; letter-spacing: -.04em;
+  background: linear-gradient(135deg, var(--mustard), var(--ketchup));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.notfound-tag {
+  font-family: var(--font-pixel); color: var(--pixel);
+  letter-spacing: .25em; font-size: clamp(1rem, 3vw, 1.3rem);
+  text-shadow: 0 0 12px var(--pixel-glow);
+  animation: nfblink 1.4s step-end infinite;
+}
+@keyframes nfblink { 50% { opacity: 0; } }
+.notfound h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); margin-top: 1.2rem; }
+.notfound p { color: var(--cream-dim); margin-top: 1rem; font-size: 1rem; line-height: 1.7; max-width: 460px; margin-inline: auto; }
+.notfound-cta { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
+@media (max-width: 640px) {
+  .notfound-cta { flex-direction: column; align-items: stretch; }
+  .notfound-cta .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notfound-tag { animation: none; }
+}
+.notfound p.notfound-ca { margin-top: .9rem; font-size: .92rem; color: var(--cream-dim); }
+.notfound-ca a { color: var(--mustard); text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<main class="notfound">
+  <div class="notfound-inner">
+    <div class="notfound-code" aria-hidden="true">404</div>
+    <p class="notfound-tag">GAME OVER · INSERT COIN</p>
+    <h1>Esta página se la comió el pájaro.</h1>
+    <p>La dirección que buscas no existe o se ha movido. Pero no te vayas con hambre: la casa sigue abierta y la plancha, caliente.</p>
+    <p class="notfound-ca" lang="ca">Aquesta pàgina se l'ha menjada l'ocell. L'adreça que busques no existeix o s'ha mogut. <a href="/ca/">Torna a l'inici en català</a>.</p>
+    <div class="notfound-cta">
+      <a href="/" class="btn btn-primary" data-umami-event="404-inicio">Volver al inicio
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
+      </a>
+      <a href="/carta.html" class="btn btn-ghost">Ver la carta</a>
+      <a href="/arcade.html" class="btn btn-ghost">Jugar un rato</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

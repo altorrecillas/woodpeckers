@@ -1,0 +1,38 @@
+# Imágenes de trabajo que no se publican (pesan ~20 MB)
+img/_unused/
+img/old/
+
+# Archivos del sistema y de editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.dropbox
+.dropbox.attr
+
+# temporales del generador de jugadores
+tools/_mhtmp/
+
+# cara de Juan: fotos personales, depuración y dependencias (no se publican)
+tools/juanface/photos/
+tools/juanface/_debug/
+tools/juanface/node_modules/
+tools/juanface/*.task
+tools/juanface/_mh_render.*
+tools/juanface/juan_dump.npz
+tools/juanface/package*.json
+# cara de Juan: copias de trabajo y puntos faciales (datos derivados de sus fotos; se regeneran con lm.mjs)
+tools/juanface/photos*.json
+tools/juanface/juan_skin_*.jpg
+tools/juanface/juan_fit_*.npz
+
+# Python y Node
+__pycache__/
+*.pyc
+node_modules/
+
+# cara de Juan: textura y ajuste derivados de sus fotos. El juego usa models/juan.glb; estos dos archivos
+# solo hacen falta para regenerarlo y se quedan en local.
+tools/juanface/juan_skin.jpg
+tools/juanface/juan_fit.npz
