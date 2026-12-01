@@ -36,6 +36,11 @@ h1 span:nth-child(even){color:#d21f1f}
 .dos div{padding:12px 14px;display:flex;flex-direction:column;line-height:1.1;border:4px solid #141414}.dos .n{background:#141414;color:#efe6d2}
 .dos b{font-weight:400;font-size:56px;line-height:.95}.dos span{font-weight:600;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase}.dos em{font-style:normal;font-size:30px;line-height:1.1}
 .pie{margin-top:auto;padding:14px 22px 16px;background:#141414;color:#efe6d2;display:flex;flex-direction:column;gap:2px;font-size:15.5px}.pie b{font-weight:400;font-size:25px;letter-spacing:.06em;line-height:1.1}
+.ft{margin:0;flex:none;align-self:stretch}.ft,.ft *,.tr,.tr *{box-sizing:border-box}.ft img,.tr img{display:block;width:100%;height:100%;object-fit:cover}.tr{display:flex;flex:none;align-self:stretch}.tr span{display:block;flex:1;min-width:0;overflow:hidden}.ft.cx{align-self:center;margin-left:auto;margin-right:auto}
+.ct{position:relative;height:204px;overflow:hidden;background:#141414;clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
+.ct img{filter:grayscale(1) contrast(1.35) brightness(1.15);object-position:50% 16%}
+.ct::after{content:"";position:absolute;right:0;top:0;width:46%;height:100%;background:#d21f1f;mix-blend-mode:multiply;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%)}
+.p{height:1500px}
 </style>
 </head>
 <body>
@@ -47,6 +52,7 @@ h1 span:nth-child(even){color:#d21f1f}
 <div class="sub">Hamburguesería y bar de tapas</div>
 </div>
 <h1><span style="font-size:46px">¡Posiblemente</span><span style="font-size:55px">las mejores</span><span style="font-size:50px">hamburguesas</span><span style="font-size:60px">del mundo!</span></h1>
+<figure class="ft ct"><img src="../../img/hero.webp" alt="Fachada de Woodpecker's, con su toldo azul y el rótulo iluminado" width="1373" height="1145"></figure>
 <div class="ro" id="carta"><b>Nº 11, LA MÁS FAMOSA</b><p>Doble con beicon, lomo, tomate, lechuga, queso, jamón dulce y tortilla</p><em class="be">11,50 €</em></div>
 <a class="cta be" href="#carta"><span>VER LA CARTA</span><i><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></i></a>
 <div class="dos"><div class="n"><b class="be">Nº 6</b><span>La más pedida</span><em class="be" style="color:#ff5a4d">5,80 €</em></div><div><b class="be">Nº 1</b><span>Con queso</span><em class="be" style="color:#d21f1f">4,50 €</em></div>

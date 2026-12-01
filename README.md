@@ -46,6 +46,9 @@ Para decidir si se cambia el aspecto de la web. No está enlazada desde ninguna 
 - `disenos/muestras/NN-nombre.html` — cada muestra (01–56), una página suelta de 390 px de ancho con textos y precios reales.
   Son HTML normal: se pueden retocar a mano. **Cargan sus tipografías de Google Fonts** (el resto de la web no lo hace);
   la que se elija se alojará aquí como las demás.
+- Todas las muestras llevan las fotos de la web (la fachada del héroe y, en muchas, fotos de la galería), cada una tratada con el estilo de su
+  diseño. Las cogen de `img/`, así que esa carpeta tiene que subirse también; `disenos/muestras/fotos/` guarda cuatro versiones especiales de la
+  fachada (pixelada, de tique, de terminal y de 16 colores). El alto de cada muestra varía y el selector lo conoce.
 - `disenos/miniaturas/` — las imágenes de la lista. `disenos/tipografias.html` — la comparativa de cinco tipografías.
 - Enlaza también con el diseño actual y con la prueba real `pizarra.html`.
 

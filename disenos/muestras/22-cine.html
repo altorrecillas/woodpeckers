@@ -13,10 +13,15 @@ html{background:#1c1c1c}
 body{margin:0;display:flex;justify-content:center}
 body>div{flex:none}
 a{color:inherit;text-decoration:none}
+.ft{margin:0;flex:none;align-self:stretch}.ft,.ft *,.tr,.tr *{box-sizing:border-box}.ft img,.tr img{display:block;width:100%;height:100%;object-fit:cover}.tr{display:flex;flex:none;align-self:stretch}.tr span{display:block;flex:1;min-width:0;overflow:hidden}.ft.cx{align-self:center;margin-left:auto;margin-right:auto}
+.pan{position:relative;height:200px;border:6px solid #2a2332;border-radius:8px;overflow:hidden;background:#000}.pan img{object-position:50% 16%}
+.pan::before,.pan::after{content:"";position:absolute;z-index:1;top:0;bottom:0;width:26px;background:repeating-linear-gradient(90deg,#8f1712 0,#c2241d 7px,#8f1712 13px)}
+.pan::before{left:0}.pan::after{right:0}
+.tr22{gap:8px}.tr22 span{height:98px;border:5px solid #fff7df}
 </style>
 </head>
 <body>
-<div style="width: 390px; height: 1280px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; background: radial-gradient(ellipse at 50% 8%, #3a1f2e, #100c16 55%); color: #fff7df; font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif">
+<div style="width: 390px; height: 1618px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; background: radial-gradient(ellipse at 50% 8%, #3a1f2e, #100c16 55%); color: #fff7df; font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif">
 
 <div style="padding: 10px 14px; border: 4px solid #ffd76a; border-radius: 18px; background: #c2241d; box-shadow: 0 0 26px rgba(255,215,106,.45); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
 <div aria-hidden="true" style="align-self: stretch; height: 14px; background-image: radial-gradient(circle, #fff3c4 3px, #ffd76a 4.5px, transparent 5.5px); background-size: 20px 14px; background-position: center"></div>
@@ -32,6 +37,7 @@ a{color:inherit;text-decoration:none}
 <span>DEL MUNDO!</span>
 </h1>
 
+<figure class="ft pan"><img src="../../img/hero.webp" alt="Fachada de Woodpecker's, con su toldo azul y el rótulo iluminado" width="1373" height="1145"></figure>
 <div id="carta" style="display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 1; letter-spacing: .2em; color: #ffd76a">
 <span style="flex: 1; height: 2px; background: #ffd76a"></span>
@@ -72,6 +78,7 @@ a{color:inherit;text-decoration:none}
 </div>
 </div>
 
+<div class="tr tr22" role="group" aria-label="Fotos del bar"><span><img src="../../img/tapas_g1.webp" alt="Mesa llena de tapas: mejillones, gambas, patatas, alitas y carne" width="1200" height="840"></span><span><img src="../../img/navidad_g3.webp" alt="Amigos con gorros de Navidad brindando en la barra" width="800" height="620"></span><span><img src="../../img/feature_bg.webp" alt="Hamburguesa con lechuga, tomate, queso y beicon" width="1400" height="875"></span></div>
 <a href="#carta" style="display: flex; align-items: center; justify-content: center; gap: 12px; height: 58px; border: 3px solid #ffd76a; border-radius: 999px; background: #c2241d; font-size: 27px; line-height: 1; letter-spacing: .1em; padding-top: 2px; box-sizing: border-box">VER LA CARTA
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
 </a>
