@@ -183,7 +183,7 @@ function screenTitle() {
   for (const id in CH) CH[id].root.visible = false;
   placeChar(CH.juan, -0.45, 6.4, 0.5, 'hero'); placeChar(CH.rosi, 0.45, 6.2, -0.5, 'think');
   CH.rosi.root.visible = true;
-  seat(CH.toni, BENCH_SEATS[0]); seat(CH.pep, BENCH_SEATS[1]);
+  seat(CH.toni, BENCH_SEATS[0]); seat(CH.ramon, BENCH_SEATS[1]);
   cam.orbit = { c: V3(0, 0, 2.5), r: 8.5, h: 3.4, a0: 0.42, amp: 0.38, speed: 0.12, look: V3(0, 0.7, 2.2) }; cam.k = 1.2;
   show(`<section class="p3d-screen p3d-title">
       <div class="p3d-title-box">

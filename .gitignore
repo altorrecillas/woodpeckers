@@ -36,3 +36,18 @@ node_modules/
 # solo hacen falta para regenerarlo y se quedan en local.
 tools/juanface/juan_skin.jpg
 tools/juanface/juan_fit.npz
+
+# cara de Ramón: fotos personales, depuración, enlaces a las herramientas de Juan y datos derivados de sus fotos (no se publican).
+# El juego usa models/ramon.glb; ramon_skin.jpg y ramon_fit.npz solo hacen falta para regenerarlo y se quedan en local.
+tools/ramonface/photos/
+tools/ramonface/_debug/
+tools/ramonface/node_modules
+tools/ramonface/*.task
+tools/ramonface/lm.html
+tools/ramonface/lm.mjs
+tools/ramonface/raster.py
+tools/ramonface/_mh_render.*
+tools/ramonface/ramon_dump.npz
+tools/ramonface/photos*.json
+tools/ramonface/ramon_skin*.jpg
+tools/ramonface/ramon_fit*.npz

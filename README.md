@@ -10,7 +10,7 @@ Se publica con **GitHub Pages** en el dominio **woodpeckers.es**, en castellano 
 | `index.html` | Portada (solo muestra algunos platos destacados) |
 | `carta.html` | **Carta completa**: 163 platos con precios, buscador, categorías, hamburguesas en fichas numeradas y «favoritas» con foto |
 | `arcade.html` | Recreativos: cuatro juegos propios (La Serpiente, El Almacén, El Carpintero y Rompemuros); ver más abajo |
-| `woodpetankers.html` | **Web del equipo de petanca Woodpetanker's** (escudo, club, juego, plantilla «próximamente»); estilos en `css/equipo.css` |
+| `woodpetankers.html` | **Web del equipo de petanca Woodpetanker's** (escudo, club, juego, plantilla con los cuatro equipos); estilos en `css/equipo.css` |
 | `woodpetankers-juego.html` | El **juego 3D** del equipo (ver más abajo); `woodpetankers.webmanifest` permite instalarlo como app |
 | `sw.js` | Caché del juego: guarda en el móvil los modelos 3D y el motor para que la segunda visita cargue al instante. No toca el resto de la web. **Al cambiar un modelo o Three.js, sube `VERSION`** |
 | `petanca.html` | Solo redirige a `woodpetankers.html` (la web del equipo): era la antigua petanca 2D y así no se rompen los enlaces que ya circulan |
@@ -161,8 +161,10 @@ ni mayúsculas; en el móvil, la lupa de la barra de categorías sube al buscado
 ## Woodpetanker's: el equipo (`woodpetankers.html`) y su juego 3D (`woodpetankers-juego.html`)
 
 El escudo del equipo está en `img/woodpetankers-escudo-{128,320,640}.webp` (fondo transparente) e `img/woodpetankers-icon-{192,512}.png` (icono de app).
-La web del equipo es deliberadamente básica: para añadir jugadores, resultados o calendario, sustituye las tres tarjetas «Próximamente»
-de la sección `#plantilla` (en castellano y en catalán). Todo lo que sigue se refiere al juego.
+La web del equipo es deliberadamente básica. La sección `#plantilla` lista los cuatro equipos (Black, Red, Gold y Blue, de la AV Can Tintorer)
+con sus jugadores por nombre e inicial del apellido; quien capitanea va primero con la etiqueta «Capitán/Capitana». Para cambiar un jugador,
+edita la lista del equipo en `woodpetankers.html` y en `ca/woodpetankers.html`. Resultados y calendario siguen como «Próximamente»: cuando
+haya datos, sustituye esas dos tarjetas (en castellano y en catalán). Todo lo que sigue se refiere al juego.
 
 Juego en 3D con [Three.js](https://threejs.org) r170, alojado en `js/vendor/` (licencia MIT en `js/vendor/three-LICENSE.txt`).
 El código está en `js/petanca3d/`:
@@ -171,16 +173,47 @@ El código está en `js/petanca3d/`:
 |---|---|
 | `main.js` | Pantallas (portada, selección, VS, marcador, resultados), turnos, cámara, puntería y CPU |
 | `world.js` | La pista y su entorno, modelados a partir de fotos reales (texturas en `img/petanca3d/`) |
-| `characters.js` | Carga de los seis jugadores (Juan, Rosi, Toni, Marta, Pep y Dani), poses, retargeting y retratos |
+| `characters.js` | Carga de los seis jugadores (Juan, Rosi, Toni, Marta, Ramón y Dani), poses, retargeting y retratos |
 | `physics.js` | Vuelo, caída en la grava, rodadura, choques, tablas y predicción de tiro |
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
 | `i18n.js` | Textos en castellano y catalán, y biografías de los personajes |
 
 **Jugadores.** Son personas 3D realistas generadas con **MakeHuman** (la extensión MPFB de Blender): malla humana completa con piel,
-ojos, cejas, pestañas, dientes, pelo y ropa, y el esqueleto *game_engine* de 53 huesos. Están en `models/*.glb` (unos 2 MB cada uno).
-Juan está modelado a partir de sus fotos: cara redonda, cejas pobladas, perilla con bigote, ojos marrones, camiseta negra con
-«EL PUTO AMO» en el pecho y «JUAN» en la espalda (el estampado lo dibuja el juego sobre la textura, en `characters.js`).
+ojos, cejas, pestañas, dientes, pelo y ropa, y el esqueleto *game_engine* de 53 huesos. Están en `models/*.glb` (1-1,5 MB cada uno).
+Juan está modelado a partir de sus fotos: cara redonda, cejas pobladas, perilla con bigote y ojos marrones. El 01-12-2026 se le
+afinó un poco la cara (menos volumen de cabeza y mejillas, menos papada y algo de pómulo: `targets` y `weight` de su ficha); su
+textura y su ajuste a las fotos no cambiaron.
 
+- **Sudadera del equipo:** los seis llevan la sudadera con capucha granate de Woodpetanker's con el escudo pequeño en el lado del
+  corazón. En MakeHuman no hay sudaderas, así que la crea `make_hoodie` (`tools/mkchars.py`), con los ajustes en `HOODIE`
+  (color, cordones y escudo): cuerpo y mangas salen de la piel de cada uno (recortada por el bajo, el escote y los puños,
+  separada como tela, suavizada y siempre por fuera del cuerpo y del pantalón), con los pesos de los huesos del cuerpo, así que
+  se dobla con las animaciones; canalé en puños y bajo, bolsillo canguro, cuello, capucha bajada sobre la espalda (con su costura
+  central y el borde pespunteado), cordones y el escudo en un parche aparte para que se vea nítido (en `characters.js` va en
+  `CUTOUT` para recortar su contorno). La parte de arriba de la ropa que llevaban se quita (se queda el pantalón, la falda o las
+  mallas). Para generar un jugador sin sudadera: `NOHOODIE=1 blender -b --python tools/mkchars.py -- models <nombre>`.
+  Los estampados de camiseta que dibujaba el juego («EL PUTO AMO» de Juan, «RAMÓN») ya no se usan; `paintPrint` sigue en
+  `characters.js` por si se quiere poner un nombre en la espalda.
+
+- **Ramón** (capitán de Woodpetanker's Black, desde el 01-12-2026 en lugar de Pep, que era inventado; su modelo está en
+  `woodpeckers_backup_2026-11-14/retirado_2026-12-01_pep/`) también sale de sus fotos, con el mismo método que Juan, en
+  `tools/ramonface/`: cara ancha, barba entera oscura con canas en la barbilla, calvo con los lados rapados y su gorra. `fit.py` combina tres fotos: `ramon_a.jpg` (neutra, manda en la
+  textura, la boca y los ojos; se descarta la barra del visor del móvil), `ramon_b.jpg` (de frente, sonriendo: forma y el lado
+  que la neutra no ve) y `ramon_c.jpg` (de tres cuartos: profundidad; tiene sol en una mejilla, así que apenas pinta). Además
+  completa la barba por debajo de la mandíbula pelo a pelo con los colores de su barba y pinta el pelo rapado de lados y nuca
+  sin tocar las orejas (grupos `ears` y `scalp` de la malla, que ahora guarda el volcado). Para rehacerlo:
+  1. En `tools/ramonface/` deben existir los enlaces a las herramientas de Juan: `for f in node_modules face_landmarker.task lm.html lm.mjs raster.py; do ln -sfn ../juanface/$f $f; done`.
+  2. Fotos en `tools/ramonface/photos/` y puntos: `node lm.mjs photos.json photos/ramon_a.jpg photos/ramon_b.jpg photos/ramon_c.jpg`.
+  3. Volcado: `JFACE_DUMP=tools/ramonface/ramon_dump.npz blender -b --python tools/mkchars.py -- models ramon`.
+  4. Ajuste: `cd tools/ramonface && python3 fit.py ramon_dump.npz . photos/ramon_a.jpg photos/ramon_b.jpg photos/ramon_c.jpg` (revisa `_debug/`).
+  5. Modelo y compresión: `blender -b --python tools/mkchars.py -- models ramon` y `sh tools/compress-models.sh ramon`.
+  Igual que con Juan, ni sus fotos ni lo que sale de ellas (`ramon_skin.jpg`, `ramon_fit.npz`, `photos.json`) se publican.
+- **Gorra de Ramón:** en la biblioteca de MakeHuman no hay gorras, así que la crea `make_cap` (`tools/mkchars.py`): la copa
+  sigue la forma de su cabeza (rayos desde el centro del cráneo, suavizados, con holgura arriba y frontal armado) y se corta por
+  una línea que va de la frente (`front`, sobre los ojos) por encima de las orejas hasta la nuca (`back`); seis paneles con
+  costuras pespunteadas, ojales, botón, abertura trasera en arco con su tira, visera curvada (bajo en `under`) y el escudo de
+  Woodpetanker's bordado delante (`crest`). Es negra por su equipo; se cambia en `cap=dict(…)` de su ficha. Va pesada al hueso
+  de la cabeza, así que sigue todas las animaciones.
 - **Bandana de Juan:** en vez de pelo lleva una bandana de camuflaje como en su foto más reciente. La crea `make_bandana`
   (`tools/mkchars.py`): recorta la superficie de la cabeza por una línea curva (frente, encima de las orejas, nuca),
   la separa unos milímetros con el borde enrollado, le añade nudo y puntas detrás y hornea el camuflaje con ruido 3D
@@ -208,7 +241,7 @@ Juan está modelado a partir de sus fotos: cara redonda, cejas pobladas, perilla
   Ni las fotos ni lo que se deriva directamente de ellas (`juan_skin.jpg`, `juan_fit.npz`, `photos.json`) se publican:
   están en `.gitignore` y solo viven en la carpeta local. El repositorio lleva el modelo ya hecho (`models/juan.glb`).
 - **Modelos comprimidos.** Después de regenerar un jugador con Blender, comprímelo con `sh tools/compress-models.sh juan`
-  (texturas secundarias más pequeñas y geometría con meshopt: los seis pasan de 14,6 MB a 6,3 MB). El juego lleva el
+  (texturas secundarias más pequeñas y geometría con meshopt: unos 2,5-3 MB → 1-1,5 MB por jugador). El juego lleva el
   descompresor en `js/vendor/addons/libs/meshopt_decoder.module.js`. Los originales sin comprimir del 28-11-2026 están en
   `woodpeckers_backup_2026-11-14/models_sin_comprimir_2026-11-28/`.
 - **Móvil.** Se juega en vertical y en horizontal: arrastrar el dedo apunta (lados) y da fuerza (hacia atrás), con una guía en

@@ -99,8 +99,8 @@ export const BIO = {
            ca: ['Bigotis', 'Jubilat de la fàbrica i mestre de l’efecte. Si se li tòrcen les coses, se li nota al bigoti.'] },
   marta: { es: ['Carreau', 'Tiradora nata. No arrima: te saca la bola de un golpe y se queda en su sitio.'],
            ca: ['Carreau', 'Tiradora nata. No apropa: et treu la bola d’un cop i es queda al seu lloc.'] },
-  pep:   { es: ['El Profe', 'Profesor jubilado. Mide cada tiro con calma y casi nunca falla un arrime fácil.'],
-           ca: ['El Profe', 'Professor jubilat. Mesura cada tir amb calma i gairebé mai no falla una apropada fàcil.'] },
+  ramon: { es: ['El Capitán', 'Capitán de Woodpetanker’s Black. Gorra bien calada y pulso firme: cuando la partida se aprieta, lanza él.'],
+           ca: ['El Capità', 'Capità de Woodpetanker’s Black. Gorra ben calada i pols ferm: quan la partida s’estreny, llança ell.'] },
   dani:  { es: ['El Camarero', 'Brazo fuerte de tanto cargar bandejas. Mucha potencia… y algún que otro nervio.'],
            ca: ['El Cambrer', 'Braç fort de tant portar safates. Molta potència… i algun nervi de més.'] },
 };

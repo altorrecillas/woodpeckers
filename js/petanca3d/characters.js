@@ -11,12 +11,11 @@ import { MeshoptDecoder } from '../vendor/addons/libs/meshopt_decoder.module.js'
 const MODELS = new URL('../../models/', import.meta.url).href;
 
 export const CHARS = [
-  { id: 'juan', name: 'Juan', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 9 }, height: 1.76,
-    print: { front: 'EL PUTO AMO', frontW: 0.26, frontUp: 0.055, back: 'JUAN', backW: 0.16, ink: '#e8b23a', shirt: 'male_casualsuit06', patch: '#0d0d0f' } },
+  { id: 'juan', name: 'Juan', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 9 }, height: 1.76 },
   { id: 'rosi', name: 'Rosi', stats: { prec: 10, fuerza: 4, efecto: 8, temple: 10 }, height: 1.58 },
   { id: 'toni', name: 'Toni', stats: { prec: 8, fuerza: 6, efecto: 9, temple: 6 }, height: 1.72 },
   { id: 'marta', name: 'Marta', stats: { prec: 6, fuerza: 10, efecto: 5, temple: 7 }, height: 1.68 },
-  { id: 'pep', name: 'Pep', stats: { prec: 7, fuerza: 5, efecto: 6, temple: 8 }, height: 1.67 },
+  { id: 'ramon', name: 'Ramón', stats: { prec: 8, fuerza: 7, efecto: 6, temple: 8 }, height: 1.795 },
   { id: 'dani', name: 'Dani', stats: { prec: 7, fuerza: 8, efecto: 7, temple: 5 }, height: 1.81 },
 ];
 
@@ -29,7 +28,7 @@ const MAP = {
 /* huesos que en el esqueleto guía cuelgan rectos hacia abajo (en el modelo están en pose «A») */
 const HANG = { upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', hand_l: 'middle_01_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', hand_r: 'middle_01_r',
                thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r' };
-const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora/i;
+const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo/i;   // escudo: el de la sudadera (bordado con contorno recortado)
 
 function buildProxy(parent) {
   const j = {};
@@ -43,7 +42,7 @@ function buildProxy(parent) {
   return j;
 }
 
-/* estampado de la camiseta de Juan: se dibuja sobre su textura, buscando dónde cae el pecho en el mapa UV */
+/* estampado de la camiseta (Juan delante y detrás; Ramón solo detrás): se dibuja sobre su textura, buscando dónde cae el pecho en el mapa UV */
 function paintPrint(mesh, pr, model) {
   const map = mesh.material.map; if (!map || !map.image) return;
   const img = map.image, up = img.width <= 1024 ? 2 : 1;      // el estampado, al doble de resolución que la tela
@@ -107,8 +106,8 @@ function paintPrint(mesh, pr, model) {
     }
   };
   const chestY = top - size.y * 0.2;
-  stamp(pr.front, cx, chestY + (pr.frontUp || 0), true, pr.frontW || 0.075, '900 100px "Bricolage Grotesque", Impact, sans-serif');   // centrado en el pecho
-  stamp(pr.back, cx, chestY - 0.03, false, pr.backW || 0.22, '800 100px "Bricolage Grotesque", Impact, sans-serif');
+  if (pr.front) stamp(pr.front, cx, chestY + (pr.frontUp || 0), true, pr.frontW || 0.075, '900 100px "Bricolage Grotesque", Impact, sans-serif');   // centrado en el pecho
+  if (pr.back) stamp(pr.back, cx, chestY - 0.03, false, pr.backW || 0.22, '800 100px "Bricolage Grotesque", Impact, sans-serif');
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   mesh.material.map = t; mesh.material.needsUpdate = true;
 }

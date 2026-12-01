@@ -86,6 +86,34 @@
 .wp-soon h3 { font-size: 1.6rem; font-weight: 800; font-stretch: 80%; line-height: 1; margin-bottom: .35rem; }
 .wp-soon p { color: var(--cream-dim); font-size: var(--fs-sm); }
 
+/* la plantilla: los cuatro equipos, cada uno con su bola */
+.wp-squads { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.wp-squad {
+  --glow: rgba(154,163,173,.14); --b-hi: #a7b0ba; --b-mid: #26282c; --b-lo: #030303;
+  padding: 1.3rem 1.25rem .45rem; border-radius: 18px; border: 1px solid var(--border);
+  background: radial-gradient(ellipse 95% 55% at 0% 0%, var(--glow), transparent 72%), linear-gradient(160deg, rgba(254,245,231,.055), rgba(254,245,231,.015));
+}
+.wp-squad--red { --glow: rgba(200,32,31,.26); --b-hi: #ffa095; --b-mid: #c8201f; --b-lo: #560a0a; }
+.wp-squad--gold { --glow: rgba(233,185,73,.2); --b-hi: #fff3c2; --b-mid: #e9b949; --b-lo: #775209; }
+.wp-squad--blue { --glow: rgba(47,111,208,.26); --b-hi: #b3d2ff; --b-mid: #2f6fd0; --b-lo: #0e2a60; }
+.wp-squad-head { display: flex; align-items: center; gap: .9rem; padding-bottom: 1.05rem; border-bottom: 1px solid var(--border-strong); }
+.wp-boule {
+  position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--b-hi), var(--b-mid) 48%, var(--b-lo));
+  box-shadow: 0 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.wp-boule::before, .wp-boule::after { content: ""; position: absolute; border-radius: 50%; border: 1.5px solid transparent; border-right-color: rgba(0,0,0,.34); border-bottom-color: rgba(0,0,0,.34); transform: rotate(18deg); }
+.wp-boule::before { inset: 7px; }
+.wp-boule::after { inset: 14px; }
+.wp-squad h3 { font-size: 1.7rem; font-weight: 800; font-stretch: 80%; line-height: 1; }
+.wp-squad h3 span { display: block; font-size: .95rem; font-weight: 650; font-stretch: 90%; line-height: 1.2; }
+.wp-squad-head p { margin-top: .3rem; color: var(--cream-dim); font-size: .8rem; }
+.wp-roster { list-style: none; }
+.wp-roster li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.9rem; padding: .3rem 0; border-bottom: 1px solid var(--border); font-size: 1.04rem; font-weight: 600; }
+.wp-roster li:last-child { border-bottom: 0; }
+.wp-cap { flex: none; padding: .2rem .6rem; border-radius: 999px; border: 1px solid rgba(233,185,73,.55); color: var(--wp-gold); font-size: .74rem; font-weight: 650; }
+.wp-soon-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 /* la pista */
 .wp-visit-box {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.5rem 2rem;
@@ -101,7 +129,7 @@
 .wp-barlink:hover { color: var(--mustard); }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 1000px) { .wp-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .wp-feats, .wp-squads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .wp-game-grid { grid-template-columns: 1fr; }
   .wp-visit-box { grid-template-columns: auto minmax(0, 1fr); }
@@ -121,6 +149,7 @@
   .wp-visit-box p { margin-inline: auto; }
   .wp-play { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
 }
+@media (max-width: 560px) { .wp-squads { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .wp-feats { grid-template-columns: 1fr; } }
 @media (hover: none) { .wp-feat:hover, .wp-game-shot:hover, .wp-game-shot:hover img { transform: none; } }
 @media (prefers-reduced-motion: reduce) {

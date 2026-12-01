@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")/.."
 GT="npx -y -p @gltf-transform/cli@4 -p sharp gltf-transform"
 TMP="$(mktemp -d)"
-for m in ${@:-juan rosi toni marta pep dani}; do
+for m in ${@:-juan rosi toni marta ramon dani}; do
   $GT resize "models/$m.glb" "$TMP/$m-1.glb" --pattern "teeth*" --width 256 --height 256
   $GT resize "$TMP/$m-1.glb" "$TMP/$m-2.glb" --pattern "*eye*" --width 512 --height 512
   $GT resize "$TMP/$m-2.glb" "$TMP/$m-3.glb" --pattern "shoes*" --width 512 --height 512
