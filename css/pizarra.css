@@ -1,0 +1,203 @@
+/* =====================================================================
+   PRUEBA DE DISEÑO · TEMA «PIZARRA DE BAR»
+   Solo actúa en páginas con <html class="tema-pizarra"> (pizarra.html).
+   No toca la portada real: es una capa encima de base.css y home.css.
+   Idea: la web es la pizarra del bar. Todo va «a tiza» (blanca, amarilla,
+   rosa y azul) y lo que en un bar sería papel —el tique, las reseñas, las
+   fotos— sigue siendo papel, sujeto a la pizarra.
+===================================================================== */
+@font-face { font-family: 'Caveat Brush'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/caveat-brush-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/patrick-hand-latin.woff2') format('woff2'); }
+
+.tema-pizarra {
+  --bg: #23322d; --bg-2: #1e2b27; --surface: #2b3d37; --wood: #6b4a2f;
+  --cream: #f4f1e8; --cream-dim: #d3ded8;
+  --mustard: #f6d860; --mustard-glow: rgba(246,216,96,.22);
+  --clay: #9fd3e6; --clay-dark: #7fb6ca;
+  --ketchup: #f29ca3; --ketchup-dark: #e58590; --ketchup-glow: rgba(242,156,163,.2);
+  --lettuce: #b9e3a8; --pixel: #b9e3a8; --pixel-glow: rgba(185,227,168,.25);
+  --border: rgba(244,241,232,.24); --border-strong: rgba(244,241,232,.5);
+  --tiza: 3px solid rgba(244,241,232,.72);
+  --mano: 12px 18px 14px 20px;                 /* esquinas desiguales, como un recuadro dibujado a mano */
+  --font-display: 'Caveat Brush', 'Comic Sans MS', cursive;
+  --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --stretch-display: 100%; --stretch-title: 100%;
+  --fs-xs: 1.02rem; --fs-sm: 1.14rem; --fs-base: 1.26rem; --fs-md: 1.5rem; --fs-lg: 1.9rem;
+  --fs-h2: clamp(2.8rem, 7.4vw, 4.8rem);
+  --radius: 12px; --radius-sm: 8px;
+  font-synthesis: none;                         /* las dos letras tienen un solo grosor: nada de negritas falsas */
+}
+
+/* marco de madera alrededor de la pantalla */
+html.tema-pizarra::before {
+  content: ""; position: fixed; inset: 0; z-index: 998; pointer-events: none;
+  border: 9px solid #6b4a2f; border-image: linear-gradient(135deg, #8a6038, #55381f 48%, #7a5230) 1;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.4), inset 0 0 30px rgba(0,0,0,.42);
+}
+.tema-pizarra body {
+  font-size: 1.22rem; line-height: 1.42;
+  background:
+    radial-gradient(ellipse at 16% 2%, rgba(255,255,255,.08), transparent 26%),
+    radial-gradient(ellipse at 88% 18%, rgba(255,255,255,.05), transparent 24%),
+    radial-gradient(ellipse at 22% 46%, rgba(255,255,255,.045), transparent 26%),
+    radial-gradient(ellipse at 80% 74%, rgba(255,255,255,.05), transparent 26%),
+    var(--bg);
+}
+.tema-pizarra body::before { opacity: .1; }
+
+.tema-pizarra h1, .tema-pizarra h2, .tema-pizarra h3, .tema-pizarra h4 { font-weight: 400; letter-spacing: 0; line-height: 1; }
+.tema-pizarra h3, .tema-pizarra h4 { line-height: 1.08; }
+.tema-pizarra strong, .tema-pizarra b { font-weight: 400; }
+.tema-pizarra p { line-height: 1.42; }
+.tema-pizarra .eyebrow { font-family: var(--font-display); font-size: 1.7rem; line-height: 1; color: var(--clay); }
+.tema-pizarra main > section { background: none; border-top: 3px dashed rgba(244,241,232,.2); }
+.tema-pizarra main > section:first-child { border-top: 0; }
+.tema-pizarra main h2 { filter: url(#tiza); }
+.tema-pizarra .numwall-head h2, .tema-pizarra .about-text h2, .tema-pizarra .menu-head h2, .tema-pizarra .petanca-text h2, .tema-pizarra .visit-inner h2 {
+  padding-bottom: .32em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' fill='none'%3E%3Cpath d='M3 8q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0' stroke='%23f6d860' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom / 190px 12px;
+}
+.tema-pizarra .tiza-defs { position: absolute; width: 0; height: 0; }
+
+/* ---------- barra superior y menú ---------- */
+.tema-pizarra .nav.scrolled { background: rgba(30,43,39,.94); border-bottom: 3px dashed rgba(244,241,232,.3); }
+.tema-pizarra .brand-word { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; letter-spacing: 0; color: var(--mustard); }
+.tema-pizarra .brand em { color: var(--mustard); }
+.tema-pizarra .brand .apos { color: var(--ketchup); }
+.tema-pizarra .nav-links a { font-size: 1.2rem; font-weight: 400; }
+.tema-pizarra .lang-switch a { font-size: 1rem; }
+.tema-pizarra .lang-switch a[aria-current] { background: var(--mustard); color: var(--bg); }
+.tema-pizarra .mobile-menu { background: var(--bg); }
+.tema-pizarra .mobile-menu-text h3, .tema-pizarra .mobile-menu-text strong { font-family: var(--font-display); font-size: 1.7rem; color: var(--cream); }
+
+/* ---------- botones: recuadros a tiza ---------- */
+.tema-pizarra .btn {
+  font-family: var(--font-display); font-weight: 400; font-size: 1.65rem; letter-spacing: 0; line-height: 1;
+  padding: .6rem 1.5rem .7rem; border-radius: var(--mano); border: 3px solid; background: transparent; box-shadow: none;
+}
+.tema-pizarra .btn svg { width: 22px; height: 22px; }
+.tema-pizarra .btn-primary { color: var(--mustard); border-color: var(--mustard); transform: rotate(-1.2deg); }
+.tema-pizarra .btn-primary:hover { background: var(--mustard); color: var(--bg); box-shadow: none; transform: rotate(-1.2deg) translateY(-2px); }
+.tema-pizarra .btn-ghost { color: var(--cream); border-color: rgba(244,241,232,.8); background: transparent; }
+.tema-pizarra .btn-ghost:hover { background: var(--cream); color: var(--bg); border-color: var(--cream); }
+.tema-pizarra .btn-clay { color: var(--clay); border-color: var(--clay); background: transparent; box-shadow: none; transform: rotate(1deg); }
+.tema-pizarra .btn-clay:hover { background: var(--clay); color: var(--bg); box-shadow: none; }
+
+/* ---------- cabecera: la pizarra, sin foto ---------- */
+.tema-pizarra .hero-parallax, .tema-pizarra .hero-embers { display: none; }
+.tema-pizarra .hero { background: none; }
+.tema-pizarra .hero::before {   /* hamburguesa dibujada a tiza */
+  content: ""; position: absolute; right: 22px; top: calc(var(--nav-h) + 6rem); width: 100px; aspect-ratio: 200 / 170; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 170' fill='none' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='3'/%3E%3C/filter%3E%3Cg filter='url(%23t)'%3E%3Cpath stroke='%23f6d860' d='M20 78C20 32 58 12 100 12s80 20 80 66Z'/%3E%3Cpath stroke='%23f4f1e8' d='M66 40l10-4M100 30l10-2M132 44l8 4M92 58l9-2'/%3E%3Cpath stroke='%23b9e3a8' d='M10 92q11.25-14 22.5 0t22.5 0 22.5 0 22.5 0 22.5 0 22.5 0 22.5 0 22.5 0'/%3E%3Cpath stroke='%23f6d860' d='M18 100H182L166 113 148 101H112L94 116 76 101H18'/%3E%3Crect stroke='%23f4f1e8' x='14' y='106' width='172' height='24' rx='12'/%3E%3Cpath stroke='%23f4f1e8' stroke-width='2.5' d='M40 112l-8 12M62 110l-10 16M84 110l-10 16M150 110l-10 16M172 112l-8 12'/%3E%3Cpath stroke='%23f29ca3' d='M22 137H178'/%3E%3Cpath stroke='%23f6d860' d='M22 144H178V150A16 16 0 0 1 162 166H38A16 16 0 0 1 22 150Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  transform: rotate(7deg);
+}
+@media (min-width: 900px) { .tema-pizarra .hero::before { right: 9%; top: 24%; width: min(30vw, 380px); } }
+.tema-pizarra .hero-status { background: transparent; border: var(--tiza); border-color: var(--clay); border-radius: var(--mano); color: var(--clay); font-size: 1.15rem; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tema-pizarra .hero-status strong { color: var(--cream); }
+.tema-pizarra .hero-hedge { font-family: var(--font-display); color: var(--mustard); }
+.tema-pizarra .hero-claim { font-family: var(--font-display); }
+.tema-pizarra .hero-title { filter: url(#tiza); }
+.tema-pizarra .hero-sub { font-size: 1.3rem; color: var(--cream-dim); }
+.tema-pizarra .hero-meta { background: none; border-top: 3px dashed rgba(244,241,232,.3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tema-pizarra .hero-meta strong { font-family: var(--font-display); color: var(--mustard); font-size: 1.9rem; }
+
+/* ---------- tablero de números ---------- */
+.tema-pizarra .awning { display: none; }
+.tema-pizarra .numwall { background: none; }
+.tema-pizarra .num { font-family: var(--font-display); font-weight: 400; border-color: rgba(244,241,232,.3); color: rgba(244,241,232,.72); background: transparent; }
+.tema-pizarra .num:hover { color: var(--cream); background: rgba(244,241,232,.06); }
+.tema-pizarra .num.is-on { background: transparent; color: var(--mustard); box-shadow: inset 0 0 0 3px var(--mustard); border-radius: 46% 54% 50% 50%; }
+.tema-pizarra .ticket { transform: rotate(-1.2deg); box-shadow: 4px 8px 0 rgba(0,0,0,.22); }
+.tema-pizarra .ticket-link { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; }
+
+/* ---------- tarjetas: recuadros de tiza ---------- */
+.tema-pizarra .dish, .tema-pizarra .game-card, .tema-pizarra .petanca-feat, .tema-pizarra .petanca-team,
+.tema-pizarra .menu-more, .tema-pizarra .petanca-game {
+  background: rgba(255,255,255,.03); border: var(--tiza); border-radius: var(--mano); box-shadow: none;
+}
+.tema-pizarra .dish:nth-child(2), .tema-pizarra .game-card:nth-child(even), .tema-pizarra .petanca-feat:nth-child(even) { border-radius: 18px 12px 20px 14px; }
+
+/* nuestra casa */
+.tema-pizarra .about-section-head h3 { color: var(--mustard); font-size: 2rem; }
+.tema-pizarra .about-emoji { background: transparent; border: var(--tiza); border-color: var(--clay); border-radius: 50%; }
+.tema-pizarra .about-emoji svg { stroke: var(--clay); }
+.tema-pizarra .about-quote { border-left: 4px solid var(--ketchup); font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; }
+.tema-pizarra .about-quote strong { color: var(--ketchup); }
+.tema-pizarra .stats div strong { font-family: var(--font-display); font-weight: 400; color: var(--mustard); }
+.tema-pizarra .about-visual img { border: 8px solid #f4f1e8; border-radius: 3px; box-shadow: 5px 9px 0 rgba(0,0,0,.25); transform: rotate(1.4deg); }
+.tema-pizarra .about-visual::after { display: none; }
+
+/* carta destacada */
+.tema-pizarra .menu { background: none; }
+.tema-pizarra .dish-stage { background: none; }
+.tema-pizarra .dish-stage::after { display: none; }
+.tema-pizarra .dish-badge { background: transparent; color: var(--ketchup); border: 3px solid var(--ketchup); border-radius: 50%; font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; padding: .1rem 1rem .2rem; transform: rotate(-4deg); box-shadow: none; }
+.tema-pizarra .dish-badge.alt { color: var(--clay); border-color: var(--clay); transform: rotate(3deg); }
+.tema-pizarra .dish-num { color: var(--mustard); }
+.tema-pizarra .dish-head h3 { font-size: 2rem; }
+.tema-pizarra .dish-price { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; color: var(--mustard); }
+.tema-pizarra .dish-desc { font-size: 1.15rem; color: var(--cream-dim); }
+.tema-pizarra .menu-extras-title { font-size: 2.1rem; color: var(--clay); }
+.tema-pizarra .extras-list h4 { font-size: 1.6rem; color: var(--cream); }
+.tema-pizarra .extras-list .extra-price { font-family: var(--font-display); font-size: 1.4rem; color: var(--mustard); }
+.tema-pizarra .menu-more { border-style: dashed; background: none; }
+
+/* reseñas: papelitos en la pizarra */
+.tema-pizarra .testimonials { background: none; }
+.tema-pizarra .testimonials .testi-grid::before { display: none; }
+.tema-pizarra .google-rating-score { font-family: var(--font-display); font-weight: 400; color: var(--mustard); }
+
+/* recreativos */
+.tema-pizarra .arcade { background: none; }
+.tema-pizarra .arcade::before { display: none; }
+.tema-pizarra .arcade-head .eyebrow { color: var(--lettuce); }
+.tema-pizarra .arcade-head h2 em { font-family: var(--font-display); color: var(--lettuce); letter-spacing: 0; }
+.tema-pizarra .game-card::before { display: none; }
+.tema-pizarra .game-card:hover, .tema-pizarra .game-card:focus-visible { border-color: var(--lettuce); box-shadow: none; }
+.tema-pizarra .game-card h3 { font-size: 2rem; }
+.tema-pizarra .game-card .pixel-tag { font-family: var(--font-body); font-size: 1.05rem; letter-spacing: 0; color: var(--lettuce); text-transform: none; }
+.tema-pizarra .play-btn { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0; color: var(--lettuce); }
+.tema-pizarra .arcade-note { font-family: var(--font-display); font-size: 1.4rem; letter-spacing: 0; color: var(--lettuce); }
+
+/* petanca */
+.tema-pizarra .petanca { background: none; }
+.tema-pizarra .petanca-team { background: rgba(255,255,255,.03); }
+.tema-pizarra .petanca-team b { font-weight: 400; font-size: 2rem; }
+.tema-pizarra .petanca-feat-icon { background: transparent; border: var(--tiza); border-color: var(--clay); border-radius: 50%; }
+.tema-pizarra .petanca-feat h3 { font-size: 1.7rem; color: var(--mustard); }
+.tema-pizarra .petanca-badge { background: transparent; border: var(--tiza); border-color: var(--border-strong); font-size: 1.05rem; }
+.tema-pizarra .petanca-game { --card: #1e2b27; border-radius: 4px; border: 8px solid #f4f1e8; border-bottom-width: 0; background: #f4f1e8; box-shadow: 5px 9px 0 rgba(0,0,0,.25); transform: rotate(-1deg); }
+.tema-pizarra .petanca-game-shot::after { display: none; }
+.tema-pizarra .petanca-game-body { background: #f4f1e8; color: #23322d; }
+.tema-pizarra .petanca-game-body strong { font-weight: 400; color: #23322d; }
+.tema-pizarra .petanca-game-tag { color: #8a3d1c; }
+.tema-pizarra .petanca-game-desc { color: #33443e; }
+.tema-pizarra .petanca-game-cta { color: #23322d; font-family: var(--font-display); font-size: 1.5rem; }
+.tema-pizarra .petanca-game-play { box-shadow: 0 0 0 6px #f4f1e8, 0 10px 18px -8px rgba(0,0,0,.6); }
+
+/* frase a toda pizarra */
+.tema-pizarra .feature { background: none !important; min-height: 0; padding-block: clamp(3.5rem, 9vw, 6rem); }
+.tema-pizarra .feature::before { display: none; }
+.tema-pizarra .feature h2 { color: var(--mustard); transform: rotate(-2deg); text-shadow: none; }
+
+/* galería: fotos en papel, algo torcidas */
+.tema-pizarra #galeria .gallery-grid .gallery-item { --radius: 3px; border: 5px solid #f4f1e8; border-radius: 3px; background: #f4f1e8; box-shadow: 3px 5px 0 rgba(0,0,0,.25); }
+.tema-pizarra #galeria .gallery-item::after { display: none; }
+.tema-pizarra #galeria .gallery-grid.visible .gallery-item:nth-child(odd) { transform: rotate(-1.1deg); }
+.tema-pizarra #galeria .gallery-grid.visible .gallery-item:nth-child(even) { transform: rotate(1deg); }
+
+/* visita y pie */
+.tema-pizarra .visit { background: none; }
+.tema-pizarra .visit .info-block strong { font-family: var(--font-display); font-weight: 400; }
+.tema-pizarra body > footer { background: #1a2622; border-top: 3px dashed rgba(244,241,232,.25); }
+.tema-pizarra body > footer::before { display: none; }
+.tema-pizarra .footer-col h2, .tema-pizarra .footer-col h4 { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; color: var(--mustard); }
+.tema-pizarra .socials a { border-radius: 50%; }
+.tema-pizarra .footer-brand p, .tema-pizarra .footer-col a, .tema-pizarra .footer-col li, .tema-pizarra .footer-legal a { font-size: 1.1rem; }
+.tema-pizarra .footer-bottom { font-size: 1rem; }
+
+@media (max-width: 640px) {
+  html.tema-pizarra::before { border-width: 7px; }
+  .tema-pizarra .btn { font-size: 1.55rem; }
+}
+@media print { html.tema-pizarra::before { display: none; } }

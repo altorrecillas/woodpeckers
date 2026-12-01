@@ -29,8 +29,8 @@
       arkanoid: 'Rompemuros', arkHelp: 'Derriba el muro con la bola y no la dejes caer. Los golpes seguidos valen más y de algunos ladrillos caen ayudas: caña (barra larga), olivas (tres bolas), hielo (bola lenta) y hamburguesa (vida).',
       arkHint: 'Arrastra o <kbd>← →</kbd> para mover · toca para lanzar', launchHint: 'Toca o pulsa ● para lanzar', aLaunch: 'Lanzar bola',
       pw: { wide: '¡Barra larga!', multi: '¡Tres bolas!', slow: '¡Bola lenta!', life: '¡Vida extra!' }, cleared: '¡Muro derribado!',
-      play: '▶ Jugar', over: 'Fin de la partida', scoreLbl: 'Puntuación: ', retry: '↺ Reintentar',
-      pause: 'Pausa', pauseText: 'Tómate un respiro… y un bocado.', resume: '▶ Seguir',
+      play: 'Jugar', over: 'Fin de la partida', scoreLbl: 'Puntuación: ', retry: 'Reintentar',
+      pause: 'Pausa', pauseText: 'Tómate un respiro… y un bocado.', resume: 'Seguir',
       noteLen: (n) => 'Longitud final: ' + n, noteLvl: (l, n) => 'Nivel ' + l + ' · ' + n + (n === 1 ? ' fila' : ' filas'), noteWall: (l) => 'Has llegado al muro ' + l,
       actions: { up: 'Arriba', down: 'Abajo', left: 'Izquierda', right: 'Derecha', fire: 'Acción', hold: 'Reservar pieza' }
     },
@@ -49,12 +49,27 @@
       arkanoid: 'Trencamurs', arkHelp: 'Enderroca el mur amb la bola i no la deixis caure. Els cops seguits valen més i d’alguns maons cauen ajudes: canya (barra llarga), olives (tres boles), gel (bola lenta) i hamburguesa (vida).',
       arkHint: 'Arrossega o <kbd>← →</kbd> per moure · toca per llançar', launchHint: 'Toca o prem ● per llançar', aLaunch: 'Llançar la bola',
       pw: { wide: 'Barra llarga!', multi: 'Tres boles!', slow: 'Bola lenta!', life: 'Vida extra!' }, cleared: 'Mur enderrocat!',
-      play: '▶ Juga', over: 'Fi de la partida', scoreLbl: 'Puntuació: ', retry: '↺ Torna-hi',
-      pause: 'Pausa', pauseText: 'Fes un respir… i una mossegada.', resume: '▶ Continua',
+      play: 'Juga', over: 'Fi de la partida', scoreLbl: 'Puntuació: ', retry: 'Torna-hi',
+      pause: 'Pausa', pauseText: 'Fes un respir… i una mossegada.', resume: 'Continua',
       noteLen: (n) => 'Longitud final: ' + n, noteLvl: (l, n) => 'Nivell ' + l + ' · ' + n + (n === 1 ? ' fila' : ' files'), noteWall: (l) => 'Has arribat al mur ' + l,
       actions: { up: 'Amunt', down: 'Avall', left: 'Esquerra', right: 'Dreta', fire: 'Acció', hold: 'Reservar la peça' }
     }
   }[LANG];
+  // Iconos dibujados para botones y mandos: no dependen de que el móvil tenga esos símbolos en su tipografía
+  // (en Android, los triángulos de «reproducir» suelen pintarse como emoji de colores).
+  const svgIc = (d) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+  const LINE = ' fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  const IC = {
+    right: svgIc('<path d="M8 5v14l11-7z" fill="currentColor"/>'),
+    left: svgIc('<path d="M16 5v14L5 12z" fill="currentColor"/>'),
+    up: svgIc('<path d="M12 6l7 12H5z" fill="currentColor"/>'),
+    down: svgIc('<path d="M12 18L5 6h14z" fill="currentColor"/>'),
+    dot: svgIc('<circle cx="12" cy="12" r="6.5" fill="currentColor"/>'),
+    rot: svgIc('<path d="M19 12a7 7 0 1 1-2.05-4.95"' + LINE + '/><path d="M19.5 3.5v5h-5"' + LINE + '/>'),
+    retry: svgIc('<path d="M5 12a7 7 0 1 0 2.05-4.95"' + LINE + '/><path d="M4.5 3.5v5h5"' + LINE + '/>'),
+    drop: svgIc('<path d="M12 4v10M7 10l5 5 5-5M6 20h12"' + LINE + '/>'),
+    swap: svgIc('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"' + LINE + '/>')
+  };
   const ICON_SOUND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   const ICON_MUTED = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
 
@@ -224,10 +239,10 @@
       help: T.snakeHelp,
       controlHint: T.snakeHint,
       controls: [
-        { action: 'up', icon: '▲', cls: 'cb-up' },
-        { action: 'left', icon: '◀', cls: 'cb-left' },
-        { action: 'down', icon: '▼', cls: 'cb-down' },
-        { action: 'right', icon: '▶', cls: 'cb-right' }
+        { action: 'up', icon: IC.up, cls: 'cb-up' },
+        { action: 'left', icon: IC.left, cls: 'cb-left' },
+        { action: 'down', icon: IC.down, cls: 'cb-down' },
+        { action: 'right', icon: IC.right, cls: 'cb-right' }
       ], layout: 'dpad',
       get score() { return score; }, get over() { return over; },
       info() { return T.length + snake.length; },
@@ -420,12 +435,12 @@
       help: T.tetrisHelp,
       controlHint: T.tetrisHint,
       controls: [
-        { action: 'left', icon: '<span class="cb-ic">◀</span><span class="cb-sub">' + T.tLeft + '</span>', hold: true, aria: T.aLeft },
-        { action: 'up', icon: '<span class="cb-ic">⟳</span><span class="cb-sub">' + T.tRot + '</span>', cls: 'cb-rot', aria: T.aRot },
-        { action: 'right', icon: '<span class="cb-ic">▶</span><span class="cb-sub">' + T.tRight + '</span>', hold: true, aria: T.aRight },
-        { action: 'down', icon: '<span class="cb-ic">▼</span><span class="cb-sub">' + T.tDown + '</span>', hold: true, aria: T.aDown },
-        { action: 'fire', icon: '<span class="cb-ic">⤓</span><span class="cb-sub">' + T.tDrop + '</span>', cls: 'cb-drop', aria: T.aDrop },
-        { action: 'hold', icon: '<span class="cb-ic">⇄</span><span class="cb-sub">' + T.tHold + '</span>', cls: 'cb-hold', aria: T.aHold }
+        { action: 'left', icon: '<span class="cb-ic">' + IC.left + '</span><span class="cb-sub">' + T.tLeft + '</span>', hold: true, aria: T.aLeft },
+        { action: 'up', icon: '<span class="cb-ic">' + IC.rot + '</span><span class="cb-sub">' + T.tRot + '</span>', cls: 'cb-rot', aria: T.aRot },
+        { action: 'right', icon: '<span class="cb-ic">' + IC.right + '</span><span class="cb-sub">' + T.tRight + '</span>', hold: true, aria: T.aRight },
+        { action: 'down', icon: '<span class="cb-ic">' + IC.down + '</span><span class="cb-sub">' + T.tDown + '</span>', hold: true, aria: T.aDown },
+        { action: 'fire', icon: '<span class="cb-ic">' + IC.drop + '</span><span class="cb-sub">' + T.tDrop + '</span>', cls: 'cb-drop', aria: T.aDrop },
+        { action: 'hold', icon: '<span class="cb-ic">' + IC.swap + '</span><span class="cb-sub">' + T.tHold + '</span>', cls: 'cb-hold', aria: T.aHold }
       ], layout: 'tetris',
       get score() { return score; }, get over() { return over; },
       peekNext() { return nextK ? { m: SHAPES[nextK].m, c: SHAPES[nextK].c } : null; },
@@ -738,9 +753,9 @@
       help: T.arkHelp,
       controlHint: T.arkHint,
       controls: [
-        { action: 'left', icon: '◀', hold: true },
-        { action: 'fire', icon: '●', aria: T.aLaunch },
-        { action: 'right', icon: '▶', hold: true }
+        { action: 'left', icon: IC.left, hold: true },
+        { action: 'fire', icon: IC.dot, aria: T.aLaunch },
+        { action: 'right', icon: IC.right, hold: true }
       ], layout: 'row',
       get score() { return score; }, get over() { return over; },
       info() { return T.level + level + ' · ' + '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives)); },
@@ -973,6 +988,8 @@
     const byWidth = consoleEl.clientWidth;
     const maxW = Math.min(480, byWidth, Math.max(160, availH * ar));
     stage.style.maxWidth = Math.round(maxW) + 'px';
+    stage.style.setProperty('--play-w', byWidth + 'px');
+    if (overlay.classList.contains('show')) fitOverlay();
   }
   let fitRAF = 0;
   const scheduleFit = () => { if (fitRAF) return; fitRAF = requestAnimationFrame(() => { fitRAF = 0; fit(); }); };
@@ -1047,22 +1064,56 @@
       ovIcon.src = pix(game.icon);
       ovTitle.textContent = game.name;
       ovText.innerHTML = game.help;
-      ovBtn.textContent = T.play;
+      setBtn(IC.right, T.play);
     } else if (kind === 'over') {
       ovIcon.src = pix(opts.newBest ? 'trophy' : 'gameover');
       ovTitle.textContent = T.over;
       const note = game.endNote ? game.endNote() : '';
       ovText.innerHTML = T.scoreLbl + '<strong>' + game.score + '</strong>' + (note ? '<br><span class="arc-note">' + note + '</span>' : '');
       ovBest.hidden = !opts.newBest;
-      ovBtn.textContent = T.retry;
+      setBtn(IC.retry, T.retry);
     } else if (kind === 'pause') {
       ovIcon.src = pix('pause');
       ovTitle.textContent = T.pause;
       ovText.innerHTML = T.pauseText;
-      ovBtn.textContent = T.resume;
+      setBtn(IC.right, T.resume);
     }
+    fitOverlay();
   }
-  function hideOverlay() { overlay.classList.remove('show'); }
+  function setBtn(icon, label) { ovBtn.innerHTML = icon + '<span>' + label + '</span>'; }
+  function focusConsole(smooth) {
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
+    const avail = window.innerHeight - navH;                        // hueco libre bajo la barra superior
+    let r = consoleEl.getBoundingClientRect();
+    // si la consola no cabe entera (móvil en horizontal), manda el cartel: que se vea con su botón
+    if (r.height > avail && overlay.classList.contains('show')) r = overlay.getBoundingClientRect();
+    const free = avail - r.height;
+    const top = r.top + window.scrollY - navH - Math.max(8, free / 2);
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+  }
+  function hideOverlay() {
+    overlay.classList.remove('show');
+    // si el cartel sobresalía del tablero, se le deja terminar de desvanecerse antes de volver a recortar
+    setTimeout(() => { if (!overlay.classList.contains('show')) stage.classList.remove('ov-wide'); }, 400);
+  }
+
+  // El cartel tiene que caber SIEMPRE, con su botón entero. Se mide de verdad (así cuenta también el tamaño de letra
+  // que tenga puesto el móvil) y se prueba en tres pasos: tal cual → compacto (sin dibujo, letra más justa) →
+  // por fuera del tablero (una tarjeta centrada sobre él, tan alta como haga falta).
+  const ovIn = overlay.querySelector('.arc-ov-in');
+  function fitOverlay() {
+    if (!ovIn) return;
+    overlay.classList.remove('is-tight', 'is-wide'); stage.classList.remove('ov-wide');
+    const fits = () => {
+      const cs = getComputedStyle(overlay);
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      return ovIn.offsetHeight <= overlay.clientHeight - padY + 1 && ovIn.scrollWidth <= ovIn.clientWidth + 1;
+    };
+    if (fits()) return;
+    overlay.classList.add('is-tight');
+    if (fits()) return;
+    overlay.classList.add('is-wide'); stage.classList.add('ov-wide');
+  }
 
   function start() {
     Sound.ensure();
@@ -1204,7 +1255,7 @@
     const b = card.querySelector('[data-best]'); if (b) b.textContent = Best.get(id);
     card.addEventListener('click', () => {
       load(id);
-      consoleEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      focusConsole(true);
     });
   });
 
@@ -1219,14 +1270,14 @@
   const first = hashGame();
   load(first || 'snake');
   if (first) {
-    requestAnimationFrame(() => consoleEl.scrollIntoView({ behavior: 'auto', block: 'center' }));
+    requestAnimationFrame(() => focusConsole(false));
   }
   window.addEventListener('hashchange', () => {
     const h = hashGame();
-    if (h) { load(h); consoleEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
+    if (h) { load(h); focusConsole(true); }
   });
   // gancho para pruebas automáticas
-  window.__arc = { game: () => game, state: () => state, FX, load, start };
+  window.__arc = { game: () => game, state: () => state, FX, load, start, showOverlay };
   lastT = performance.now();
   rafId = requestAnimationFrame(loop);
 })();

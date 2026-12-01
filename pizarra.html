@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es" class="tema-pizarra">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#23322d" />
+<meta name="description" content="Hamburguesería y bar de tapas en Gavà: hamburguesas numeradas, tapas caseras, club de petanca y recreativos. Av. Eramprunyà 16, de miércoles a domingo." />
+<meta property="og:title" content="Woodpecker's Gavà · Las mejores hamburguesas del mundo" />
+<meta property="og:description" content="Hamburguesas numeradas, tapas caseras y cerveza bien fría en Av. Eramprunyà 16, Gavà." />
+<meta property="og:type" content="restaurant.restaurant" />
+<meta property="og:url" content="https://woodpeckers.es/" />
+<meta property="og:image" content="https://woodpeckers.es/img/og-es.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Mascota de Woodpecker's con una hamburguesa ante la fachada del bar en Gavà, con el lema «¡Posiblemente las mejores hamburguesas del mundo!»" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:locale:alternate" content="ca_ES" />
+<meta property="og:site_name" content="Woodpecker's Gavà" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Woodpecker's Gavà · Las mejores hamburguesas del mundo" />
+<meta name="twitter:description" content="Hamburguesas numeradas, tapas caseras y cerveza bien fría en Av. Eramprunyà 16, Gavà." />
+<meta name="twitter:image" content="https://woodpeckers.es/img/og-es.jpg" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="canonical" href="https://woodpeckers.es/" />
+<title>Prueba de diseño «Pizarra» · Woodpecker's Gavà</title>
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<!-- Fuentes autoalojadas (RGPD-friendly): sin llamadas a Google Fonts.
+     Un único archivo variable cubre todos los pesos y anchuras. -->
+<link rel="preload" href="fonts/caveat-brush-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/patrick-hand-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+
+<link rel="stylesheet" href="css/base.css?v=7">
+<script src="js/analytics.js?v=5" defer></script>
+<link rel="stylesheet" href="css/home.css?v=18">
+<link rel="stylesheet" href="css/burger.css?v=3">
+<!-- PRUEBA: tema «Pizarra de bar». Todo lo que cambia el aspecto está en este archivo. -->
+<link rel="stylesheet" href="css/pizarra.css?v=1">
+</head>
+<body>
+<svg class="tiza-defs" aria-hidden="true" focusable="false"><filter id="tiza" x="-3%" y="-12%" width="106%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"></feDisplacementMap></filter></svg>
+
+<div class="scroll-progress" aria-hidden="true">
+  <div class="scroll-progress-bar"></div>
+</div>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a href="#hero" class="brand" aria-label="Woodpecker's Gavà - Inicio">
+    <img class="brand-mark" src="img/mascota-busto.webp" alt="" width="44" height="44"><span class="brand-word">Wood<em>pecker</em><span class="apos">'</span>s</span>
+  </a>
+  <nav aria-label="Navegación principal">
+    <ul class="nav-links">
+      <li><a href="#historia">Nosotros</a></li>
+      <li><a href="carta.html">Carta</a></li>
+      <li><a href="#arcade">Arcade</a></li>
+      <li><a href="#petanca">Petanca</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#visita">Contacto</a></li>
+    </ul>
+  </nav>
+  <div class="lang-switch"><a href="index.html" lang="es" hreflang="es" title="Castellano" aria-label="ES, Castellano" aria-current="true">ES</a><a href="ca/" lang="ca" hreflang="ca" title="Català" aria-label="CA, Català" data-umami-event="cambiar-idioma" data-umami-event-idioma="ca">CA</a></div>
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu" type="button">
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+</header>
+
+<!-- MOBILE MENU -->
+<nav class="mobile-menu" id="mobileMenu" aria-label="Menú de navegación móvil" inert>
+  <div class="mobile-menu-nav">
+    <a href="#hero" class="mobile-menu-item">
+      <span class="mobile-menu-icon hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Inicio</h3>
+        <p>Bienvenido a Woodpecker's</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="#historia" class="mobile-menu-item">
+      <span class="mobile-menu-icon about-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Nosotros</h3>
+        <p>Nuestra historia y filosofía</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="carta.html" class="mobile-menu-item">
+      <span class="mobile-menu-icon cart-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10c0-4 4-7.5 8.5-7.5S20.5 6 20.5 10"/><line x1="3" y1="13" x2="21" y2="13"/><path d="M4 17h16c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Carta</h3>
+        <p>Hamburguesas numeradas y tapas</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="#arcade" class="mobile-menu-item">
+      <span class="mobile-menu-icon arcade-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="15"/><rect x="6" y="15" width="12" height="6" rx="1.5"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Arcade</h3>
+        <p>Juega mientras esperas</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="#petanca" class="mobile-menu-item">
+      <span class="mobile-menu-icon petanca-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="var(--mustard)" stroke="none"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Club de Petanca</h3>
+        <p>Pista, boliche y buen rollo</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="#galeria" class="mobile-menu-item">
+      <span class="mobile-menu-icon gallery-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a1 1 0 0 1 1-1h3l1.6-2.2a1 1 0 0 1 .8-.4h5.2a1 1 0 0 1 .8.4L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Galería</h3>
+        <p>Momentos en imágenes</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+    <a href="#visita" class="mobile-menu-item">
+      <span class="mobile-menu-icon contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+      <div class="mobile-menu-text">
+        <h3>Contacto</h3>
+        <p>Cómo llegar y horarios</p>
+      </div>
+      <span class="mobile-menu-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</nav>
+
+<main id="main">
+
+<section class="hero" id="hero">
+  <div class="hero-parallax" id="heroParallax" aria-hidden="true">
+    <div class="hero-bg"></div>
+    <div class="hero-glow"></div>
+  </div>
+  <div class="hero-inner">
+    <p class="hero-status">Av. Eramprunyà 16, Gavà</p>
+    <h1 class="hero-title">
+      <span class="hero-hedge">¡Posiblemente</span>
+      <span class="hero-claim">las mejores hamburguesas del mundo!</span>
+    </h1>
+    <p class="hero-sub">Hamburguesas numeradas, tapas caseras y cerveza bien fría en la avenida Eramprunyà. Ven a descubrir por qué la Nº&nbsp;11 tiene fama en todo Gavà.</p>
+    <div class="hero-cta">
+      <a href="carta.html" class="btn btn-primary" data-umami-event="ver-carta">Ver la carta
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#visita" class="btn btn-ghost" data-umami-event="como-llegar">Cómo llegar</a>
+    </div>
+  </div>
+  <div class="hero-meta" role="group" aria-label="Datos destacados">
+    <div><strong>4,6 ★</strong><span>en Google</span></div>
+    <div><strong>Nº 11</strong><span>la más famosa</span></div>
+    <div><strong>Mié–Dom</strong><span>de 12:00 a 01:00</span></div>
+  </div>
+</section>
+
+<section class="numwall" aria-labelledby="numTitle">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="container numwall-inner">
+    <div class="numwall-head">
+      <h2 id="numTitle">Aquí se pide por número.</h2>
+      <p>Veinte hamburguesas, cada una con el suyo. Toca un número y mira cómo se monta.</p>
+    </div>
+    <div class="numwall-board">
+      <div class="numwall-grid" role="group" aria-label="Hamburguesas por número">
+        <button type="button" class="num" data-n="1" data-name="Con queso" data-price="4,50 €" aria-pressed="false"><span class="sr-num">Nº </span>1</button>
+        <button type="button" class="num" data-n="2" data-name="Con cebolla" data-price="4,50 €" aria-pressed="false"><span class="sr-num">Nº </span>2</button>
+        <button type="button" class="num" data-n="3" data-name="Con queso y cebolla" data-price="4,90 €" aria-pressed="false"><span class="sr-num">Nº </span>3</button>
+        <button type="button" class="num" data-n="4" data-name="Con pepinillo, cebolla, lechuga y beicon" data-price="5,60 €" aria-pressed="false"><span class="sr-num">Nº </span>4</button>
+        <button type="button" class="num" data-n="5" data-name="Con queso, cebolla y pimiento" data-price="5,20 €" aria-pressed="false"><span class="sr-num">Nº </span>5</button>
+        <button type="button" class="num" data-n="6" data-name="Con queso, jamón dulce, cebolla, tomate y lechuga" data-price="5,80 €" aria-pressed="false"><span class="sr-num">Nº </span>6</button>
+        <button type="button" class="num" data-n="7" data-name="Con huevo, beicon y lomo" data-price="7,00 €" aria-pressed="false"><span class="sr-num">Nº </span>7</button>
+        <button type="button" class="num" data-n="8" data-name="Con queso, jamón dulce, lechuga y tortilla de patatas" data-price="6,50 €" aria-pressed="false"><span class="sr-num">Nº </span>8</button>
+        <button type="button" class="num" data-n="9" data-name="Con atún, queso, lechuga, tomate y cebolla" data-price="5,80 €" aria-pressed="false"><span class="sr-num">Nº </span>9</button>
+        <button type="button" class="num" data-n="10" data-name="Doble con beicon, lechuga, queso, jamón dulce y huevo" data-price="10,50 €" aria-pressed="false"><span class="sr-num">Nº </span>10</button>
+        <button type="button" class="num is-on" data-n="11" data-name="Doble con beicon, lomo, tomate, lechuga, queso, jamón dulce y tortilla" data-price="11,50 €" aria-pressed="true"><span class="sr-num">Nº </span>11</button>
+        <button type="button" class="num" data-n="15" data-name="Con roquefort y beicon" data-price="6,50 €" aria-pressed="false"><span class="sr-num">Nº </span>15</button>
+        <button type="button" class="num" data-n="16" data-name="200g de ternera con huevo y beicon" data-price="9,50 €" aria-pressed="false"><span class="sr-num">Nº </span>16</button>
+        <button type="button" class="num" data-n="17" data-name="Tropical con piña, tomate, lechuga y pepinillo" data-price="6,00 €" aria-pressed="false"><span class="sr-num">Nº </span>17</button>
+        <button type="button" class="num" data-n="18" data-name="Serrana con jamón serrano, pimiento y lomo" data-price="6,90 €" aria-pressed="false"><span class="sr-num">Nº </span>18</button>
+        <button type="button" class="num" data-n="19" data-name="Hot con beicon, jalapeños, queso y salsa pepper" data-price="6,50 €" aria-pressed="false"><span class="sr-num">Nº </span>19</button>
+        <button type="button" class="num" data-n="20" data-name="Diablo con picante, cebolla y queso" data-price="4,80 €" aria-pressed="false"><span class="sr-num">Nº </span>20</button>
+        <button type="button" class="num" data-n="21" data-name="Con cebolla caramelizada, beicon y queso" data-price="6,40 €" aria-pressed="false"><span class="sr-num">Nº </span>21</button>
+        <button type="button" class="num" data-n="22" data-name="Con queso de cabra, beicon y cebolla caramelizada" data-price="7,70 €" aria-pressed="false"><span class="sr-num">Nº </span>22</button>
+        <button type="button" class="num" data-n="23" data-name="Mixta de carne y pollo con huevo y beicon" data-price="10,00 €" aria-pressed="false"><span class="sr-num">Nº </span>23</button>
+      </div>
+      <div class="ticket" id="numTicket">
+        <div class="ticket-top">
+          <strong class="ticket-num"><small>Nº</small><span id="tkNum">11</span></strong>
+          <span class="ticket-price" id="tkPrice">11,50 €</span>
+        </div>
+        <svg class="ticket-burger" id="tkBurger" viewBox="0 0 330 280" aria-hidden="true" focusable="false"></svg>
+        <p class="ticket-name" id="tkName" aria-live="polite">Doble con beicon, lomo, tomate, lechuga, queso, jamón dulce y tortilla</p>
+        <a class="ticket-link" id="tkLink" href="carta.html#n11" data-umami-event="tablero-numero">Verla en la carta</a>
+        <a class="ticket-all" href="carta.html" data-umami-event="ver-carta">Toda la carta</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="historia">
+  <div class="container about-grid">
+    <div class="about-text reveal">
+      <span class="eyebrow">Nuestra casa</span>
+      <h2>Un local familiar en el corazón de Gavà.</h2>
+      <p>En Woodpecker's creemos que una hamburguesería no es solo un sitio donde comer, sino un lugar donde pasan cosas: risas, encuentros, celebraciones y momentos que se recuerdan.</p>
+      <p>Aquí el ambiente es cercano, auténtico y sin pretensiones. Juan y todo el equipo —desde la cocina hasta la barra y la terraza— cuidan cada detalle para que te sientas como en casa desde el primer momento. Porque para nosotros no eres un cliente más, eres parte del barrio.</p>
+
+      <div class="about-section">
+        <div class="about-section-head">
+          <span class="about-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10c0-4 4-7.5 8.5-7.5S20.5 6 20.5 10"/><line x1="3" y1="13" x2="21" y2="13"/><path d="M4 17h16c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z"/></svg></span>
+          <h3>Mucho más que hamburguesas</h3>
+        </div>
+        <p>Nuestras hamburguesas numeradas no son casualidad: cada número es una receta única, pensada, probada y perfeccionada hasta encontrar el equilibrio perfecto entre sabor, textura y personalidad. Carne de calidad, ingredientes frescos y combinaciones que marcan la diferencia.</p>
+        <p>Aquí no seguimos modas: creamos nuestras propias reglas. Desde las más clásicas hasta las más atrevidas, siempre con un objetivo claro: que la primera mordida te haga cerrar los ojos… y querer otra.</p>
+      </div>
+
+      <div class="about-section">
+        <div class="about-section-head">
+          <span class="about-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h10v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><line x1="6" y1="11" x2="16" y2="11"/></svg></span>
+          <h3>El plan perfecto, cualquier día</h3>
+        </div>
+        <p>Ya sea para unas tapas entre semana, una cena improvisada o una noche larga con amigos, Woodpecker's es ese sitio al que siempre apetece volver. Buen ambiente, trato cercano y una relación calidad-precio que habla por sí sola.</p>
+        <blockquote class="about-quote">Porque al final, lo importante no es solo lo que comes…<br><strong>es cómo te hace sentir.</strong></blockquote>
+      </div>
+
+      <div class="about-section">
+        <div class="about-section-head">
+          <span class="about-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21.4l8.8-8.7a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+          <h3>Nuestro compromiso</h3>
+        </div>
+        <p>Trabajamos cada día con una idea clara: mantener la esencia de un local de barrio, con alma, pero con el nivel de calidad que te sorprenda en cada visita. Sin complicaciones, sin artificios… solo buena comida, buena gente y buen rollo.</p>
+      </div>
+
+      <div class="stats" role="list">
+        <div role="listitem"><strong data-count="20">20</strong><span>Hamburguesas en la carta</span></div>
+        <div role="listitem"><strong data-count="100" data-suffix="%">100%</strong><span>Ingredientes frescos</span></div>
+        <div role="listitem"><strong data-count="5">5</strong><span>Días a la semana</span></div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <img src="img/nuestracasa.webp" srcset="img/nuestracasa-500.webp 500w, img/nuestracasa.webp 800w" sizes="(max-width: 600px) 90vw, 500px" alt="Cartel de Woodpecker's, tu bar en Gavà" loading="lazy" decoding="async" width="500" height="625" />
+      <div class="about-badge" aria-hidden="true">
+        <svg viewBox="0 0 200 200" role="presentation">
+          <defs><path id="circle" d="M 100,100 m -75,0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0" /></defs>
+          <text font-family="'Bricolage Grotesque', sans-serif" font-size="15.5" font-weight="700" letter-spacing="3" fill="#0e0a08">
+            <textPath href="#circle" textLength="468" lengthAdjust="spacing">HAMBURGUESAS NUMERADAS · GAVÀ · </textPath>
+          </text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="carta" class="menu">
+  <div class="container">
+    <div class="menu-head reveal">
+      <div>
+        <span class="eyebrow">Nuestros favoritos</span>
+        <h2>Las hamburguesas que todos piden.</h2>
+      </div>
+      <p>Numeradas para que elijas fácil, de carne o de pollo a elegir y siempre con mayonesa. ¿Cuál va a ser la tuya hoy?</p>
+    </div>
+
+    <div class="menu-grid">
+      <article class="dish dish--featured wpb-host">
+        <div class="dish-img dish-stage">
+          <span class="dish-badge">La más famosa</span>
+          <svg class="dish-art" data-burger="11" viewBox="0 0 360 400" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <div class="dish-body">
+          <span class="dish-num"><small>Nº</small>11</span>
+          <div class="dish-head"><h3><a href="carta.html#n11" class="dish-link">Woodpecker's Especial</a></h3><span class="dish-price">11,50&nbsp;€</span></div>
+          <p class="dish-desc">Doble: dos hamburguesas con beicon, lomo, jamón dulce, queso, tortilla de patatas, tomate y lechuga. La más famosa de la casa.</p>
+        </div>
+      </article>
+
+      <article class="dish wpb-host">
+        <div class="dish-img dish-stage">
+          <svg class="dish-art" data-burger="1" viewBox="0 0 360 400" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <div class="dish-body">
+          <span class="dish-num"><small>Nº</small>1</span>
+          <div class="dish-head"><h3><a href="carta.html#n1" class="dish-link">Clásica con queso</a></h3><span class="dish-price">4,50&nbsp;€</span></div>
+          <p class="dish-desc">Con queso fundido, de carne o de pollo. La que nunca falla.</p>
+        </div>
+      </article>
+
+      <article class="dish wpb-host">
+        <div class="dish-img dish-stage">
+          <span class="dish-badge alt">La más pedida</span>
+          <svg class="dish-art" data-burger="6" viewBox="0 0 360 400" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <div class="dish-body">
+          <span class="dish-num"><small>Nº</small>6</span>
+          <div class="dish-head"><h3><a href="carta.html#n6" class="dish-link">La Completa</a></h3><span class="dish-price">5,80&nbsp;€</span></div>
+          <p class="dish-desc">Nuestra clásica con queso, jamón dulce, cebolla, tomate y lechuga. Todo dentro.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="menu-extras reveal">
+      <h3 class="menu-extras-title">Para picar y compartir</h3>
+      <ul class="extras-list">
+        <li>
+          <h4>Alitas de pollo</h4>
+          <p>100% recomendadas por nuestros clientes. Crujientes, jugosas y con nuestra salsa secreta.</p>
+          <span class="extra-price">8,70&nbsp;€ · 10 unidades</span>
+        </li>
+        <li>
+          <h4>Carne en salsa</h4>
+          <p>Un 10 según la parroquia. Tierna, melosa y con esa salsa casera que te hará mojar pan.</p>
+          <span class="extra-price">8,90&nbsp;€</span>
+        </li>
+        <li>
+          <h4>Pinchos caseros</h4>
+          <p>Variedad diaria en la barra. Geniales para tapear, compartir y repetir.</p>
+          <span class="extra-price">Precio en barra</span>
+        </li>
+      </ul>
+    </div>
+    <div class="menu-more reveal">
+      <p>Las 20 hamburguesas, bocadillos, raciones, bebidas y copas, con todos los precios.</p>
+      <a href="carta.html" class="btn btn-primary" data-umami-event="ver-carta-completa">Ver la carta completa
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials">
+  <div class="container">
+    <div class="menu-head reveal">
+      <div>
+        <span class="eyebrow">Lo que dicen nuestros clientes</span>
+        <h2>El barrio habla por nosotros.</h2>
+      </div>
+      <p>Reseñas reales de gente real que ha venido, ha probado y ha vuelto. Esa es nuestra mejor carta de presentación.</p>
+    </div>
+
+    <div class="testi-grid">
+      <blockquote class="testi-card reveal">
+        <div class="testi-stars" role="img" aria-label="5 estrellas">★★★★★</div>
+        <p class="testi-quote">«Excelente. Lugar perfecto para tapear, tomar algo o cenar. Tanto Juan como el equipo que trabaja en barra, cocina y terraza. Además, relación calidad precio muy justa.»</p>
+        <footer class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">LP</div>
+          <div><strong>Laura PM</strong><span>Cliente de Google</span></div>
+        </footer>
+      </blockquote>
+
+      <blockquote class="testi-card reveal" style="--delay: .15s;">
+        <div class="testi-stars" role="img" aria-label="5 estrellas">★★★★★</div>
+        <p class="testi-quote">«Buen sitio para tomarte unas cervezas. Las alitas de pollo 100% recomendables.»</p>
+        <footer class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">J</div>
+          <div><strong>Jonathan</strong><span>Cliente de Google</span></div>
+        </footer>
+      </blockquote>
+
+      <blockquote class="testi-card reveal" style="--delay: .3s;">
+        <div class="testi-stars" role="img" aria-label="5 estrellas">★★★★★</div>
+        <p class="testi-quote">«Lugar familiar y muy agradable, buen lugar para ir de tapas, la carne en salsa un 10 y los pinchos geniales también.»</p>
+        <footer class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">MJ</div>
+          <div><strong>María Jesús Esteban</strong><span>Cliente de Google</span></div>
+        </footer>
+      </blockquote>
+    </div>
+
+    <div class="testi-cta reveal" style="--delay: .2s;">
+      <div class="google-rating" role="group" aria-label="Valoración 4,6 sobre 5 en Google">
+        <span class="google-rating-score">4,6</span>
+        <span class="google-rating-stars" aria-hidden="true">★★★★★</span>
+        <span class="google-rating-label">Valoración media en Google</span>
+      </div>
+      <a href="https://www.google.com/maps/place/Bar+Woodpecker's,+Av.+de+l'Erampruny%C3%A0,+16,+08850+Gav%C3%A0,+Barcelona/@41.3095398,1.9982774,17z/data=!4m6!3m5!1s0x12a49cda113bb5e9:0x17e2c4777950816a!8m2!3d41.3095398!4d1.9982774!16s%2Fg%2F11ckr7y7cf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-umami-event="ver-resenas-google">
+        Ver todas las reseñas en Google
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="arcade" class="arcade">
+  <div class="container arcade-inner">
+    <div class="arcade-head reveal">
+      <span class="eyebrow">¡Mientras esperas... juega!</span>
+      <h2>La espera nunca fue tan <em>divertida</em>.</h2>
+      <p>Mientras preparamos tu pedido, echa una partida a los cuatro juegos de la casa desde el móvil. Tus récords se quedan guardados en tu dispositivo.</p>
+    </div>
+
+    <div class="arcade-grid">
+      <a class="game-card reveal" href="arcade.html#carpintero" data-umami-event="jugar-carpintero">
+        <img class="game-emoji" src="img/pixel/flappy.svg" alt="" width="56" height="56">
+        <h3>El Carpintero</h3>
+        <span class="pixel-tag">// UN TOQUE, UN ALETEO</span>
+        <p>Cuela al pájaro del bar entre los troncos. Un toque, un aleteo, un desastre inevitable.</p>
+        <span class="play-btn" aria-hidden="true">JUGAR</span>
+      </a>
+
+      <a class="game-card reveal" style="--delay: .1s;" href="arcade.html#rompemuros" data-umami-event="jugar-rompemuros">
+        <img class="game-emoji" src="img/pixel/arkanoid.svg" alt="" width="56" height="56">
+        <h3>Rompemuros</h3>
+        <span class="pixel-tag">// NO DEJES CAER LA BOLA</span>
+        <p>Derriba el muro ladrillo a ladrillo y caza las ayudas que caen: caña, olivas, hielo y hamburguesa.</p>
+        <span class="play-btn" aria-hidden="true">JUGAR</span>
+      </a>
+
+      <a class="game-card reveal" style="--delay: .2s;" href="arcade.html#almacen" data-umami-event="jugar-almacen">
+        <img class="game-emoji" src="img/pixel/tetris.svg" alt="" width="56" height="56">
+        <h3>El Almacén</h3>
+        <span class="pixel-tag">// APILA Y DESPACHA</span>
+        <p>Llegan cajas sin parar: encájalas, completa filas e intenta no entrar en pánico cuando suba la velocidad.</p>
+        <span class="play-btn" aria-hidden="true">JUGAR</span>
+      </a>
+
+      <a class="game-card reveal" style="--delay: .3s;" href="arcade.html#serpiente" data-umami-event="jugar-serpiente">
+        <img class="game-emoji" src="img/pixel/snake.svg" alt="" width="56" height="56">
+        <h3>La Serpiente</h3>
+        <span class="pixel-tag">// NO TE MUERDAS</span>
+        <p>Come hamburguesas, crece y no te muerdas la cola. Cada cinco aparece la Nº 11 dorada.</p>
+        <span class="play-btn" aria-hidden="true">JUGAR</span>
+      </a>
+    </div>
+
+    <p class="arcade-note" aria-hidden="true">INSERT COIN — PRESS START</p>
+  </div>
+</section>
+
+<section id="petanca" class="petanca">
+  <div class="container petanca-inner">
+    <div class="petanca-grid">
+      <div class="petanca-text reveal">
+        <span class="eyebrow">Club de petanca</span>
+        <h2>Pista, boliche y buen rollo.</h2>
+        <a class="petanca-team" href="woodpetankers.html" data-umami-event="web-equipo">
+          <img src="img/woodpetankers-escudo-128.webp" srcset="img/woodpetankers-escudo-128.webp 128w, img/woodpetankers-escudo-320.webp 320w" sizes="84px" alt="Escudo de Woodpetanker's" width="84" height="84" loading="lazy" decoding="async">
+          <span><b>Woodpetanker's</b><small>Nuestro equipo de petanca</small><em>Web del equipo →</em></span>
+        </a>
+        <p class="petanca-intro">En Woodpecker's no solo tenemos las mejores hamburguesas de Gavà: también somos punto de encuentro para los amantes de la petanca. <strong>Un deporte de siempre, en un sitio de siempre.</strong> Ven a echar una partida, conoce gente del barrio y disfruta del buen tiempo en nuestra pista.</p>
+
+        <div class="petanca-features">
+          <div class="petanca-feat">
+            <div class="petanca-feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="var(--mustard)" stroke="none"/></svg></div>
+            <h3>Pista propia</h3>
+            <p>Pista de tierra cuidada y lista para jugar cualquier día que abrimos.</p>
+          </div>
+          <div class="petanca-feat">
+            <div class="petanca-feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H5a2 2 0 0 0 0 4h2.5"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.5"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="18" x2="16" y2="18"/></svg></div>
+            <h3>Torneos</h3>
+            <p>Organizamos torneos sociales y partidas amistosas. ¡Apúntate!</p>
+          </div>
+          <div class="petanca-feat">
+            <div class="petanca-feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-2 3-2 14 0 17M6.2 7c3 2 8.6 2 11.6 0M6.2 17c3-2 8.6-2 11.6 0"/></svg></div>
+            <h3>Material gratis</h3>
+            <p>¿No tienes bolas? Te dejamos las nuestras sin compromiso.</p>
+          </div>
+          <div class="petanca-feat">
+            <div class="petanca-feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H6.7A3.7 3.7 0 0 0 3 18.7v1.8"/><circle cx="9.8" cy="8.3" r="3.7"/><path d="M21 20.5v-1.8a3.7 3.7 0 0 0-2.8-3.6"/><path d="M14.8 4.7a3.7 3.7 0 0 1 0 7.2"/></svg></div>
+            <h3>Para todos</h3>
+            <p>Principiantes o expertos, solos o en grupo. Aquí caben todos.</p>
+          </div>
+        </div>
+
+        <div class="petanca-cta">
+          <a href="#visita" class="btn btn-clay" data-umami-event="como-llegar">Pásate a jugar
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="woodpetankers-juego.html" class="btn btn-ghost petanca-cta-game" data-umami-event="jugar-woodpetankers">Juega a Woodpetanker's
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <p class="petanca-hours">
+          <span class="petanca-badge">Pista propia</span>
+          <span class="petanca-schedule"><strong>Mié–Dom</strong><span>desde las 12:00</span></span>
+        </p>
+      </div>
+
+      <a class="petanca-visual petanca-game reveal" style="--delay: .2s;" href="woodpetankers-juego.html" data-umami-event="jugar-woodpetankers">
+        <span class="petanca-game-shot"><img src="img/woodpetankers-1000.webp" srcset="img/woodpetankers-600.webp 600w, img/woodpetankers-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 560px" alt="Juan y los jugadores del barrio en la pista de Woodpetanker's, la petanca 3D de Woodpecker's" width="1000" height="728" loading="lazy" decoding="async"></span>
+        <span class="petanca-game-body">
+          <span class="petanca-game-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+          <em class="petanca-game-tag">Nuevo juego en 3D</em>
+          <strong>Woodpetanker's</strong>
+          <span class="petanca-game-desc">Elige jugador, apunta y gana la mène en nuestra pista. Gratis, también en el móvil.</span>
+          <span class="petanca-game-cta">Jugar ahora <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="feature">
+  <div class="feature-inner reveal">
+    <h2>Ingredientes frescos,<br>recetas únicas, sabor explosivo.</h2>
+  </div>
+</section>
+
+<section id="galeria">
+  <div class="container">
+    <div class="menu-head reveal">
+      <div>
+        <span class="eyebrow">Galería</span>
+        <h2>Momentos que saben a barrio.</h2>
+      </div>
+      <p>Porque lo que ocurre en la barra, en la cocina y entre las mesas también forma parte del plato.</p>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item g1"><img src="img/tapas_g1.webp" alt="Mesa llena de tapas: mejillones, gambas, patatas, alitas y carne" loading="lazy" decoding="async" width="1200" height="840" /></div>
+      <div class="gallery-item g2"><img src="img/comida_g2.webp" alt="Comida de grupo en el comedor del bar, con una paella en la mesa" loading="lazy" decoding="async" width="1200" height="675" /></div>
+      <div class="gallery-item g3"><img src="img/navidad_g3.webp" alt="Amigos con gorros de Navidad brindando en la barra" loading="lazy" decoding="async" width="800" height="620" /></div>
+      <div class="gallery-item g4"><img src="img/beer_g4.webp" alt="Dos amigas brindando con cerveza" loading="lazy" decoding="async" width="800" height="620" /></div>
+      <div class="gallery-item g5"><img src="img/cds_g5.webp" alt="Cajón lleno de cintas y discos de música del bar" loading="lazy" decoding="async" width="800" height="700" /></div>
+      <div class="gallery-item g6"><img src="img/chupitos_g6.webp" alt="Grupo de amigas brindando con chupitos" loading="lazy" decoding="async" width="1400" height="640" /></div>
+    </div>
+    <p class="gallery-hint">Toca una foto para verla entera.</p>
+  </div>
+</section>
+
+<section id="visita" class="visit">
+  <div class="container">
+    <div class="visit-inner reveal">
+      <span class="eyebrow">Encuéntranos</span>
+      <h2>Ven a visitarnos.</h2>
+      <p>Pásate cuando quieras: no hace falta reservar. ¡Te esperamos!</p>
+
+      <div class="info-list-centered">
+        <div class="info-block reveal" style="--delay: .1s;">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <strong>Dirección</strong>
+          <p>Av. Eramprunyà 16, bajos<span>08850 Gavà, Barcelona</span></p>
+        </div>
+
+        <div class="info-block reveal" style="--delay: .2s;">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <strong>Horario</strong>
+          <p>Miércoles a domingo<span>de 12:00 a 01:00</span><span class="closed">Lunes y martes cerrado</span></p>
+        </div>
+
+        <div class="info-block reveal" style="--delay: .3s;">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <strong>Teléfono</strong>
+          <p><a href="tel:+34936381707" data-umami-event="llamar">+34 936 38 17 07</a></p>
+        </div>
+
+        <div class="info-block reveal" style="--delay: .4s;">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <strong>Email</strong>
+          <p><a href="mailto:juan@woodpeckers.es" data-umami-event="email">juan@woodpeckers.es</a></p>
+        </div>
+      </div>
+
+      <a href="https://maps.google.com/?q=Av.+Eramprunyà+16+Gavà+Barcelona" target="_blank" rel="noopener noreferrer" class="btn btn-primary cta-map" data-umami-event="abrir-google-maps">
+        Abrir en Google Maps
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="brand" aria-hidden="true"><img class="brand-mark" src="img/mascota-busto.webp" alt="" width="72" height="72"><span class="brand-word">Wood<em>pecker</em><span class="apos">'</span>s</span></div>
+      <p>Hamburguesería y bar de tapas de barrio en Gavà, con club de petanca y recreativos.</p>
+      <div class="socials" role="group" aria-label="Redes sociales">
+        <a href="https://www.instagram.com/barwoodpeckers/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-umami-event="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="https://www.facebook.com/BarWoodpeckers/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" data-umami-event="facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 22v-8h3l1-4h-4V7.5c0-1.1.5-2 2-2h2V2h-3c-3 0-5 1.8-5 5v3H6v4h3v8h4z"/></svg></a>
+        <a href="https://www.google.com/maps/place/Bar+Woodpecker's,+Av.+de+l'Erampruny%C3%A0,+16,+08850+Gav%C3%A0,+Barcelona/@41.3095398,1.9982774,17z/data=!4m6!3m5!1s0x12a49cda113bb5e9:0x17e2c4777950816a!8m2!3d41.3095398!4d1.9982774!16s%2Fg%2F11ckr7y7cf" target="_blank" rel="noopener noreferrer" aria-label="Google Maps" data-umami-event="google-maps-perfil"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.35 11.1H12v2.9h5.35c-.23 1.4-1.64 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95S8.78 6.2 12 6.2c1.83 0 3.06.78 3.76 1.45l2.57-2.48C16.78 3.74 14.6 2.8 12 2.8 6.98 2.8 2.9 6.88 2.9 11.9s4.08 9.1 9.1 9.1c5.25 0 8.72-3.7 8.72-8.9 0-.6-.07-1.05-.15-1.5z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h2>Navegar</h2>
+      <ul>
+        <li><a href="#historia">Nosotros</a></li>
+        <li><a href="carta.html">Carta</a></li>
+        <li><a href="#arcade">Arcade</a></li>
+        <li><a href="#petanca">Petanca</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#visita">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Contacto</h2>
+      <ul>
+        <li><a href="tel:+34936381707" data-umami-event="llamar">+34 936 38 17 07</a></li>
+        <li><a href="mailto:juan@woodpeckers.es" data-umami-event="email">juan@woodpeckers.es</a></li>
+        <li><a href="https://maps.google.com/?q=Av.+Eramprunyà+16+Gavà" target="_blank" rel="noopener noreferrer" data-umami-event="abrir-google-maps">Av. Eramprunyà 16</a></li>
+        <li>08850 Gavà, Barcelona</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Horario</h2>
+      <ul>
+        <li>Miércoles a domingo<br>de 12:00 a 01:00</li>
+        <li>Lunes y martes cerrado</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="footerYear">2026</span> Woodpecker's Gavà. Todos los derechos reservados.</span>
+    <nav class="footer-legal" aria-label="Información legal">
+      <a href="aviso-legal.html">Aviso legal</a>
+      <a href="politica-privacidad.html">Privacidad</a>
+      <a href="politica-cookies.html">Cookies</a>
+    </nav>
+    <span>Diseñado con <span class="heart" role="img" aria-label="amor">♥</span> por el equipo Woodpecker's</span>
+  </div>
+</footer>
+
+<script src="js/site.js?v=5"></script>
+<script src="js/burger.js?v=5"></script>
+<script src="js/home.js?v=7"></script>
+
+</body>
+</html>

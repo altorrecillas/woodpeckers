@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14110f">
+<title>Diseños para Woodpecker's</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<style>
+/* Página interna para comparar las muestras de diseño. No está enlazada desde la web ni se indexa. */
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; src: url('../fonts/bricolage-grotesque-latin.woff2') format('woff2'); }
+:root { color-scheme: dark; --bg: #14110f; --bg-2: #1f1a16; --linea: rgba(254,245,231,.16); --crema: #fef5e7; --tenue: #cdbfab; --mostaza: #fcbf49; --tinta: #1a130e; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--crema); font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 1rem; line-height: 1.5; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mostaza); outline-offset: 2px; }
+.wrap { max-width: 70rem; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px)); }
+.top { padding-top: calc(1.4rem + env(safe-area-inset-top, 0px)); }
+.top h1 { margin: 0; font-weight: 800; font-stretch: 76%; font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: .95; }
+.top p { margin: .6rem 0 0; color: var(--tenue); max-width: 38rem; }
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 1.3rem; }
+.chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--linea); border-radius: 999px; background: var(--bg-2); font-size: .94rem; font-weight: 600; text-decoration: none; }
+.chip[aria-pressed="true"] { background: var(--mostaza); color: var(--tinta); border-color: transparent; }
+.chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip svg { width: 16px; height: 16px; fill: none; }
+.chip[aria-pressed="true"] svg { fill: currentColor; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; } }
+.card { position: relative; min-width: 0; }
+.card-link { display: flex; flex-direction: column; gap: .4rem; text-decoration: none; }
+.card img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--linea); background: var(--bg-2); }
+.card-link:hover img, .card-link:focus-visible img { border-color: var(--mostaza); }
+.card-txt { display: flex; gap: .4rem; align-items: baseline; font-size: .84rem; line-height: 1.2; }
+.card-num { flex: none; color: var(--mostaza); font-weight: 700; font-variant-numeric: tabular-nums; }
+.card-txt strong { font-weight: 600; overflow-wrap: anywhere; }
+.fav { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.fav svg { width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: rgba(20,17,15,.78); fill: none; color: var(--crema); }
+.fav[aria-pressed="true"] svg { background: var(--mostaza); color: var(--tinta); fill: currentColor; }
+.grid.solo-fav .card:not(.es-fav), .grid.solo-serio .card:not(.es-serio) { display: none; }
+.vacio { margin: 1rem 0; color: var(--tenue); }
+
+/* visor */
+.visor { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0c0a09; }
+.visor[hidden] { display: none; }
+.vbar, .vpie { flex: none; display: flex; align-items: center; gap: .5rem; padding: .45rem max(10px, env(safe-area-inset-right, 0px)) .45rem max(10px, env(safe-area-inset-left, 0px)); background: var(--bg); }
+.vbar { padding-top: calc(.45rem + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--linea); }
+.vpie { padding-bottom: calc(.45rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); justify-content: space-between; }
+.vbtn { min-width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: 0 .7rem; border-radius: 12px; border: 1px solid var(--linea); background: var(--bg-2); font-size: .92rem; font-weight: 600; text-decoration: none; }
+.vbtn svg { width: 20px; height: 20px; fill: none; }
+.vbtn[aria-pressed="true"] { background: var(--mostaza); color: var(--tinta); border-color: transparent; }
+.vbtn[aria-pressed="true"] svg { fill: currentColor; }
+.vnombre { flex: 1; min-width: 0; line-height: 1.15; }
+.vnombre strong { display: block; font-weight: 700; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vnombre span { display: block; font-size: .8rem; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vlienzo { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.vcaja { margin: 0 auto; overflow: hidden; }
+.vcaja iframe { display: block; width: 390px; height: 1280px; border: 0; transform-origin: 0 0; background: #1c1c1c; }
+.vcuenta { font-size: .86rem; color: var(--tenue); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .card img { transition: border-color .2s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Diseños para Woodpecker's</h1>
+    <p>56 muestras de la portada, cada una con un estilo. Toca una para verla a tamaño real y marca con la estrella las que te gusten.</p>
+    <div class="tools">
+      <button type="button" class="chip" id="soloFav" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg> Solo favoritas <b id="nFav">0</b></button>
+      <button type="button" class="chip" id="soloSerio" aria-pressed="false">Profesionales <b>6</b></button>
+      <a class="chip" href="../index.html">Diseño actual</a>
+      <a class="chip" href="../pizarra.html">Prueba real: Pizarra</a>
+      <a class="chip" href="tipografias.html">Tipografías</a>
+    </div>
+  </header>
+  <main>
+    <ul class="grid" id="grid">
+      <li class="card" data-n="1">
+        <a class="card-link" href="muestras/01-pizarra.html" data-n="1">
+          <img src="miniaturas/01.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">01</span><strong>Pizarra de bar</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="1" aria-pressed="false" aria-label="Marcar «Pizarra de bar» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="2">
+        <a class="card-link" href="muestras/02-diner.html" data-n="2">
+          <img src="miniaturas/02.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">02</span><strong>Diner años 50</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="2" aria-pressed="false" aria-label="Marcar «Diner años 50» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="3">
+        <a class="card-link" href="muestras/03-cartel.html" data-n="3">
+          <img src="miniaturas/03.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">03</span><strong>Cartel de imprenta</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="3" aria-pressed="false" aria-label="Marcar «Cartel de imprenta» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="4">
+        <a class="card-link" href="muestras/04-recreativa.html" data-n="4">
+          <img src="miniaturas/04.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">04</span><strong>Recreativa 8-bit</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="4" aria-pressed="false" aria-label="Marcar «Recreativa 8-bit» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="5">
+        <a class="card-link" href="muestras/05-neobrutalista.html" data-n="5">
+          <img src="miniaturas/05.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">05</span><strong>Neobrutalista</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="5" aria-pressed="false" aria-label="Marcar «Neobrutalista» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="6">
+        <a class="card-link" href="muestras/06-suizo.html" data-n="6">
+          <img src="miniaturas/06.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">06</span><strong>Suizo minimal</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="6" aria-pressed="false" aria-label="Marcar «Suizo minimal» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="7">
+        <a class="card-link" href="muestras/07-elegante.html" data-n="7">
+          <img src="miniaturas/07.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">07</span><strong>Elegante de noche</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="7" aria-pressed="false" aria-label="Marcar «Elegante de noche» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="8">
+        <a class="card-link" href="muestras/08-comic.html" data-n="8">
+          <img src="miniaturas/08.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">08</span><strong>Cómic pop</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="8" aria-pressed="false" aria-label="Marcar «Cómic pop» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="9">
+        <a class="card-link" href="muestras/09-mediterraneo.html" data-n="9">
+          <img src="miniaturas/09.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">09</span><strong>Mediterráneo</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="9" aria-pressed="false" aria-label="Marcar «Mediterráneo» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="10">
+        <a class="card-link" href="muestras/10-neon.html" data-n="10">
+          <img src="miniaturas/10.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">10</span><strong>Neón nocturno</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="10" aria-pressed="false" aria-label="Marcar «Neón nocturno» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="11">
+        <a class="card-link" href="muestras/11-comanda.html" data-n="11">
+          <img src="miniaturas/11.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">11</span><strong>Comanda</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="11" aria-pressed="false" aria-label="Marcar «Comanda» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="12">
+        <a class="card-link" href="muestras/12-bauhaus.html" data-n="12">
+          <img src="miniaturas/12.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">12</span><strong>Bauhaus</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="12" aria-pressed="false" aria-label="Marcar «Bauhaus» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="13">
+        <a class="card-link" href="muestras/13-retro-70.html" data-n="13">
+          <img src="miniaturas/13.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">13</span><strong>Retro años 70</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="13" aria-pressed="false" aria-label="Marcar «Retro años 70» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="14">
+        <a class="card-link" href="muestras/14-vaporwave.html" data-n="14">
+          <img src="miniaturas/14.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">14</span><strong>Vaporwave</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="14" aria-pressed="false" aria-label="Marcar «Vaporwave» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="15">
+        <a class="card-link" href="muestras/15-memphis.html" data-n="15">
+          <img src="miniaturas/15.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">15</span><strong>Memphis</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="15" aria-pressed="false" aria-label="Marcar «Memphis» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="16">
+        <a class="card-link" href="muestras/16-periodico.html" data-n="16">
+          <img src="miniaturas/16.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">16</span><strong>Periódico</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="16" aria-pressed="false" aria-label="Marcar «Periódico» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="17">
+        <a class="card-link" href="muestras/17-revista.html" data-n="17">
+          <img src="miniaturas/17.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">17</span><strong>Portada de revista</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="17" aria-pressed="false" aria-label="Marcar «Portada de revista» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="18">
+        <a class="card-link" href="muestras/18-fanzine.html" data-n="18">
+          <img src="miniaturas/18.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">18</span><strong>Fanzine a dos tintas</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="18" aria-pressed="false" aria-label="Marcar «Fanzine a dos tintas» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="19">
+        <a class="card-link" href="muestras/19-se-busca.html" data-n="19">
+          <img src="miniaturas/19.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">19</span><strong>Se busca</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="19" aria-pressed="false" aria-label="Marcar «Se busca» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="20">
+        <a class="card-link" href="muestras/20-plano.html" data-n="20">
+          <img src="miniaturas/20.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">20</span><strong>Plano técnico</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="20" aria-pressed="false" aria-label="Marcar «Plano técnico» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="21">
+        <a class="card-link" href="muestras/21-club.html" data-n="21">
+          <img src="miniaturas/21.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">21</span><strong>Club deportivo</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="21" aria-pressed="false" aria-label="Marcar «Club deportivo» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="22">
+        <a class="card-link" href="muestras/22-cine.html" data-n="22">
+          <img src="miniaturas/22.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">22</span><strong>Cine de barrio</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="22" aria-pressed="false" aria-label="Marcar «Cine de barrio» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="23">
+        <a class="card-link" href="muestras/23-casete.html" data-n="23">
+          <img src="miniaturas/23.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">23</span><strong>Casete</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="23" aria-pressed="false" aria-label="Marcar «Casete» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="24">
+        <a class="card-link" href="muestras/24-cuaderno.html" data-n="24">
+          <img src="miniaturas/24.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">24</span><strong>Cuaderno</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="24" aria-pressed="false" aria-label="Marcar «Cuaderno» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="25">
+        <a class="card-link" href="muestras/25-kraft.html" data-n="25">
+          <img src="miniaturas/25.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">25</span><strong>Kraft artesano</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="25" aria-pressed="false" aria-label="Marcar «Kraft artesano» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="26">
+        <a class="card-link" href="muestras/26-terminal.html" data-n="26">
+          <img src="miniaturas/26.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">26</span><strong>Terminal</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="26" aria-pressed="false" aria-label="Marcar «Terminal» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="27">
+        <a class="card-link" href="muestras/27-pop-art.html" data-n="27">
+          <img src="miniaturas/27.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">27</span><strong>Pop art</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="27" aria-pressed="false" aria-label="Marcar «Pop art» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="28">
+        <a class="card-link" href="muestras/28-cristal.html" data-n="28">
+          <img src="miniaturas/28.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">28</span><strong>Cristal</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="28" aria-pressed="false" aria-label="Marcar «Cristal» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="29">
+        <a class="card-link" href="muestras/29-vermut.html" data-n="29">
+          <img src="miniaturas/29.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">29</span><strong>Etiqueta de vermut</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="29" aria-pressed="false" aria-label="Marcar «Etiqueta de vermut» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="30">
+        <a class="card-link" href="muestras/30-modernista.html" data-n="30">
+          <img src="miniaturas/30.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">30</span><strong>Modernista</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="30" aria-pressed="false" aria-label="Marcar «Modernista» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="31">
+        <a class="card-link" href="muestras/31-art-deco.html" data-n="31">
+          <img src="miniaturas/31.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">31</span><strong>Art déco</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="31" aria-pressed="false" aria-label="Marcar «Art déco» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="32">
+        <a class="card-link" href="muestras/32-tatuaje.html" data-n="32">
+          <img src="miniaturas/32.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">32</span><strong>Tatuaje clásico</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="32" aria-pressed="false" aria-label="Marcar «Tatuaje clásico» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="33">
+        <a class="card-link" href="muestras/33-grafiti.html" data-n="33">
+          <img src="miniaturas/33.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">33</span><strong>Grafiti</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="33" aria-pressed="false" aria-label="Marcar «Grafiti» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="34">
+        <a class="card-link" href="muestras/34-carretera.html" data-n="34">
+          <img src="miniaturas/34.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">34</span><strong>Señales de carretera</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="34" aria-pressed="false" aria-label="Marcar «Señales de carretera» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="35">
+        <a class="card-link" href="muestras/35-mercado.html" data-n="35">
+          <img src="miniaturas/35.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">35</span><strong>Puesto de mercado</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="35" aria-pressed="false" aria-label="Marcar «Puesto de mercado» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="36">
+        <a class="card-link" href="muestras/36-embarque.html" data-n="36">
+          <img src="miniaturas/36.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">36</span><strong>Tarjeta de embarque</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="36" aria-pressed="false" aria-label="Marcar «Tarjeta de embarque» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="37">
+        <a class="card-link" href="muestras/37-postal.html" data-n="37">
+          <img src="miniaturas/37.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">37</span><strong>Postal</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="37" aria-pressed="false" aria-label="Marcar «Postal» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="38">
+        <a class="card-link" href="muestras/38-constructivista.html" data-n="38">
+          <img src="miniaturas/38.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">38</span><strong>Constructivista</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="38" aria-pressed="false" aria-label="Marcar «Constructivista» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="39">
+        <a class="card-link" href="muestras/39-psicodelia.html" data-n="39">
+          <img src="miniaturas/39.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">39</span><strong>Psicodelia</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="39" aria-pressed="false" aria-label="Marcar «Psicodelia» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="40">
+        <a class="card-link" href="muestras/40-alta-costura.html" data-n="40">
+          <img src="miniaturas/40.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">40</span><strong>Alta costura</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="40" aria-pressed="false" aria-label="Marcar «Alta costura» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="41">
+        <a class="card-link" href="muestras/41-plastilina.html" data-n="41">
+          <img src="miniaturas/41.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">41</span><strong>Plastilina</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="41" aria-pressed="false" aria-label="Marcar «Plastilina» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="42">
+        <a class="card-link" href="muestras/42-taberna.html" data-n="42">
+          <img src="miniaturas/42.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">42</span><strong>Taberna de madera</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="42" aria-pressed="false" aria-label="Marcar «Taberna de madera» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="43">
+        <a class="card-link" href="muestras/43-posavasos.html" data-n="43">
+          <img src="miniaturas/43.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">43</span><strong>Posavasos</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="43" aria-pressed="false" aria-label="Marcar «Posavasos» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="44">
+        <a class="card-link" href="muestras/44-mapa.html" data-n="44">
+          <img src="miniaturas/44.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">44</span><strong>Mapa</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="44" aria-pressed="false" aria-label="Marcar «Mapa» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="45">
+        <a class="card-link" href="muestras/45-hoja-de-calculo.html" data-n="45">
+          <img src="miniaturas/45.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">45</span><strong>Hoja de cálculo</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="45" aria-pressed="false" aria-label="Marcar «Hoja de cálculo» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="46">
+        <a class="card-link" href="muestras/46-chat.html" data-n="46">
+          <img src="miniaturas/46.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">46</span><strong>Chat</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="46" aria-pressed="false" aria-label="Marcar «Chat» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="47">
+        <a class="card-link" href="muestras/47-escritorio-95.html" data-n="47">
+          <img src="miniaturas/47.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">47</span><strong>Escritorio de los 90</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="47" aria-pressed="false" aria-label="Marcar «Escritorio de los 90» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="48">
+        <a class="card-link" href="muestras/48-botanico.html" data-n="48">
+          <img src="miniaturas/48.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">48</span><strong>Lámina botánica</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="48" aria-pressed="false" aria-label="Marcar «Lámina botánica» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="49">
+        <a class="card-link" href="muestras/49-cromos.html" data-n="49">
+          <img src="miniaturas/49.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">49</span><strong>Álbum de cromos</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="49" aria-pressed="false" aria-label="Marcar «Álbum de cromos» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card" data-n="50">
+        <a class="card-link" href="muestras/50-metro.html" data-n="50">
+          <img src="miniaturas/50.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">50</span><strong>Plano de metro</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="50" aria-pressed="false" aria-label="Marcar «Plano de metro» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="51">
+        <a class="card-link" href="muestras/51-brasserie.html" data-n="51">
+          <img src="miniaturas/51.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">51</span><strong>Brasserie</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="51" aria-pressed="false" aria-label="Marcar «Brasserie» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="52">
+        <a class="card-link" href="muestras/52-contemporaneo.html" data-n="52">
+          <img src="miniaturas/52.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">52</span><strong>Contemporáneo cálido</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="52" aria-pressed="false" aria-label="Marcar «Contemporáneo cálido» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="53">
+        <a class="card-link" href="muestras/53-parrilla.html" data-n="53">
+          <img src="miniaturas/53.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">53</span><strong>Parrilla oscura</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="53" aria-pressed="false" aria-label="Marcar «Parrilla oscura» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="54">
+        <a class="card-link" href="muestras/54-corporativo.html" data-n="54">
+          <img src="miniaturas/54.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">54</span><strong>Corporativo limpio</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="54" aria-pressed="false" aria-label="Marcar «Corporativo limpio» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="55">
+        <a class="card-link" href="muestras/55-marfil.html" data-n="55">
+          <img src="miniaturas/55.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">55</span><strong>Marfil y oro</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="55" aria-pressed="false" aria-label="Marcar «Marfil y oro» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+      <li class="card es-serio" data-n="56">
+        <a class="card-link" href="muestras/56-carta-impresa.html" data-n="56">
+          <img src="miniaturas/56.webp" alt="" width="240" height="492" loading="lazy" decoding="async">
+          <span class="card-txt"><span class="card-num">56</span><strong>Carta impresa</strong></span>
+        </a>
+        <button type="button" class="fav" data-n="56" aria-pressed="false" aria-label="Marcar «Carta impresa» como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+      </li>
+    </ul>
+    <p class="vacio" id="vacio" hidden>No hay favoritas que mostrar aquí. Toca la estrella de las que te gusten.</p>
+  </main>
+</div>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-labelledby="vTitulo" hidden>
+  <div class="vbar">
+    <button type="button" class="vbtn" id="vCerrar" aria-label="Volver a la lista"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    <div class="vnombre"><strong id="vTitulo">Muestra</strong><span id="vDesc"></span></div>
+    <button type="button" class="vbtn" id="vFav" aria-pressed="false" aria-label="Marcar como favorita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6l6.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+  </div>
+  <div class="vlienzo" id="vLienzo"><div class="vcaja" id="vCaja"><iframe id="vFrame" title="Muestra de diseño" width="390" height="1280"></iframe></div></div>
+  <div class="vpie">
+    <button type="button" class="vbtn" id="vAnt"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Anterior</button>
+    <a class="vbtn" id="vSola" href="muestras/01-pizarra.html" target="_blank" rel="noopener"><span class="vcuenta" id="vCuenta">1 / 56</span> Abrir sola</a>
+    <button type="button" class="vbtn" id="vSig">Siguiente<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LISTA = [{"n": 1, "archivo": "01-pizarra.html", "titulo": "Pizarra de bar", "desc": "Bar de barrio de toda la vida, escrito a tiza"}, {"n": 2, "archivo": "02-diner.html", "titulo": "Diner años 50", "desc": "Hamburguesería americana clásica: rojo, turquesa y damero"}, {"n": 3, "archivo": "03-cartel.html", "titulo": "Cartel de imprenta", "desc": "Cartel de fiesta mayor a dos tintas, con el Nº 11 gigante"}, {"n": 4, "archivo": "04-recreativa.html", "titulo": "Recreativa 8-bit", "desc": "Pantalla de máquina: la carta como tabla de récords"}, {"n": 5, "archivo": "05-neobrutalista.html", "titulo": "Neobrutalista", "desc": "Amarillo, bordes gruesos y sombras duras"}, {"n": 6, "archivo": "06-suizo.html", "titulo": "Suizo minimal", "desc": "Blanco, limpio y ordenado; los números mandan"}, {"n": 7, "archivo": "07-elegante.html", "titulo": "Elegante de noche", "desc": "Negro y dorado, de restaurante con mantel"}, {"n": 8, "archivo": "08-comic.html", "titulo": "Cómic pop", "desc": "Viñetas y bocadillos, a juego con el pájaro del logo"}, {"n": 9, "archivo": "09-mediterraneo.html", "titulo": "Mediterráneo", "desc": "Luz de día, toldo azul y azulejo"}, {"n": 10, "archivo": "10-neon.html", "titulo": "Neón nocturno", "desc": "Bar de noche con rótulos luminosos"}, {"n": 11, "archivo": "11-comanda.html", "titulo": "Comanda", "desc": "Toda la web es un tique de papel sobre la barra"}, {"n": 12, "archivo": "12-bauhaus.html", "titulo": "Bauhaus", "desc": "Hamburguesa de círculos y rectángulos, colores primarios"}, {"n": 13, "archivo": "13-retro-70.html", "titulo": "Retro años 70", "desc": "Arcoíris marrón y naranja, letra redonda"}, {"n": 14, "archivo": "14-vaporwave.html", "titulo": "Vaporwave", "desc": "Atardecer, rejilla y cromados de los 80"}, {"n": 15, "archivo": "15-memphis.html", "titulo": "Memphis", "desc": "Pasteles, garabatos y formas sueltas"}, {"n": 16, "archivo": "16-periodico.html", "titulo": "Periódico", "desc": "Portada de diario con la Nº 11 como noticia"}, {"n": 17, "archivo": "17-revista.html", "titulo": "Portada de revista", "desc": "Rojo intenso, hamburguesa grande y titulares"}, {"n": 18, "archivo": "18-fanzine.html", "titulo": "Fanzine a dos tintas", "desc": "Fotocopia rosa y azul, tiras pegadas"}, {"n": 19, "archivo": "19-se-busca.html", "titulo": "Se busca", "desc": "Cartel del Oeste con la Nº 11 de fugitiva"}, {"n": 20, "archivo": "20-plano.html", "titulo": "Plano técnico", "desc": "Despiece de la Nº 11 capa a capa, en azul de plano"}, {"n": 21, "archivo": "21-club.html", "titulo": "Club deportivo", "desc": "Las hamburguesas como dorsales, colores del escudo"}, {"n": 22, "archivo": "22-cine.html", "titulo": "Cine de barrio", "desc": "Marquesina con bombillas, cartelera y entrada"}, {"n": 23, "archivo": "23-casete.html", "titulo": "Casete", "desc": "Cinta con cara A y cara B, por el cajón de casetes del bar"}, {"n": 24, "archivo": "24-cuaderno.html", "titulo": "Cuaderno", "desc": "Hoja de libreta a boli, con subrayador y polaroid"}, {"n": 25, "archivo": "25-kraft.html", "titulo": "Kraft artesano", "desc": "Papel kraft, etiquetas y sellos"}, {"n": 26, "archivo": "26-terminal.html", "titulo": "Terminal", "desc": "La carta como comandos en pantalla verde"}, {"n": 27, "archivo": "27-pop-art.html", "titulo": "Pop art", "desc": "La misma hamburguesa en cuatro colores chillones"}, {"n": 28, "archivo": "28-cristal.html", "titulo": "Cristal", "desc": "Aspecto de app moderna, tarjetas translúcidas"}, {"n": 29, "archivo": "29-vermut.html", "titulo": "Etiqueta de vermut", "desc": "Etiqueta clásica de botella, muy de bar catalán"}, {"n": 30, "archivo": "30-modernista.html", "titulo": "Modernista", "desc": "Baldosa hidráulica y arco, aire de Barcelona"}, {"n": 31, "archivo": "31-art-deco.html", "titulo": "Art déco", "desc": "Verde esmeralda y oro, abanicos y geometría de los años 20"}, {"n": 32, "archivo": "32-tatuaje.html", "titulo": "Tatuaje clásico", "desc": "Lámina de tatuador: corazón, cintas y trazo negro grueso"}, {"n": 33, "archivo": "33-grafiti.html", "titulo": "Grafiti", "desc": "Muro de hormigón, espray, plantilla y carteles pegados"}, {"n": 34, "archivo": "34-carretera.html", "titulo": "Señales de carretera", "desc": "Carteles de autopista: la Nº 11 como salida y escudo de ruta"}, {"n": 35, "archivo": "35-mercado.html", "titulo": "Puesto de mercado", "desc": "Cartelitos fluorescentes escritos a rotulador, como en la plaza"}, {"n": 36, "archivo": "36-embarque.html", "titulo": "Tarjeta de embarque", "desc": "Billete de avión con destino a la Nº 11 y panel de salidas"}, {"n": 37, "archivo": "37-postal.html", "titulo": "Postal", "desc": "Postal de recuerdo con sello, matasellos y letra a mano"}, {"n": 38, "archivo": "38-constructivista.html", "titulo": "Constructivista", "desc": "Cartel de vanguardia: rojo y negro, diagonales y letras enormes"}, {"n": 39, "archivo": "39-psicodelia.html", "titulo": "Psicodelia", "desc": "Ondas de colores y letras gordas de cartel de los 60"}, {"n": 40, "archivo": "40-alta-costura.html", "titulo": "Alta costura", "desc": "Blanco y negro de revista de moda: un 11 enorme y casi nada más"}, {"n": 41, "archivo": "41-plastilina.html", "titulo": "Plastilina", "desc": "Todo blandito y redondeado, como modelado en plastilina"}, {"n": 42, "archivo": "42-taberna.html", "titulo": "Taberna de madera", "desc": "Tablones, placa de latón, cuero cosido y letras de rótulo antiguo"}, {"n": 43, "archivo": "43-posavasos.html", "titulo": "Posavasos", "desc": "Posavasos de cartón sobre la barra, con sus cercos de vaso"}, {"n": 44, "archivo": "44-mapa.html", "titulo": "Mapa", "desc": "Plano dibujado a mano con la ruta hasta el bar y su leyenda"}, {"n": 45, "archivo": "45-hoja-de-calculo.html", "titulo": "Hoja de cálculo", "desc": "La carta como una hoja de cálculo, con su fórmula y sus pestañas"}, {"n": 46, "archivo": "46-chat.html", "titulo": "Chat", "desc": "La web como una conversación de mensajería con el bar"}, {"n": 47, "archivo": "47-escritorio-95.html", "titulo": "Escritorio de los 90", "desc": "Ventanas grises, botones con relieve y barra de tareas"}, {"n": 48, "archivo": "48-botanico.html", "titulo": "Lámina botánica", "desc": "Lámina de naturalista con los ingredientes dibujados a plumilla"}, {"n": 49, "archivo": "49-cromos.html", "titulo": "Álbum de cromos", "desc": "Colección de cromos: tres pegados, diecisiete por conseguir"}, {"n": 50, "archivo": "50-metro.html", "titulo": "Plano de metro", "desc": "Tres líneas, una por hamburguesa, y sus ingredientes como paradas"}, {"n": 51, "archivo": "51-brasserie.html", "titulo": "Brasserie", "desc": "Verde botella y crema, serif clásica y carta con puntos guía", "serio": true}, {"n": 52, "archivo": "52-contemporaneo.html", "titulo": "Contemporáneo cálido", "desc": "Blanco roto, terracota y mucha limpieza: restaurante actual y cuidado", "serio": true}, {"n": 53, "archivo": "53-parrilla.html", "titulo": "Parrilla oscura", "desc": "Negro carbón y cobre: hamburguesería de gama alta, sobria", "serio": true}, {"n": 54, "archivo": "54-corporativo.html", "titulo": "Corporativo limpio", "desc": "Blanco, azul marino y módulos claros: información primero, como una cadena bien llevada", "serio": true}, {"n": 55, "archivo": "55-marfil.html", "titulo": "Marfil y oro", "desc": "Elegante en claro: marfil, filetes dorados y letra romana clásica", "serio": true}, {"n": 56, "archivo": "56-carta-impresa.html", "titulo": "Carta impresa", "desc": "La web como la carta de papel de un restaurante de siempre: sobria y fácil de leer", "serio": true}];
+  const CLAVE = 'wp_disenos_fav';
+  const $ = (id) => document.getElementById(id);
+  const grid = $('grid'), visor = $('visor'), frame = $('vFrame'), caja = $('vCaja'), lienzo = $('vLienzo');
+  const pad = (n) => String(n).padStart(2, '0');
+  let favs = new Set(), actual = 0, abiertoAqui = false, volverA = null, cargada = '';
+
+  // favoritas: se guardan en este navegador (si no se puede, funcionan igual mientras la página esté abierta)
+  try { favs = new Set(JSON.parse(localStorage.getItem(CLAVE) || '[]').filter((n) => LISTA.some((m) => m.n === n))); } catch (e) {}
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...favs])); } catch (e) {} };
+  const filtrados = () => { let f = LISTA; if (grid.classList.contains('solo-fav')) f = f.filter((m) => favs.has(m.n)); if (grid.classList.contains('solo-serio')) f = f.filter((m) => m.serio); return f.length ? f : LISTA; };
+
+  function pintarFavs() {
+    grid.querySelectorAll('.card').forEach((c) => {
+      const n = +c.dataset.n, on = favs.has(n); c.classList.toggle('es-fav', on);
+      const b = c.querySelector('.fav'); b.setAttribute('aria-pressed', on);
+      b.setAttribute('aria-label', (on ? 'Quitar «' : 'Marcar «') + LISTA[n - 1].titulo + (on ? '» de favoritas' : '» como favorita'));
+    });
+    $('nFav').textContent = favs.size;
+    $('vacio').hidden = !(grid.classList.contains('solo-fav') && !LISTA.some((m) => favs.has(m.n) && (m.serio || !grid.classList.contains('solo-serio'))));
+    if (actual) { const on = favs.has(actual); $('vFav').setAttribute('aria-pressed', on); $('vFav').setAttribute('aria-label', on ? 'Quitar de favoritas' : 'Marcar como favorita'); }
+  }
+  function alternar(n) { if (favs.has(n)) favs.delete(n); else favs.add(n); guardar(); pintarFavs(); }
+
+  function escala() {
+    const s = Math.min(1, lienzo.clientWidth / 390);
+    frame.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    caja.style.width = Math.round(390 * s) + 'px'; caja.style.height = Math.round(1280 * s) + 'px';
+  }
+  function mostrar(n) {
+    const m = LISTA[n - 1]; if (!m) return cerrarVista();
+    actual = n;
+    if (cargada !== m.archivo) {   // se sustituye la página del marco sin añadir pasos al historial: «atrás» debe cerrar el visor, no volver a la muestra anterior
+      cargada = m.archivo; const u = new URL('muestras/' + m.archivo, location.href).href;
+      try { frame.contentWindow.location.replace(u); } catch (e) { frame.src = u; }
+    }
+    frame.title = 'Muestra ' + pad(n) + ': ' + m.titulo;
+    $('vTitulo').textContent = pad(n) + ' · ' + m.titulo; $('vDesc').textContent = m.desc;
+    $('vSola').href = 'muestras/' + m.archivo;
+    const f = filtrados(), i = f.findIndex((x) => x.n === n);
+    $('vCuenta').textContent = (i < 0 ? n : i + 1) + ' / ' + (i < 0 ? LISTA.length : f.length);
+    if (visor.hidden) { visor.hidden = false; document.documentElement.style.overflow = 'hidden'; $('vCerrar').focus(); }
+    lienzo.scrollTop = 0; escala(); pintarFavs();
+  }
+  function cerrarVista() {
+    if (visor.hidden) return;
+    visor.hidden = true; document.documentElement.style.overflow = ''; actual = 0;
+    if (volverA && document.contains(volverA)) volverA.focus();
+  }
+  function ruta() { const m = /^#d(\d+)$/.exec(location.hash); if (m && LISTA[+m[1] - 1]) mostrar(+m[1]); else cerrarVista(); }
+  function abrir(n, desde) { volverA = desde || null; abiertoAqui = true; location.hash = 'd' + n; }
+  function cerrar() { if (abiertoAqui) { abiertoAqui = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); ruta(); } }
+  function mover(d) {
+    const f = filtrados(); let i = f.findIndex((x) => x.n === actual); if (i < 0) i = 0;
+    const n = f[(i + d + f.length) % f.length].n;
+    history.replaceState(null, '', '#d' + n); mostrar(n);
+  }
+
+  grid.addEventListener('click', (e) => {
+    const fav = e.target.closest('.fav'); if (fav) { alternar(+fav.dataset.n); return; }
+    const a = e.target.closest('.card-link'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); abrir(+a.dataset.n, a); }
+  });
+  $('soloFav').addEventListener('click', () => { const on = !grid.classList.contains('solo-fav'); grid.classList.toggle('solo-fav', on); $('soloFav').setAttribute('aria-pressed', on); pintarFavs(); });
+  $('soloSerio').addEventListener('click', () => { const on = !grid.classList.contains('solo-serio'); grid.classList.toggle('solo-serio', on); $('soloSerio').setAttribute('aria-pressed', on); pintarFavs(); });
+  $('vCerrar').addEventListener('click', cerrar);
+  $('vFav').addEventListener('click', () => actual && alternar(actual));
+  $('vAnt').addEventListener('click', () => mover(-1));
+  $('vSig').addEventListener('click', () => mover(1));
+  document.addEventListener('keydown', (e) => { if (visor.hidden) return; if (e.key === 'Escape') cerrar(); else if (e.key === 'ArrowLeft') mover(-1); else if (e.key === 'ArrowRight') mover(1); });
+  window.addEventListener('hashchange', ruta);
+  window.addEventListener('resize', () => { if (!visor.hidden) escala(); });
+  pintarFavs(); ruta();
+})();
+</script>
+</body>
+</html>

@@ -26,6 +26,31 @@ Se publica con **GitHub Pages** en el dominio **woodpeckers.es**, en castellano 
 
 `img/_unused/` e `img/old/` están en `.gitignore`: son imágenes de trabajo que no se publican.
 
+## Prueba de diseño «Pizarra» (temporal)
+
+`pizarra.html` es la portada con otro aspecto encima —la web como pizarra de bar, a tiza— para decidir si se cambia el
+diseño. No está enlazada desde ninguna página ni se indexa: se ve entrando a mano en `woodpeckers.es/pizarra.html`.
+
+- El aspecto está entero en `css/pizarra.css`, que solo actúa sobre páginas con `<html class="tema-pizarra">`.
+- `pizarra.html` se genera a partir de `index.html` con `python3 tools/mk-pizarra.py`; si cambia la portada, se vuelve a ejecutar.
+- Usa dos tipografías alojadas aquí: `fonts/caveat-brush-latin.woff2` y `fonts/patrick-hand-latin.woff2` (licencia OFL).
+- Para retirar la prueba basta con quitar esos cuatro archivos y `tools/mk-pizarra.py`.
+
+## Carpeta `disenos/`: selector de diseños (temporal)
+
+Para decidir si se cambia el aspecto de la web. No está enlazada desde ninguna página ni se indexa; se entra a mano en
+`woodpeckers.es/disenos/`.
+
+- `disenos/diseños.html` — la lista de las 56 muestras con miniatura. El botón «Profesionales» deja solo las de local serio (51–56). Al tocar una se abre a tamaño real; la estrella marca
+  favoritas (se guardan en ese navegador) y «Solo favoritas» deja la lista en las elegidas. `disenos/index.html` solo redirige ahí.
+- `disenos/muestras/NN-nombre.html` — cada muestra (01–56), una página suelta de 390 px de ancho con textos y precios reales.
+  Son HTML normal: se pueden retocar a mano. **Cargan sus tipografías de Google Fonts** (el resto de la web no lo hace);
+  la que se elija se alojará aquí como las demás.
+- `disenos/miniaturas/` — las imágenes de la lista. `disenos/tipografias.html` — la comparativa de cinco tipografías.
+- Enlaza también con el diseño actual y con la prueba real `pizarra.html`.
+
+Cuando se decida, se puede borrar la carpeta entera.
+
 ## Publicar en GitHub Pages
 
 1. Esta carpeta es un repositorio git enlazado con `altorrecillas/woodpeckers` (rama `main`). Para publicar cambios:

@@ -50,13 +50,40 @@
 .arc-stage { position: relative; margin-inline: auto; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04); background: #0b0805; touch-action: none; }
 #gameCanvas { width: 100%; height: auto; display: block; touch-action: none; image-rendering: optimizeQuality; }
 
-.arc-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .45rem; padding: 1.6rem; background: rgba(11,8,6,.86); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-out), visibility .35s; z-index: 5; }
+.arc-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.4rem; border-radius: inherit; background: rgba(11,8,6,.86); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-out), visibility .35s; z-index: 5; }
 .arc-overlay.show { opacity: 1; visibility: visible; }
 .arc-overlay .arc-big { width: clamp(56px, 16vw, 76px); height: auto; image-rendering: pixelated; }
 .arc-overlay h2 { font-size: clamp(1.6rem, 7vw, 2.3rem); }
 .arc-overlay p { color: var(--cream-dim); font-size: .92rem; max-width: 320px; line-height: 1.5; }
 .arc-overlay .arc-newbest { color: var(--pixel); font-weight: 600; font-size: .85rem; letter-spacing: .04em; }
 .arc-overlay .btn { margin-top: .6rem; }
+.arc-ov-in { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .45rem; min-width: 0; max-width: 100%; }
+/* El cartel siempre cabe (lo decide fitOverlay en arcade.js midiendo de verdad): compacto si el tablero es pequeño… */
+.arc-overlay.is-tight { padding: .85rem .8rem; }
+.arc-overlay.is-tight .arc-ov-in { gap: .3rem; }
+.arc-overlay.is-tight .arc-big { display: none; }
+.arc-overlay.is-tight h2 { font-size: 1.45rem; }
+.arc-overlay.is-tight p { font-size: .84rem; line-height: 1.4; }
+.arc-overlay.is-tight .btn { margin-top: .4rem; padding: .8rem 1.3rem; }
+/* …y, si ni así cabe, sale del tablero: una tarjeta centrada sobre él, tan ancha como la consola y tan alta como haga falta */
+.arc-stage.ov-wide { overflow: visible; z-index: 3; }
+.arc-overlay.is-wide {
+  inset: auto; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100%, min(var(--play-w, 100%), 21rem)); min-height: 100%;
+  padding: 1.1rem 1.2rem; background: rgba(11,8,6,.96);
+  border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0,0,0,.7);
+}
+/* móvil tumbado: el tablero no cabe a lo alto; se avisa en vez de dejarlo a medias */
+.arc-rotate { display: none; }
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .arc-rotate { display: block; margin: 0 auto .7rem; max-width: 30rem; padding: .5rem .9rem; border-radius: 10px; text-align: center; font-size: .82rem; color: var(--cream); background: rgba(252,191,73,.1); border: 1px solid rgba(252,191,73,.35); }
+}
+/* iconos dibujados de botones y mandos */
+.ic { width: 1.15em; height: 1.15em; flex: none; display: block; }
+.btn-pixel .ic { width: 1.05em; height: 1.05em; margin-right: -.1rem; }
+.btn-pixel:hover .ic { transform: none; }
+.cbtn > .ic { width: 22px; height: 22px; }
+.cb-ic .ic { width: 1em; height: 1em; }
 
 /* CONTROLS */
 .arc-controls { display: flex; align-items: center; justify-content: center; gap: .55rem; margin-top: 1rem; min-height: 56px; flex-wrap: wrap; touch-action: manipulation; }
