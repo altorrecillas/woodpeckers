@@ -129,6 +129,47 @@
 .wp-barlink { text-align: center; font-size: var(--fs-sm); color: var(--cream-dim); padding: .5rem; }
 .wp-barlink:hover { color: var(--mustard); }
 
+/* foto del grupo: sola, en un marco dorado con paspartú negro; el atardecer del cartel se derrama un poco por detrás.
+   Al pulsarla se abre en grande (js/equipo.js) */
+.wp-humor { overflow: clip; }
+.wp-humor-fig { position: relative; width: min(100%, 640px); margin: 0 auto; }
+.wp-humor-fig::before {
+  content: ""; position: absolute; inset: -6% -14% -10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(222, 90, 168, .4) 55%, rgba(130, 70, 190, .18) 80%, transparent);
+  filter: blur(40px);
+}
+.wp-humor-frame {
+  position: relative; display: block; cursor: zoom-in; border-radius: 5px; padding: clamp(9px, 1.5vw, 15px);
+  background:
+    linear-gradient(135deg, rgba(255,250,230,.45), rgba(255,250,230,0) 24%, rgba(0,0,0,0) 68%, rgba(0,0,0,.28)),
+    linear-gradient(150deg, #f4d77f 0%, #b88732 24%, #ecc865 47%, #9a6a1f 73%, #dcb354 100%);
+  box-shadow: 0 36px 80px -30px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,244,210,.55), inset 0 0 0 4px rgba(110,72,18,.28);
+  transition: transform .6s var(--ease-out);
+}
+.wp-humor-mat { display: block; padding: clamp(12px, 2.6vw, 26px); background: #120d0b; box-shadow: inset 0 3px 12px rgba(0,0,0,.9), inset 0 0 0 1px rgba(0,0,0,.7); }
+.wp-humor-mat img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(233,185,73,.22), 0 8px 22px rgba(0,0,0,.65); }
+.wp-humor-frame:hover { transform: translateY(-6px); }
+.wp-humor-frame:focus-visible { outline: 2px solid var(--wp-gold); outline-offset: 6px; }
+/* en grande: entera en la pantalla, sin barras de desplazamiento (1170 × 1280) */
+.lg-dialog.wp-humor-dialog { max-width: min(94vw, 85.9vh, 1170px); background: #2a1830; overflow: hidden; }
+
+/* patrocinador: su estampado sobre un trozo de sudadera granate con pespunte, como en la espalda de la nuestra */
+.wp-section.wp-sponsor { padding-top: 0; }
+.wp-sponsor-box {
+  position: relative; max-width: 780px; margin: 0 auto; text-align: center; color: var(--cream);
+  padding: clamp(1.7rem, 4vw, 2.6rem) clamp(1.3rem, 4vw, 3rem) clamp(1.9rem, 4.5vw, 2.8rem); border-radius: 28px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px),
+    radial-gradient(130% 100% at 50% 0%, #771a30, #561022 58%, #3d0a17);
+  box-shadow: 0 34px 70px -38px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08), inset 0 -12px 30px rgba(0,0,0,.25);
+}
+.wp-sponsor-box::after { content: ""; position: absolute; inset: 11px; border-radius: 19px; border: 1.5px dashed rgba(249,202,64,.32); pointer-events: none; }
+.wp-sponsor-title { display: block; margin: 0; font-stretch: 100%; line-height: 1.3; }   /* como las demás etiquetas, no como un título */
+.wp-sponsor-print { display: block; width: min(100%, 540px); height: auto; margin: 1rem auto 1.2rem; }
+.wp-sponsor-box p { color: rgba(254,245,231,.86); font-size: var(--fs-sm); line-height: 1.55; max-width: 34rem; margin: 0 auto; text-wrap: pretty; }
+.wp-sponsor-tel { margin-top: 1.3rem; position: relative; z-index: 1; }
+
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1000px) {
   .wp-feats, .wp-squads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -157,8 +198,8 @@
 }
 @media (max-width: 560px) { .wp-squads { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .wp-feats { grid-template-columns: 1fr; } }
-@media (hover: none) { .wp-feat:hover, .wp-game-shot:hover, .wp-game-shot:hover img { transform: none; } }
+@media (hover: none) { .wp-feat:hover, .wp-game-shot:hover, .wp-game-shot:hover img, .wp-humor-frame:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .wp-mascot, .wp-hero-text { animation: none; }
-  .wp-feat, .wp-game-shot, .wp-game-shot img, .wp-play { transition: none; }
+  .wp-feat, .wp-game-shot, .wp-game-shot img, .wp-play, .wp-humor-frame { transition: none; }
 }

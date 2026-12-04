@@ -167,8 +167,8 @@ function iniciar() {
     const pj = proximaJ().n;
     $('#ligaTrack').innerHTML = J.map((j) => {
       const e = estadoJ(j);
-      return `<button type="button" class="lg-jb lg-jb--${e}${j.n === pj ? ' lg-jb--next' : ''}" data-j="${j.n}" aria-pressed="${j.n === jSel}" aria-label="${T.jornada} ${j.n}, ${rango(j.a, j.b)}${e === 'jugada' ? ', ' + T.jugada.toLowerCase() : j.n === pj ? ', ' + T.proxima.toLowerCase() : ''}">
-        <span class="lg-jb-ball" aria-hidden="true"></span><span class="lg-jb-n">J${j.n}</span><span class="lg-jb-d">${rango(j.a, j.b)}</span></button>`;
+      return `<button type="button" class="lg-jb lg-jb--${e}${j.n === pj ? ' lg-jb--next' : ''}" data-j="${j.n}" aria-pressed="${j.n === jSel}" aria-label="J${j.n} (${T.jornada.toLowerCase()} ${j.n}), ${rango(j.a, j.b)}${e === 'jugada' ? ', ' + T.jugada.toLowerCase() : j.n === pj ? ', ' + T.proxima.toLowerCase() : ''}">
+        <span class="lg-jb-ball" aria-hidden="true"></span><span class="lg-jb-n">J${j.n}</span> <span class="lg-jb-d">${rango(j.a, j.b)}</span></button>`;
     }).join('');
     // la jornada elegida, a la vista dentro de la tira (sin mover la página)
     const tr = $('#ligaTrack'), b = tr.querySelector('[aria-pressed="true"]');

@@ -1,7 +1,7 @@
 # Genera los jugadores de la Petanca 3D con MakeHuman (extensión MPFB de Blender) y los exporta a models/*.glb.
 #
 # Uso (desde la carpeta del proyecto):
-#   blender -b --python tools/mkchars.py -- models            # los seis (Juan, Rosi, Toni, Marta, Ramón y Dani)
+#   blender -b --python tools/mkchars.py -- models            # los seis (Juan, Germán, José, Marta, Ramón y Dani)
 #   blender -b --python tools/mkchars.py -- models juan       # solo uno
 #
 # Requisitos: Blender 4.5 con la extensión MPFB 2 instalada y su biblioteca de recursos (ropa, pelo, pieles…).
@@ -41,16 +41,30 @@ C = {
                          'eyes/l-eye-height2-decr': 0.25, 'eyes/r-eye-height2-decr': 0.25, 'neck/neck-scale-horiz-incr': 0.3},
                 facial=dict(kind='goatee', color=(0.085, 0.065, 0.055), stubble=0.22), shirt=dict(obj='male_casualsuit06', color=(0.05, 0.05, 0.055), above=-0.16, white=True),
                 photo='tools/juanface/juan_fit.npz'),
-  'rosi':  dict(ph=dict(gender=0.0, age=age(72), muscle=0.35, weight=0.7, height=0.25, proportions=0.45), race='caucasian',
-                skin='old_caucasian_female/old_caucasian_female.mhmat', hair='bob02/bob02.mhclo', brows='eyebrow006/eyebrow006.mhclo', eyes=('grey', 0.9),
-                targets={'head/head-oval': 0.4, 'cheek/l-cheek-volume-incr': 0.3, 'cheek/r-cheek-volume-incr': 0.3},
-                lashes='eyelashes02/eyelashes02.mhclo', clothes=['female_elegantsuit01/female_elegantsuit01.mhclo', 'shoes01/shoes01.mhclo'], shirt=dict(obj='female_elegantsuit01', color=(0.36, 0.2, 0.45), above=0.05),
-                hair_tint=(0.78, 0.76, 0.74)),
-  'toni':  dict(ph=dict(gender=1.0, age=age(66), muscle=0.45, weight=0.72, height=0.5, proportions=0.5), race='caucasian',
-                skin='old_caucasian_male/old_caucasian_male.mhmat', hair='short02/short02.mhclo', brows='eyebrow008/eyebrow008.mhclo', eyes=('brownlight', 0.75),
-                targets={'head/head-square': 0.4, 'nose/nose-volume-incr': 0.4, 'nose/nose-hump-incr': 0.4, 'chin/chin-prominent-incr': 0.3},
-                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit03/male_casualsuit03.mhclo', 'shoes02/shoes02.mhclo', 'fedora01/fedora01.mhclo'],
-                hair_tint=(0.62, 0.6, 0.58), facial=dict(kind='mustache', color=(0.55, 0.53, 0.5), stubble=0.15)),
+  # Germán (capitán de Woodpetanker's Gold): cara a partir de sus fotos (tools/germanface/), pelo gris plata corto de
+  # lados y de punta arriba (todo de make_spikes, sin pelo de MakeHuman), bigote y perilla canosos (en la textura),
+  # vaqueros grises oscuros y zapatillas blancas, como en la pista
+  'german': dict(ph=dict(gender=1.0, age=age(52), muscle=0.5, weight=0.66, height=0.55, proportions=0.55), race='caucasian',
+                skin='young_caucasian_male/young_caucasian_male.mhmat', brows='eyebrow009/eyebrow009.mhclo',
+                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit01/male_casualsuit01.mhclo', 'shoes05/shoes05.mhclo'],
+                eyes=('brownlight', 0.5),
+                targets={'head/head-round': 0.2, 'cheek/l-cheek-volume-incr': 0.15, 'cheek/r-cheek-volume-incr': 0.15, 'neck/neck-scale-horiz-incr': 0.2},
+                spikes=dict(color=(0.62, 0.61, 0.6), length=0.046, width=0.02, spacing=0.0075, front=0.058, side=0.05, back=0.035,
+                            fill_spacing=0.006, fuzz_spacing=0.0045, nape=0.024),
+                photo='tools/germanface/german_fit.npz'),
+  # José (José Antonio M., de Woodpetanker's Black): cara a partir de sus fotos (tools/joseface/), barba entera oscura con
+  # canas en la barbilla, gafas de pasta, la gorra negra del equipo del revés, pantalón negro y botas de montaña marrones
+  'jose':  dict(ph=dict(gender=1.0, age=age(50), muscle=0.42, weight=0.92, height=0.5, proportions=0.45), race='caucasian',
+                skin='young_caucasian_male/young_caucasian_male.mhmat', brows='eyebrow009/eyebrow009.mhclo', eyes=('brown', 0.45),
+                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit06/male_casualsuit06.mhclo', 'shoes02/shoes02.mhclo'],
+                targets={'stomach/stomach-pregnant-incr': 0.35, 'neck/neck-scale-horiz-incr': 0.3, 'head/head-round': 0.25,
+                         'cheek/l-cheek-volume-incr': 0.2, 'cheek/r-cheek-volume-incr': 0.2},
+                pants=dict(color=(0.045, 0.045, 0.05)), shoes_tint=(0.5, 0.4, 0.3),
+                cap=dict(color=(0.028, 0.028, 0.032), under=(0.05, 0.075, 0.06), front=0.015, back=0.055,
+                         crest='img/woodpetankers-escudo-320.webp', reverse=True),
+                glasses=dict(color=(0.045, 0.035, 0.03), rim=0.0019, depth=0.0028, top=1.25, bridge=(0.0013, 0.0017),
+                             temple=(0.0009, 0.0024, 0.0015)), teeth_dark=0.4, mh_brows=True,
+                photo='tools/joseface/jose_fit.npz'),
   'marta': dict(ph=dict(gender=0.0, age=age(29), muscle=0.62, weight=0.48, height=0.55, proportions=0.6), race='caucasian',
                 skin='young_caucasian_female/young_caucasian_female.mhmat', hair='ponytail01/ponytail01.mhclo', brows='eyebrow011/eyebrow011.mhclo', eyes=('green', 0.85),
                 targets={'head/head-oval': 0.3, 'cheek/l-cheek-bones-incr': 0.4, 'cheek/r-cheek-bones-incr': 0.4},
@@ -296,13 +310,11 @@ def make_bandana(body, rig, spec):
     print('BANDANA', len(me2.vertices), 'vértices; frente %.1f cm sobre los ojos, nuca %.1f cm' % ((front_z - eye_z) * 100, (back_z - eye_z) * 100))
 
 # ------------------------------------------------------------------ gorra
-def make_cap(body, rig, spec):
-    """Gorra de béisbol (en la biblioteca de MakeHuman no hay ninguna): copa de seis paneles que sigue la forma de su
-    cabeza (rayos desde el centro del cráneo), visera curvada, botón, abertura trasera con tira, costuras pespunteadas,
-    ojales y el escudo de Woodpetanker's bordado delante. Va pesada al hueso de la cabeza, como la bandana de Juan."""
-    import bmesh
+def _head(body):
+    """Cabeza en reposo con los ajustes (sin modificadores: mismos índices que la malla, sin los «helpers» de MakeHuman):
+    vértices, árbol para lanzar rayos, altura de los ojos, centro del cráneo (C0), arriba de las orejas y los dos ojos."""
+    from types import SimpleNamespace
     from mathutils.bvhtree import BVHTree
-    # cabeza en reposo con los ajustes (sin modificadores: mismos índices que la malla, sin los «helpers» de MakeHuman)
     saved = [(m, m.show_viewport) for m in body.modifiers]
     for m, _ in saved: m.show_viewport = False
     dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh()
@@ -316,18 +328,35 @@ def make_cap(body, rig, spec):
     for m, v in saved: m.show_viewport = v
     tree = BVHTree.FromPolygons([tuple(v) for v in V], polys)
     eo = next(o for o in bpy.data.objects if 'high-poly' in o.name)
-    ee = eo.evaluated_get(dg); em = ee.to_mesh(); eye_z = np.mean([(eo.matrix_world @ v.co)[2] for v in em.vertices]); ee.to_mesh_clear()
+    ee = eo.evaluated_get(dg); em = ee.to_mesh(); EV = np.array([tuple(eo.matrix_world @ v.co) for v in em.vertices]); ee.to_mesh_clear()
+    eye_z = EV[:, 2].mean()
+    eyes = [EV[EV[:, 0] > 0], EV[EV[:, 0] < 0]]                        # ojo izquierdo (+x) y derecho
     head = V[in_body & (V[:, 2] > eye_z - 0.02)]
     mid = head[np.abs(head[:, 0]) < 0.012]
     y_front, y_back = mid[:, 1].min(), mid[:, 1].max()
     C0 = np.array([0.0, (y_front + y_back) / 2 + 0.004, eye_z + 0.012])
-    ear_top = V[in_ears, 2].max()
+    return SimpleNamespace(V=V, polys=polys, tree=tree, in_body=in_body, in_ears=in_ears, eye_z=eye_z, C0=C0,
+                           ear_top=V[in_ears, 2].max(), y_front=y_front, y_back=y_back,
+                           eye_c=[e.mean(0) for e in eyes], eye_front=min(e[:, 1].min() for e in eyes),
+                           eye_r=np.mean([np.ptp(e[:, 0]) / 2 for e in eyes]))
+
+
+def make_cap(body, rig, spec):
+    """Gorra de béisbol (en la biblioteca de MakeHuman no hay ninguna): copa de seis paneles que sigue la forma de su
+    cabeza (rayos desde el centro del cráneo), visera curvada, botón, abertura trasera con tira, costuras pespunteadas,
+    ojales y el escudo de Woodpetanker's bordado delante. Va pesada al hueso de la cabeza, como la bandana de Juan.
+    Con reverse=True se lleva del revés (José): visera y escudo detrás, abertura con la tira sobre la frente; entonces
+    front es la altura del borde en la nuca y back la de la frente (los dos sobre los ojos)."""
+    import bmesh
+    h = _head(body)
+    V, tree, eye_z, C0, ear_top = h.V, h.tree, h.eye_z, h.C0, h.ear_top
     zf, zs, zb = eye_z + spec.get('front', 0.04), ear_top + 0.009, eye_z + spec.get('back', -0.035)
     sst = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
     def zcut(ph):
         a = np.abs(ph)
         return np.where(a <= np.pi / 2, zf + (zs - zf) * sst(0, np.pi / 2, a), zs + (zb - zs) * sst(np.pi / 2, np.pi, a))
-    def ddir(th, ph): return np.array([np.sin(th) * np.sin(ph), -np.sin(th) * np.cos(ph), np.cos(th)])
+    rv = -1.0 if spec.get('reverse') else 1.0                     # del revés: lo de delante de la gorra va detrás
+    def ddir(th, ph): return np.array([rv * np.sin(th) * np.sin(ph), -rv * np.sin(th) * np.cos(ph), np.cos(th)])
     def rhead(th, ph):
         hit = tree.ray_cast(tuple(C0), tuple(ddir(th, ph)))
         return hit[3] if hit[0] is not None else None
@@ -477,7 +506,7 @@ def make_cap(body, rig, spec):
         cp = np.empty(cw * ch * 4, np.float32); ci.pixels.foreach_get(cp); cp = cp.reshape(ch, cw, 4)   # fila 0 = abajo
         x = 0.5 * NP; jd = int(x); idd = int(0.665 * NT)
         D = G[idd, jd]; Wd = 0.043
-        X = (P3[..., 0] - D[0]) / Wd + 0.5; Z = (P3[..., 2] - D[2]) / Wd + 0.5
+        X = rv * (P3[..., 0] - D[0]) / Wd + 0.5; Z = (P3[..., 2] - D[2]) / Wd + 0.5      # del revés se mira desde detrás
         onf = crown_m & (np.abs(ph_t) < 1.1) & (X > 0) & (X < 1) & (Z > 0) & (Z < 1)
         cx = np.clip((X[onf] * cw).astype(int), 0, cw - 1); cy = np.clip((Z[onf] * ch).astype(int), 0, ch - 1)
         sample = cp[cy, cx]
@@ -516,8 +545,327 @@ def make_cap(body, rig, spec):
     print('GORRA: copa %d vértices, visera %d; frente %.1f cm sobre los ojos, lados %.1f cm sobre las orejas, nuca %.1f cm' % (
         len(me_c.vertices), len(me_b.vertices), (zf - eye_z) * 100, (zs - ear_top) * 100, (zb - eye_z) * 100))
 
+
+def make_glasses(body, rig, spec):
+    """Gafas de pasta (José): dos aros rectangulares redondeados delante de los ojos (más gruesos arriba), puente sobre
+    la nariz, varillas por encima de las orejas que bajan por detrás y lentes con un reflejo suave (en el juego son
+    transparentes: material «gafas_lente»). Van pesadas al hueso de la cabeza."""
+    import bmesh
+    h = _head(body)
+    V, tree, C0 = h.V, h.tree, h.C0
+    EAR = V[h.in_ears]
+    ear_x = np.abs(EAR[:, 0]).max(); ear_front_y = EAR[:, 1].min(); ear_back_y = EAR[:, 1].max(); ear_top = EAR[:, 2].max()
+    Wl, Hl = spec.get('width', 0.05), spec.get('height', 0.032)
+    dist = spec.get('dist', 0.012); rim = spec.get('rim', 0.0029); dep = spec.get('depth', 0.0036); top = spec.get('top', 1.3)
+    tilt = np.radians(spec.get('tilt', 8)); wrap = np.radians(spec.get('wrap', 7))
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    lens_faces = []
+    def tube(rings, closed_ring=True):
+        """Une anillos consecutivos (listas de vértices) con caras; devuelve las caras."""
+        fs = []
+        for a, b in zip(rings[:-1], rings[1:]):
+            n = len(a)
+            for k in range(n if closed_ring else n - 1):
+                k2 = (k + 1) % n
+                fs.append(bm.faces.new([a[k], a[k2], b[k2], b[k]]))
+        return fs
+    hinge = {}
+    NO = 64
+    for s_ in (1.0, -1.0):
+        ec = h.eye_c[0] if s_ > 0 else h.eye_c[1]
+        c = np.array([s_ * (abs(ec[0]) + 0.0015), h.eye_front - dist, ec[2] + 0.0015])
+        ex = np.array([s_ * np.cos(wrap), np.sin(wrap), 0.0])               # hacia fuera (el lado de fuera va un poco atrás)
+        ez = np.array([0.0, -np.sin(tilt), np.cos(tilt)])                   # arriba (el borde de arriba, un poco más adelante)
+        nf = np.cross(ez, ex) * s_; nf = nf if nf[1] < 0 else -nf           # hacia delante
+        t = np.linspace(0, 2 * np.pi, NO, endpoint=False)
+        ce, se_ = np.cos(t), np.sin(t)
+        x = Wl / 2 * np.sign(ce) * np.abs(ce) ** (2 / 4.5)
+        z = Hl / 2 * np.sign(se_) * np.abs(se_) ** (2 / 4.5)
+        x = x - 0.06 * Wl * (1 - np.abs(se_)) * (ce < 0) * (z < 0)           # por la nariz, abajo, un poco recortada
+        Q = c + ex[None] * x[:, None] + ez[None] * z[:, None]
+        T = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+        nin = np.cross(nf, T); nin = np.where(((Q - c) * nin).sum(1, keepdims=True) < 0, -nin, nin)   # hacia fuera del aro, en su plano
+        wv = rim * (1 + (top - 1) * np.clip(z / (Hl / 2), 0, 1))            # más gruesa arriba
+        rings = []
+        for (o_, d_) in ((0.0, -0.5), (1.0, -0.5), (1.0, 0.5), (0.0, 0.5)):
+            rings.append([bm.verts.new(tuple(Q[k] + nin[k] * wv[k] * o_ + nf * dep * d_)) for k in range(NO)])
+        tube(rings + rings[:1])                                              # sección cerrada: un aro macizo
+        # lente: abombada 1 mm, un poco por detrás del frente de la montura
+        cen = bm.verts.new(tuple(c + nf * 0.001))
+        inner = [bm.verts.new(tuple(Q[k] - nf * dep * 0.1)) for k in range(NO)]
+        for k in range(NO):
+            f = bm.faces.new([cen, inner[k], inner[(k + 1) % NO]]); lens_faces.append(f)
+        k_top_out = int(np.argmin(np.abs(t - np.radians(12))))               # bisagra: arriba por fuera
+        hinge[s_] = Q[k_top_out] + nin[k_top_out] * wv[k_top_out] + nf * (-dep * 0.3)
+        hinge[('in', s_)] = Q[int(np.argmin(np.abs(t - np.radians(158))))]  # arriba por dentro (puente)
+    # puente: arco sobre la nariz
+    pL, pR = hinge[('in', 1.0)], hinge[('in', -1.0)]
+    mid = (pL + pR) / 2 + np.array([0, -0.002, 0.002])
+    pts = [(1 - u) ** 2 * pL + 2 * u * (1 - u) * mid + u ** 2 * pR for u in np.linspace(0, 1, 9)]
+    def path_tube(pts, rw, rh, up=np.array([0, 0, 1.0]), n=8):
+        rings = []
+        for k, q in enumerate(pts):
+            tg = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; tg = tg / np.linalg.norm(tg)
+            a = np.cross(up, tg); a = a / np.linalg.norm(a); b = np.cross(tg, a)
+            w_ = rw[k] if hasattr(rw, '__len__') else rw; h_ = rh[k] if hasattr(rh, '__len__') else rh
+            rings.append([bm.verts.new(tuple(q + a * w_ * np.cos(al) + b * h_ * np.sin(al))) for al in np.linspace(0, 2 * np.pi, n, endpoint=False)])
+        tube(rings)
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bw, bh = spec.get('bridge', (0.0021, 0.0026))
+    path_tube(pts, bw, bh, up=np.array([0, -1.0, 0]))
+    # varillas: de la bisagra hacia atrás, por encima de la oreja (separadas de la cabeza) y bajando por detrás
+    for s_ in (1.0, -1.0):
+        H0 = hinge[s_]
+        ctrl = [H0,
+                H0 + np.array([s_ * 0.004, 0.012, -0.001]),
+                np.array([s_ * (ear_x - 0.004), ear_front_y - 0.004, ear_top + 0.001]),
+                np.array([s_ * (ear_x - 0.006), (ear_front_y + ear_back_y) / 2, ear_top + 0.002]),
+                np.array([s_ * (ear_x - 0.009), ear_back_y - 0.004, ear_top - 0.012]),
+                np.array([s_ * (ear_x - 0.011), ear_back_y - 0.008, ear_top - 0.03])]
+        P_ = []
+        for a, b in zip(ctrl[:-1], ctrl[1:]):
+            for u in np.linspace(0, 1, 5, endpoint=False): P_.append(a * (1 - u) + b * u)
+        P_.append(ctrl[-1]); P_ = np.array(P_)
+        for _ in range(3): P_[1:-1] = 0.5 * P_[1:-1] + 0.25 * (P_[:-2] + P_[2:])
+        # siempre por fuera de la cabeza (3 mm)
+        for k in range(len(P_)):
+            d_ = P_[k] - C0; dn = d_ / np.linalg.norm(d_)
+            hit = tree.ray_cast(tuple(C0), tuple(dn))
+            if hit[0] is not None:
+                rr = np.linalg.norm(np.array(hit[0]) - C0)
+                if np.linalg.norm(d_) < rr + 0.003: P_[k] = C0 + dn * (rr + 0.003)
+        nP = len(P_); fr = np.linspace(0, 1, nP)
+        tw, th0, th1 = spec.get('temple', (0.0013, 0.0032, 0.002))
+        path_tube(list(P_), tw, th0 - (th0 - th1) * fr, up=np.array([s_, 0, 0]), n=6)
+    lens_set = set(lens_faces)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f not in lens_set])   # montura: normales hacia fuera
+    for f in lens_faces:
+        f.normal_update()
+        if f.normal.y > 0: f.normal_flip()                                   # lentes: hacia delante
+        f.material_index = 1
+    bm.normal_update()
+    me = bpy.data.meshes.new('gafas'); bm.to_mesh(me); bm.free()
+    obj = bpy.data.objects.new('gafas', me); bpy.context.scene.collection.objects.link(obj)
+    me.materials.append(_mat('gafas_montura', color=spec.get('color', (0.03, 0.026, 0.026)), rough=0.3))
+    me.materials.append(_mat('gafas_lente', color=(0.8, 0.86, 0.9), rough=0.05))
+    for p_ in me.polygons: p_.use_smooth = p_.material_index == 0
+    vg = obj.vertex_groups.new(name='head'); vg.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
+    _attach(obj, rig)
+    print('GAFAS: %d vértices; lentes de %.1f × %.1f cm a %.1f cm de los ojos; aro de %.1f mm' % (len(me.vertices), Wl * 100, Hl * 100, dist * 100, rim * 1000))
+
+
+def _hair_atlas(color, seed=7, H=512):
+    """Atlas del pelo de Germán, dibujado pelo a pelo (fila 0 = raíz, abajo, como Blender; 1024 × H):
+    - 8 mechones de punta (columnas de 96 px): 300 pelos que nacen a lo ancho de la base y convergen en 1-3 puntas; cada
+      uno acaba a una altura distinta, así que el mechón se afila y la punta se deshilacha. Canas de varios tonos
+      (blancas, grises y algunas oscuras), raíz en sombra y un brillo suave hacia los dos tercios (la gomina).
+    - 4 de pelo corto para los lados y la nuca (columnas de 64 px), con la raíz apenas en sombra.
+    Donde no hay pelo el color es el medio, para que al reducir la textura no salga un borde oscuro.
+    Devuelve la imagen (H × 1024 × 4) y las columnas de cada tipo: (u0, ancho) de las puntas y del pelo corto."""
+    rng = np.random.default_rng(seed)
+    CS, NSV, CF, NFV = 96, 8, 64, 4
+    W = CS * NSV + CF * NFV
+    acc = np.zeros(H * W); lum = np.zeros(H * W)
+
+    def flush(buf):
+        ids = np.concatenate(buf[0]); wts = np.concatenate(buf[1]); brs = np.concatenate(buf[2])
+        acc[:] += np.bincount(ids, wts, H * W); lum[:] += np.bincount(ids, brs, H * W)
+        for b_ in buf: b_.clear()
+
+    def draw(buf, xs, ys, th, br):
+        for off in (-0.35, 0.35):
+            x = xs + off * th
+            ix = np.floor(x).astype(int); iy = np.floor(ys).astype(int); fx = x - ix; fy = ys - iy
+            for dx, dy, ww in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+                xx = np.clip(ix + dx, 0, W - 1); yy = np.clip(iy + dy, 0, H - 1)
+                buf[0].append(yy * W + xx); buf[1].append(ww * 0.75 * th); buf[2].append(ww * 0.75 * th * br)
+
+    def tone(dark=0.0):
+        r = rng.random()
+        if r < 0.55 - dark: return rng.uniform(0.86, 1.0)
+        if r < 0.87 - dark / 2: return rng.uniform(0.6, 0.82)
+        return rng.uniform(0.3, 0.52)
+
+    buf = ([], [], [])
+    for k in range(NSV):                                              # mechones de punta
+        xc = k * CS + CS / 2
+        nt = int(rng.choice([1, 2, 2, 3]))
+        tips = [(xc + np.clip(rng.normal(0, CS * 0.1), -CS * 0.2, CS * 0.2), rng.uniform(0.84, 0.99) * (H - 2)) for _ in range(nt)]
+        for _ in range(300):
+            rx = xc + np.clip(rng.normal(0, CS * 0.22), -CS * 0.46, CS * 0.46); ry = rng.uniform(0, 0.05) * H
+            tx, ty = tips[int(rng.integers(nt))]; tx += rng.normal(0, CS * 0.05)
+            te = rng.uniform(0.25, 1.0)
+            t = np.linspace(0, te, max(8, int(H * te * 1.3)))
+            xs = rx + (tx - rx) * t ** 0.9 + rng.normal(0, CS * 0.04) * np.sin(np.pi * t)
+            ys = ry + (ty - ry) * t
+            draw(buf, xs, ys, 1.25 - 0.6 * t / te, tone(0.05))
+        flush(buf)
+    for k in range(NFV):                                              # pelo corto
+        xc = CS * NSV + k * CF + CF / 2
+        for _ in range(170):
+            rx = xc + rng.uniform(-0.46, 0.46) * CF; ry = rng.uniform(0, 0.12) * H
+            te = rng.uniform(0.55, 1.0)
+            ex = rx + (rx - xc) * 0.25 + rng.normal(0, CF * 0.06)
+            t = np.linspace(0, 1, max(8, int(H * te * 1.3)))
+            xs = rx + (ex - rx) * t + rng.normal(0, CF * 0.03) * np.sin(np.pi * t)
+            ys = ry + (te * (H - 2) - ry) * t
+            draw(buf, np.clip(xs, xc - CF / 2 + 1, xc + CF / 2 - 2), ys, 1.3 - 0.6 * t, tone(0.05) * 0.95)
+        flush(buf)
+    acc = acc.reshape(H, W); lum = lum.reshape(H, W)
+    b = np.where(acc > 1e-4, lum / np.maximum(acc, 1e-6), 0.78)
+    cov = 1 - np.exp(-acc * 1.5)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); t = yy / H
+    spk = xx < CS * NSV
+    dx = np.abs((xx % CS) - CS / 2) / (CS * 0.44)
+    core = np.clip((0.26 - t) / 0.26 * 1.6, 0, 1) * np.clip((1 - dx) * 3, 0, 1) * spk      # base maciza: sin huecos
+    alpha = np.clip(np.maximum(cov, core), 0, 1)
+    shade = np.where(spk, (0.5 + 0.5 * np.clip(t / 0.4, 0, 1) ** 0.8) * (1 + 0.1 * np.exp(-((t - 0.62) / 0.12) ** 2)),
+                     0.74 + 0.26 * np.clip(t / 0.3, 0, 1))                     # el pelo corto, casi sin sombra
+    rgb = np.array(color, np.float32)[None, None, :] * (b * shade)[..., None]
+    img = np.dstack([np.clip(rgb, 0, 1), alpha]).astype(np.float32)
+    return img, (0.0, CS / W, NSV), (CS * NSV / W, CF / W, NFV)
+
+
+def make_spikes(body, rig, spec):
+    """Pelo de Germán, todo generado (sin el pelo de MakeHuman), en tres capas con la misma textura (_hair_atlas):
+    - puntas: mechones de tres tarjetas cruzadas que salen de la parte de arriba de la cabeza hacia arriba y un poco
+      atrás, más largos en la coronilla y más cortos hacia los bordes, con un leve giro y curva;
+    - relleno: mechones cortos debajo de las puntas, para que entre ellas no se vea el cuero cabelludo;
+    - lados y nuca: pelo corto pegado a la cabeza, hacia arriba y atrás, desde la patilla (a media oreja) y por detrás
+      de las orejas hasta un poco por debajo de ellas (nape), sin tocar las orejas.
+    Zona de las puntas: front, side y back dicen hasta dónde baja sobre los ojos, las orejas y la nuca. Cada tarjeta va
+    por las dos caras (vértices propios) con las normales desde el centro del cráneo, para que la luz sea la de un
+    volumen. Todo va pesado al hueso de la cabeza."""
+    from mathutils.kdtree import KDTree
+    h = _head(body)
+    V, C0, eye_z, ear_top = h.V, h.C0, h.eye_z, h.ear_top
+    E = V[h.in_ears]; ear_bot = E[:, 2].min(); ear_mid = (ear_top + ear_bot) / 2
+    rng = np.random.default_rng(spec.get('seed', 5))
+    sst = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
+    up = np.array([0, 0, 1.0]); back = np.array([0, 1.0, 0])
+    # superficie de la cabeza (sin orejas), de un poco por debajo de las orejas hacia arriba: puntos al azar por área
+    T = []
+    for pl in h.polys:
+        for k in range(1, len(pl) - 1): T.append((pl[0], pl[k], pl[k + 1]))
+    T = np.array(T)
+    cen = V[T].mean(1)
+    T = T[(cen[:, 2] > ear_bot - 0.035) & ~h.in_ears[T].any(1) & (np.abs(cen[:, 0]) < 0.12)]
+    A = V[T]
+    cr = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); area = 0.5 * np.linalg.norm(cr, axis=1)
+    nrm = cr / np.maximum(2 * area, 1e-12)[:, None]
+    nrm[((A.mean(1) - C0) * nrm).sum(1) < 0] *= -1
+    M = 60000
+    pick = rng.choice(len(T), M, p=area / area.sum())
+    r1 = np.sqrt(rng.random(M)); r2 = rng.random(M)
+    Pa = A[pick, 0] * (1 - r1)[:, None] + A[pick, 1] * (r1 * (1 - r2))[:, None] + A[pick, 2] * (r1 * r2)[:, None]
+    Na = nrm[pick]
+    d = Pa - C0; aph = np.abs(np.arctan2(d[:, 0], -d[:, 1]))                    # 0 delante, π detrás
+    z = Pa[:, 2]
+    # zona de las puntas
+    zf, zs, zb = eye_z + spec.get('front', 0.058), ear_top + spec.get('side', 0.05), eye_z + spec.get('back', 0.035)
+    zcut = np.where(aph <= np.pi / 2, zf + (zs - zf) * sst(0.25, np.pi / 2, aph), zs + (zb - zs) * sst(np.pi / 2, np.pi, aph))
+    w_top = sst(zcut, zcut + 0.022, z)
+    # zona del pelo corto: por encima de la línea del pelo (patilla, detrás de la oreja, nuca) y por debajo de las puntas
+    Ed = E - C0; ae = np.abs(np.arctan2(Ed[:, 0], -Ed[:, 1])); a_ef, a_eb = ae.min(), ae.max()
+    a_face = spec.get('temple', 0.8)                                            # más adelante que esto, cara
+    u = np.clip((a_ef - aph) / max(a_ef - a_face, 1e-3), 0, 1); u = u * u * (3 - 2 * u)
+    zh = np.where(aph < a_ef, ear_mid + 0.004 + (zf - 0.012 - ear_mid - 0.004) * u,
+                  np.where(aph < a_eb, ear_mid + 0.004 + (ear_bot - 0.008 - ear_mid - 0.004) * sst(a_ef, a_eb, aph),
+                           ear_bot - 0.008 - (spec.get('nape', 0.024) - 0.008) * sst(a_eb, np.pi, aph)))
+    zh = np.where(aph < a_face, 9.0, zh)
+    kd_e = KDTree(len(E))
+    for i, q in enumerate(E): kd_e.insert(tuple(q), i)
+    kd_e.balance()
+    clear = np.array([kd_e.find(tuple(q))[2] > 0.005 for q in Pa])
+    w_side = sst(zh, zh + 0.005, z) * (1 - sst(zcut + 0.012, zcut + 0.03, z)) * clear
+
+    def thin(wgt, spacing, power):
+        idx = np.nonzero(rng.random(M) < np.clip(wgt, 0, 1) ** power)[0]
+        idx = idx[rng.permutation(len(idx))]
+        kd = KDTree(len(idx)); chosen = []
+        for i in idx:
+            q = tuple(Pa[i])
+            if chosen and kd.find_range(q, spacing): continue
+            kd.insert(q, i); kd.balance(); chosen.append(i)
+        return chosen
+
+    atlas, (su0, sw, snv), (fu0, fw, fnv) = _hair_atlas(spec.get('color', (0.62, 0.61, 0.6)))
+    verts, faces, uvs, rad = [], [], [], []
+
+    def tuft(P0, P1, P2, wd, ncards, NS, u0, u1, twist, taper):
+        a = P1 - P0; a = a / np.linalg.norm(a)
+        b_ = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0]); b_ /= np.linalg.norm(b_); c_ = np.cross(a, b_)
+        al0 = rng.uniform(0, np.pi)
+        for ci in range(ncards):
+            al = al0 + ci * np.pi / ncards
+            for side in (0, 1):                                       # las dos caras, con vértices propios
+                base = len(verts)
+                for si in range(NS + 1):
+                    t = si / NS
+                    B = (1 - t) ** 2 * P0 + 2 * t * (1 - t) * P1 + t ** 2 * P2
+                    e = b_ * np.cos(al + twist * t) + c_ * np.sin(al + twist * t)
+                    hw = wd / 2 * (1 - (1 - taper) * t)
+                    verts.extend((B - e * hw, B + e * hw)); rad.extend((B - C0, B - C0))
+                for si in range(NS):
+                    i0 = base + 2 * si
+                    q = [i0, i0 + 1, i0 + 3, i0 + 2]
+                    uq = [(u0, si / NS), (u1, si / NS), (u1, (si + 1) / NS), (u0, (si + 1) / NS)]
+                    if side: q, uq = q[::-1], uq[::-1]
+                    faces.append(q); uvs.extend(uq)
+
+    def unit(v):
+        return v / np.linalg.norm(v)
+
+    def lift(v, zmin):
+        if v[2] < zmin: v = v.copy(); v[2] = zmin; v = unit(v)
+        return v
+
+    Lmax = spec.get('length', 0.046); Wd = spec.get('width', 0.02)
+    tops = thin(w_top, spec.get('spacing', 0.0075), 0.6)
+    for i in tops:                                                    # puntas
+        p_, n_, w_, a_ = Pa[i], Na[i], w_top[i], aph[i]
+        L = Lmax * (0.35 + 0.65 * w_) * rng.uniform(0.8, 1.15) * (1 - 0.3 * sst(np.pi / 2, np.pi, a_))
+        a = lift(unit(n_ * 0.42 + up * 0.85 + back * 0.12 + rng.normal(0, 0.18, 3)), 0.6)
+        tip = lift(unit(a + back * 0.22 + rng.normal(0, 0.12, 3)), 0.3)
+        P0 = p_ - n_ * 0.004; v = int(rng.integers(snv))
+        tuft(P0, P0 + a * L * 0.55, P0 + tip * L, Wd * rng.uniform(0.85, 1.2), 3, 4, su0 + v * sw, su0 + (v + 1) * sw, rng.normal(0, 0.35), 0.12)
+    fills = thin(np.clip(w_top * 1.3, 0, 1), spec.get('fill_spacing', 0.0055), 0.8)
+    for i in fills:                                                   # relleno, por debajo
+        p_, n_ = Pa[i], Na[i]
+        L = Lmax * 0.42 * rng.uniform(0.75, 1.1)
+        a = lift(unit(n_ * 0.5 + up * 0.55 + back * 0.3 + rng.normal(0, 0.15, 3)), 0.3)
+        tip = unit(a + back * 0.25 + rng.normal(0, 0.1, 3))
+        P0 = p_ - n_ * 0.003; v = int(rng.integers(snv))
+        tuft(P0, P0 + a * L * 0.55, P0 + tip * L, Wd * 0.85 * rng.uniform(0.85, 1.15), 2, 2, su0 + v * sw, su0 + (v + 1) * sw, rng.normal(0, 0.2), 0.2)
+    fuzz = thin(w_side, spec.get('fuzz_spacing', 0.0058), 1.0)
+    for i in fuzz:                                                    # lados y nuca, pegado a la cabeza
+        p_, n_, a_ = Pa[i], Na[i], aph[i]
+        g = up * 0.9 + back * 0.2 if a_ > a_eb else up * 0.75 + back * 0.45
+        tg = unit(g - n_ * (n_ @ g))
+        a = unit(tg * 0.88 + n_ * 0.25 + rng.normal(0, 0.1, 3))
+        L = rng.uniform(0.005, 0.009) * (0.7 + 0.3 * w_side[i])
+        P0 = p_ - n_ * 0.0015; v = int(rng.integers(fnv))
+        tuft(P0, P0 + a * L * 0.5, P0 + unit(a + rng.normal(0, 0.08, 3)) * L, rng.uniform(0.008, 0.01), 2, 1, fu0 + v * fw, fu0 + (v + 1) * fw, 0.0, 0.35)
+    me = bpy.data.meshes.new('pelo_puntas')
+    me.from_pydata([tuple(q) for q in verts], [], [tuple(f) for f in faces])
+    uvl = me.uv_layers.new(name='UVMap')
+    uvl.data.foreach_set('uv', np.array(uvs, np.float32).ravel())
+    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    me.update()
+    rad = np.array(rad); rad /= np.linalg.norm(rad, axis=1, keepdims=True)
+    me.normals_split_custom_set_from_vertices([tuple(r) for r in rad])
+    obj = bpy.data.objects.new('pelo_puntas', me); bpy.context.scene.collection.objects.link(obj)
+    im = bpy.data.images.new('pelo_puntas_' + CUR, atlas.shape[1], atlas.shape[0], alpha=True)
+    im.pixels.foreach_set(atlas.ravel()); im.filepath_raw = os.path.join(TMP, 'pelo_puntas_' + CUR + '.png'); im.file_format = 'PNG'; im.save()
+    me.materials.append(_mat('pelo_puntas', tex=im, rough=0.55, alpha=True))
+    vg = obj.vertex_groups.new(name='head'); vg.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
+    _attach(obj, rig)
+    print('PELO: %d puntas, %d de relleno y %d de pelo corto; %d caras; puntas desde %.1f cm sobre los ojos (delante)'
+          % (len(tops), len(fills), len(fuzz), len(me.polygons), (zf - eye_z) * 100))
+
 # ------------------------------------------------------------------ sudadera con capucha (la de todos los jugadores)
-HOODIE = dict(color=(0.34, 0.085, 0.125), cord=(0.40, 0.11, 0.15), logo='img/woodpetankers-escudo-320.webp')
+HOODIE = dict(color=(0.34, 0.085, 0.125), cord=(0.40, 0.11, 0.15), logo='img/woodpetankers-escudo-320.webp',
+              back='tools/patrocinador/estampado.png')            # back: estampado del patrocinador (tools/patrocinador/extraer.py)
 
 def _copy_weights(obj, P, srcP, srcW, bones):
     """Pesos de cada vértice de obj (posiciones P) = los del vértice más cercano de la sudadera."""
@@ -966,6 +1314,50 @@ def make_hoodie(body, rig, spec):
                 if np.array(p_.normal) @ Hn < 0: p_.flip()
             me_e.materials.append(_mat('escudo', tex=lim, rough=0.7, alpha=True))
             _copy_weights(esc, [v.co for v in me_e.vertices], P, Wn, bones); _attach(esc, rig)
+    # estampado del patrocinador en la espalda, debajo de la capucha (de detrás se lee de izquierda a derecha: hacia -x)
+    bp_path = os.path.join(ROOT, spec['back']) if spec.get('back') else None
+    if bp_path and os.path.exists(bp_path):
+        bi = bpy.data.images.load(bp_path); bw_, bh_ = bi.size
+        bp = np.empty(bw_ * bh_ * 4, np.float32); bi.pixels.foreach_get(bp); bp = bp.reshape(bh_, bw_, 4)
+        yy3, xx3 = np.mgrid[0:bh_, 0:bw_].astype(np.float32)
+        bp[..., :3] *= (0.93 + 0.07 * np.sin((xx3 + yy3) * 2 * np.pi / 3.1))[..., None]      # la trama de la tela se nota un poco
+        pim = bpy.data.images.new('patrocinador_' + CUR, bw_, bh_, alpha=True)
+        pim.pixels.foreach_set(bp.ravel()); pim.filepath_raw = os.path.join(TMP, 'patrocinador_' + CUR + '.png'); pim.file_format = 'PNG'; pim.save()
+        sh_w = bw('upperarm_l')[0] - nk[0]
+        Sx = float(np.clip(1.62 * sh_w, 0.24, 0.31)); Sy = Sx * bh_ / bw_
+        cz = zb_ - 0.275 - Sy / 2
+        hit = htree.ray_cast((nk[0], nk[1] + 0.5, cz), (0, -1.0, 0))
+        if hit[0] is not None:
+            Hp = np.array(hit[0]); Hn = np.array(hit[1]); Hn = -Hn if Hn[1] < 0 else Hn
+            ux = np.cross([0, 0, 1.0], Hn); ux /= np.linalg.norm(ux); ux = ux if ux[0] < 0 else -ux
+            uz = np.cross(Hn, ux); uz = uz if uz[2] > 0 else -uz
+            NX, NY = 28, 16
+            bm = bmesh.new(); uvq = bm.loops.layers.uv.new('UVMap')
+            grid = []
+            for gy in range(NY + 1):
+                row = []
+                for gx in range(NX + 1):
+                    q = Hp + ux * (gx / NX - 0.5) * Sx + uz * (gy / NY - 0.5) * Sy
+                    h2 = htree.ray_cast(tuple(q + Hn * 0.08), tuple(-Hn))
+                    nl = Hn
+                    if h2[0] is not None:
+                        q = np.array(h2[0]); nl = np.array(h2[1]); nl = -nl if nl @ Hn < 0 else nl
+                    row.append(bm.verts.new(tuple(q + nl * 0.0024)))
+                grid.append(row)
+            for gy in range(NY):
+                for gx in range(NX):
+                    q4 = [(gy, gx), (gy, gx + 1), (gy + 1, gx + 1), (gy + 1, gx)]
+                    fb = bm.faces.new([grid[a][b] for a, b in q4])
+                    for lp_, (a, b) in zip(fb.loops, q4): lp_[uvq].uv = (b / NX, a / NY)
+            bm.normal_update()
+            me_p = bpy.data.meshes.new('patrocinador'); bm.to_mesh(me_p); bm.free()
+            pat = bpy.data.objects.new('patrocinador', me_p); bpy.context.scene.collection.objects.link(pat)
+            for p_ in me_p.polygons:
+                p_.use_smooth = True
+                if np.array(p_.normal) @ Hn < 0: p_.flip()
+            me_p.materials.append(_mat('patrocinador', tex=pim, rough=0.62, alpha=True))
+            _copy_weights(pat, [v.co for v in me_p.vertices], P, Wn, bones); _attach(pat, rig)
+            print('PATROCINADOR: %.0f × %.0f cm, de %.1f a %.1f cm por debajo del escote' % (Sx * 100, Sy * 100, (zb_ - cz - Sy / 2) * 100, (zb_ - cz + Sy / 2) * 100))
     print('SUDADERA', len(P), 'vértices; bajo a %.2f m, escote %.2f m; capucha %d vértices' % (hem_z, base, len(me_k.vertices)))
 
 def clear():
@@ -1108,9 +1500,10 @@ def recolor_obj(obj, sel, color, white=False, flat=False):
         luma = blur(blur(luma[..., 0], 6), 6)[..., None]
     tinted = np.array(color, np.float32) * (0.45 + 1.1 * luma)
     arr[..., :3] = arr[..., :3] * (1 - m[..., None]) + tinted * m[..., None]
-    save_pixels(img, arr, 'cloth_' + CUR)
+    print('COLOR', obj.name, '->', img.name, '%d%% de la textura' % (100 * m.mean()))
+    save_pixels(img, arr, 'cloth_' + CUR + '_' + ''.join(ch if ch.isalnum() else '_' for ch in img.name))   # un archivo por imagen
 
-def tint_hair(obj, color):
+def tint_hair(obj, color, rango=(0.45, 1.9)):
     img = img_of(obj)
     if img is None: return
     if img.size[0] > 1024: img.scale(1024, 1024)
@@ -1118,7 +1511,7 @@ def tint_hair(obj, color):
     luma = (arr[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
     lo, hi = np.percentile(luma, 5), np.percentile(luma, 95)
     t = np.clip((luma - lo) / max(hi - lo, 1e-3), 0, 1)          # conserva mechones y brillos
-    arr[..., :3] = np.clip(np.array(color, np.float32) * (0.45 + 1.9 * t), 0, 1)
+    arr[..., :3] = np.clip(np.array(color, np.float32) * (rango[0] + rango[1] * t), 0, 1)   # rango: poco contraste para canas plateadas
     save_pixels(img, arr, 'hair_' + CUR)
 
 for CUR in (WHICH or list(C)):
@@ -1128,8 +1521,8 @@ for CUR in (WHICH or list(C)):
     info = HumanService._create_default_human_info_dict()
     ph = info['phenotype']; ph.update(d['ph'])
     ph['race'] = dict(african=0.0, asian=0.0, caucasian=0.0); ph['race'][d['race']] = 1.0
-    # (con foto, las cejas son las suyas: van en la textura)
-    info.update(rig='game_engine', eyes='high-poly/high-poly.mhclo', eyebrows='' if use_photo else d['brows'], eyelashes=d['lashes'],
+    # (con foto, las cejas son las suyas: van en la textura; con gafas, la foto no llega a las cejas y van las de MakeHuman)
+    info.update(rig='game_engine', eyes='high-poly/high-poly.mhclo', eyebrows='' if use_photo and not d.get('mh_brows') else d['brows'], eyelashes=d['lashes'],
                 teeth='teeth_base/teeth_base.mhclo', hair=d.get('hair', ''), clothes=d['clothes'], skin_mhmat=d['skin'],
                 skin_material_type='MAKESKIN', eyes_material_type='MAKESKIN', clothes_material_type='MAKESKIN', alternative_materials={})
     info['targets'] = [dict(target=k.split('/')[-1], value=v) for k, v in d.get('targets', {}).items()]
@@ -1171,9 +1564,23 @@ for CUR in (WHICH or list(C)):
         recolor_obj(o, lambda c: c[2] > hip + above, d['shirt']['color'], d['shirt'].get('white', False), d['shirt'].get('flat', False))
     if d.get('hair_tint') and d.get('hair'):
         h = next((o for o in bpy.data.objects if d['hair'].split('/')[0] in o.name.lower()), None)
-        if h: tint_hair(h, d['hair_tint'])
+        if h: tint_hair(h, d['hair_tint'], d.get('hair_range', (0.45, 1.9)))
+    if d.get('pants'):                                           # pantalón de otro color (los de MakeHuman son vaqueros)
+        hip = (rig.matrix_world @ rig.data.bones['pelvis'].head_local)[2]
+        o = next(o for o in bpy.data.objects if 'suit' in o.name.lower())
+        recolor_obj(o, lambda c: c[2] < hip + 0.12, d['pants']['color'], flat=d['pants'].get('flat', True))
+    if d.get('shoes_tint'):
+        o = next((o for o in bpy.data.objects if 'shoes' in o.name.lower()), None)
+        if o: recolor_obj(o, lambda c: True, d['shoes_tint'])
+    if d.get('teeth_dark'):                                       # dientes en sombra: entre labios casi cerrados no se ven blancos
+        o = next((o for o in bpy.data.objects if 'teeth' in o.name.lower()), None)
+        im = img_of(o) if o else None
+        if im is not None:
+            arr = pixels(im); arr[..., :3] *= d['teeth_dark']; save_pixels(im, arr, 'teeth_' + CUR)
     if d.get('bandana'): make_bandana(body, rig, d['bandana'])
     if d.get('cap'): make_cap(body, rig, d['cap'])
+    if d.get('spikes'): make_spikes(body, rig, d['spikes'])
+    if d.get('glasses'): make_glasses(body, rig, d['glasses'])
     if not os.environ.get('NOHOODIE'): make_hoodie(body, rig, HOODIE)
     path = os.path.join(OUT, CUR + '.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=False, export_apply=True, export_skins=True,

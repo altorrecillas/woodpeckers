@@ -51,3 +51,34 @@ tools/ramonface/ramon_dump.npz
 tools/ramonface/photos*.json
 tools/ramonface/ramon_skin*.jpg
 tools/ramonface/ramon_fit*.npz
+
+# cara de Germán: igual que la de Ramón (fotos personales y lo que sale de ellas no se publican; el juego usa models/german.glb)
+tools/germanface/photos/
+tools/germanface/_debug/
+tools/germanface/node_modules
+tools/germanface/*.task
+tools/germanface/lm.html
+tools/germanface/lm.mjs
+tools/germanface/raster.py
+tools/germanface/_mh_render.*
+tools/germanface/german_dump.npz
+tools/germanface/photos*.json
+tools/germanface/german_skin*.jpg
+tools/germanface/german_fit*.npz
+
+# patrocinador: la foto de la espalda (sale una persona) no se publica; sí el estampado extraído
+tools/patrocinador/fuente/
+
+# José: sus fotos y lo que sale de ellas no se publican
+tools/joseface/photos/
+tools/joseface/_debug/
+tools/joseface/node_modules
+tools/joseface/*.task
+tools/joseface/lm.html
+tools/joseface/lm.mjs
+tools/joseface/raster.py
+tools/joseface/_mh_render.*
+tools/joseface/jose_dump.npz
+tools/joseface/photos*.json
+tools/joseface/jose_skin*.jpg
+tools/joseface/jose_fit*.npz

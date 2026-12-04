@@ -10,7 +10,7 @@ Se publica con **GitHub Pages** en el dominio **woodpeckers.es**, en castellano 
 | `index.html` | Portada (solo muestra algunos platos destacados) |
 | `carta.html` | **Carta completa**: 163 platos con precios, buscador, categorías, hamburguesas en fichas numeradas y «favoritas» con foto |
 | `arcade.html` | Recreativos: cuatro juegos propios (La Serpiente, El Almacén, El Carpintero y Rompemuros); ver más abajo |
-| `woodpetankers.html` | **Web del equipo de petanca Woodpetanker's** (escudo, club, juego, plantilla con los cuatro equipos); estilos en `css/equipo.css` |
+| `woodpetankers.html` | **Web del equipo de petanca Woodpetanker's** (escudo, club, juego, foto del grupo, plantilla con los cuatro equipos, patrocinador y liga); estilos en `css/equipo.css` |
 | `woodpetankers-juego.html` | El **juego 3D** del equipo (ver más abajo); `woodpetankers.webmanifest` permite instalarlo como app |
 | `sw.js` | Caché del juego: guarda en el móvil los modelos 3D y el motor para que la segunda visita cargue al instante. No toca el resto de la web. **Al cambiar un modelo o Three.js, sube `VERSION`** |
 | `petanca.html` | Solo redirige a `woodpetankers.html` (la web del equipo): era la antigua petanca 2D y así no se rompen los enlaces que ya circulan |
@@ -170,6 +170,20 @@ con sus jugadores por nombre e inicial del apellido; quien capitanea va primero 
 edita la lista del equipo en `woodpetankers.html` y en `ca/woodpetankers.html`. Resultados y calendario siguen como «Próximamente»: cuando
 haya datos, sustituye esas dos tarjetas (en castellano y en catalán). Todo lo que sigue se refiere al juego.
 
+**Foto del grupo** (`#portada`, entre el juego y la plantilla): el montaje de humor del grupo como portada de videojuego,
+sola, sin textos, en un marco dorado con paspartú negro (todo con CSS: `.wp-humor-frame` y `.wp-humor-mat` en
+`css/equipo.css`). Las imágenes son `img/woodpetankers-humor-{600,900,1170}.webp`: el original es de 1170 × 1280 y se pasó a
+WebP con sharp (calidad 88 la grande, 84-86 las otras) y submuestreo de color «inteligente», para que el rótulo en neón no se
+emborrone. Al pulsarla se abre en grande en un `<dialog>`, entera en la pantalla: `js/equipo.js` hace que cualquier enlace con
+`data-dialogo="id"` abra ese diálogo, que se cierra con Esc, con la × o tocando fuera; sin JavaScript, el enlace abre la imagen
+sin más. El diálogo reutiliza los estilos del cartel de la liga (`lg-dialog` en `css/liga.css`) y ajusta su tamaño en
+`css/equipo.css` (`.wp-humor-dialog`).
+
+**Patrocinador** (`#patrocinador`, entre la plantilla y la liga): el estampado de la Peluquería de Caballeros Guillermo sobre
+un trozo de «sudadera» granate con pespunte (CSS), una línea de texto y el botón para llamar (`tel:`). La imagen,
+`img/patrocinador-guillermo-{600,1200}.webp`, sale de `tools/patrocinador/estampado.png` con la tinta de un solo color y su
+transparencia, en WebP sin pérdida (así pesa la mitad). También figura como `sponsor` en los datos estructurados de la página.
+
 ### La liga (`#liga` en la página del equipo)
 
 La **II Liga Interbarrios de Petanca en Gavà** (temporada 2026-2027, Ajuntament de Gavà) está en la sección `#liga` de
@@ -208,7 +222,7 @@ El código está en `js/petanca3d/`:
 |---|---|
 | `main.js` | Pantallas (portada, selección, VS, marcador, resultados), turnos, cámara, puntería y CPU |
 | `world.js` | La pista y su entorno, modelados a partir de fotos reales (texturas en `img/petanca3d/`) |
-| `characters.js` | Carga de los seis jugadores (Juan, Rosi, Toni, Marta, Ramón y Dani), poses, retargeting y retratos |
+| `characters.js` | Carga de los seis jugadores (Juan, Germán, José, Marta, Ramón y Dani), poses, retargeting y retratos |
 | `physics.js` | Vuelo, caída en la grava, rodadura, choques, tablas y predicción de tiro |
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
 | `i18n.js` | Textos en castellano y catalán, y biografías de los personajes |
@@ -254,6 +268,62 @@ textura y su ajuste a las fotos no cambiaron.
   la separa unos milímetros con el borde enrollado, le añade nudo y puntas detrás y hornea el camuflaje con ruido 3D
   (colores medidos en la foto; se cambian en `bandana=dict(palette=…, front=…, back=…)` de su ficha). Debajo, patillas,
   laterales y nuca llevan pelo rapado pintado en la piel.
+- **Germán** (capitán de Woodpetanker's Gold, desde el 04-12-2026 en lugar de Rosi, que era inventada; su modelo está en
+  `woodpeckers_backup_2026-11-14/retirado_2026-12-04_rosi/`) sale de cuatro fotos con el mismo método, en `tools/germanface/`:
+  pelo gris plata de punta, bigote y perilla canosos y ojos castaño claro. `fit.py` combina `german_a.jpg` (primer plano muy
+  nítido: ojos, cejas, nariz y piel; lleva un filtro de color, así que su tono se iguala al de B), `german_b.jpg` (la boca y la
+  forma de la parte baja de la cara), `german_c.jpg` y `german_d.jpg` (forma y lo que no ven las otras). Además pinta el pelo
+  corto canoso de los lados (de la patilla a media oreja delante; detrás, hasta abajo) y de la nuca, con los grises de sus fotos.
+  Para rehacerlo, los pasos de Ramón con `german` y sus cuatro fotos; el ajuste es
+  `cd tools/germanface && python3 fit.py german_dump.npz . photos/german_a.jpg photos/german_b.jpg photos/german_c.jpg photos/german_d.jpg`.
+- **Pelo de Germán:** todo lo crea `make_spikes` (`spikes=dict(…)` de su ficha), sin el pelo de MakeHuman, en tres capas
+  con una misma textura dibujada pelo a pelo (`_hair_atlas`, 1024 × 512: ocho mechones de punta hechos de 300 pelos que
+  convergen en una a tres puntas y acaban a alturas distintas, con canas de varios tonos, raíz en sombra y un brillo de
+  gomina, y cuatro de pelo corto):
+  - **puntas** (unas 400): tres tarjetas cruzadas por mechón, de la parte de arriba de la cabeza hacia arriba y un poco
+    atrás, con curva y un leve giro; más largas en la coronilla y más cortas hacia los bordes (`front`, `side` y `back` dicen
+    hasta dónde baja la zona sobre los ojos, las orejas y la nuca; `length`, `width` y `spacing`, su tamaño y separación);
+  - **relleno** (`fill_spacing`): mechones cortos debajo, para que entre las puntas no se vea el cuero cabelludo;
+  - **lados y nuca** (`fuzz_spacing`, `nape`): pelo corto pegado a la cabeza, hacia arriba y atrás, desde la patilla (a media
+    oreja) y por detrás de las orejas hasta un poco por debajo de ellas, sin tocarlas.
+  Las tarjetas van por las dos caras con las normales desde el centro del cráneo (la luz las trata como un volumen). En
+  `characters.js` su material va en `CUTOUT`. Como el juego escala a cada jugador por su caja (puntas incluidas), su
+  `height` en `CHARS` es 1,81: así la cabeza queda donde estaría con 1,78.
+- **José** (José Antonio M., de Woodpetanker's Black, desde el 04-12-2026 en lugar de Toni, que era inventado; su modelo está en
+  `woodpeckers_backup_2026-11-14/retirado_2026-12-04_toni/`) sale de dos fotos, en `tools/joseface/`: `jose_a.jpg` (de pie,
+  recortada de la de cuerpo entero; manda en la textura) y `jose_b.jpg` (sentado, de frente: forma y el otro lado de la cara).
+  Lo propio de su `fit.py`:
+  - Las gafas se borran de las fotos antes de hornear (se proyectan los aros, el puente y las varillas con la cámara de cada
+    foto y se rellenan los píxeles oscuros de esa franja) y la zona de los cristales no se hornea; la gorra, tampoco.
+  - En las dos fotos está hablando, así que para la forma se cierra la boca; en el modelo, los dientes se oscurecen
+    (`teeth_dark`) para que no asome una línea blanca entre los labios.
+  - Barba entera oscura con canas en la barbilla: se completa por debajo de la mandíbula, se oscurece, se le dibujan pelos y la
+    piel de debajo se empuja hacia fuera (7 mm en la barbilla) para darle volumen. Lados y nuca, con pelo corto canoso.
+  - Las cejas son las de MakeHuman (`mh_brows`): en las fotos quedan detrás de la montura.
+  Para rehacerlo, los pasos de Ramón con `jose` y sus dos fotos; el ajuste es
+  `cd tools/joseface && python3 fit.py jose_dump.npz . photos/jose_a.jpg photos/jose_b.jpg`.
+- **Gafas de José:** las crea `make_glasses` (`glasses=dict(…)` de su ficha): montura fina de pasta marrón muy oscura, como
+  en sus fotos, con aros rectangulares redondeados (superelipse), algo más gruesos arriba (`top`), puente, bisagras y varillas
+  que pasan por encima de la oreja sin tocar la cabeza, y cristales casi invisibles (en `characters.js`, el material
+  `gafas_lente` es transparente y `gafas_montura` brilla un poco). Grosores: `rim` (aro, 1,9 mm), `depth` (fondo), `bridge`
+  (puente) y `temple` (varillas). Van pesadas al hueso de la cabeza.
+- **Cojera de José:** cojea un poco de la pierna derecha (en su foto sentado la lleva estirada). En el juego los jugadores no
+  caminan, así que se nota en cómo apoya las piernas (`LIMP` en `characters.js`, activado con `limp: 'R'` en `CHARS`; con
+  `'L'` se refleja a la otra pierna): de pie carga el peso en la buena y deja la otra recta, un poco adelantada y con la
+  punta hacia fuera; agachado para arrimar la estira hacia delante y a un lado, con el talón en el suelo; sentado en el
+  banco la estira; en el resto de posturas esa rodilla no se dobla más de `KNEE_MAX`.
+- **Gorra del revés:** `make_cap` admite `reverse=True` (José): visera y escudo detrás y la abertura con su tira sobre la
+  frente; entonces `front` es la altura del borde en la nuca y `back`, la de la frente. Su pantalón es negro (`pants`:
+  recolorea la parte del traje que queda por debajo de la cadera) y los zapatos, marrones (`shoes_tint`).
+- **Patrocinador en la espalda:** los seis llevan en la espalda de la sudadera el estampado de la Peluquería de Caballeros
+  Guillermo (letras, teléfono, sillón y poste de barbero), como la sudadera de verdad. `tools/patrocinador/estampado.png`
+  (1763 × 1017, el color de la tinta con transparencia) sale de `python3 tools/patrocinador/extraer.py`, que parte de una foto
+  de la espalda (`tools/patrocinador/fuente/espalda.jpg`; sale una persona, así que no se publica): la tinta amarilla se separa
+  de la tela con G − 0,3·R y el umbral de Otsu, se corrige la inclinación de la foto (`SHEAR`) y se amplía ×4 con un umbral
+  suave. `make_hoodie` lo coloca (`HOODIE['back']`) a 27,5 cm del escote y de unos 31 cm de ancho (según los hombros de cada
+  uno), como una pieza aparte 2,4 mm por encima de la tela que sigue sus pliegues y sus huesos (material `patrocinador`, en
+  `CUTOUT`). `compress-models.sh` deja su textura en 1024 px.
+  Ni las fotos de Germán y José ni lo que sale de ellas (`*_skin.jpg`, `*_fit.npz`, `*_dump.npz`, `photos.json`) se publican.
 - Para cambiar el aspecto de un jugador (complexión, rasgos, ropa, pelo…), edita su ficha en `tools/mkchars.py` y regenéralo:
   `blender -b --python tools/mkchars.py -- models juan` (requiere Blender 4.5 con MPFB; tarda unos segundos por jugador).
 - **La cara de Juan sale de sus fotos** (`tools/juanface/`), con el mismo método que *Puños de Barrio*: MediaPipe detecta
@@ -310,7 +380,8 @@ GitHub Pages admite **un dominio por repositorio**, así que el subdominio neces
 
 1. Copia al repositorio nuevo, con la misma estructura de carpetas:
    `woodpetankers.html` → `index.html` (web del equipo), `woodpetankers-juego.html` tal cual, lo mismo en `ca/`, `css/equipo.css`, `js/site.js`,
-   `sw.js`, las imágenes `img/woodpetankers-*`, los dos `woodpetankers.webmanifest`
+   `js/equipo.js`, `css/liga.css`, `js/liga.js`, `js/liga-datos.js`,
+   `sw.js`, las imágenes `img/woodpetankers-*`, `img/patrocinador-guillermo-*` y `img/liga-interbarrios-2026-27*`, los dos `woodpetankers.webmanifest`
    (cambia en ellos `start_url`/`id` a `./` y quita `scope`), y además `js/petanca3d/`, `js/vendor/`,
    `js/analytics.js`, `models/`, `img/petanca3d/`, `img/mascota-busto.webp`, `css/fonts.css`, `css/base.css`, `css/petanca3d.css`,
    `fonts/`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` y `.nojekyll`.

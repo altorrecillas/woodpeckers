@@ -12,8 +12,8 @@ const MODELS = new URL('../../models/', import.meta.url).href;
 
 export const CHARS = [
   { id: 'juan', name: 'Juan', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 9 }, height: 1.76 },
-  { id: 'rosi', name: 'Rosi', stats: { prec: 10, fuerza: 4, efecto: 8, temple: 10 }, height: 1.58 },
-  { id: 'toni', name: 'Toni', stats: { prec: 8, fuerza: 6, efecto: 9, temple: 6 }, height: 1.72 },
+  { id: 'german', name: 'Germán', stats: { prec: 9, fuerza: 6, efecto: 8, temple: 8 }, height: 1.81 },   // con el pelo de punta (la cabeza, a la altura de 1,78)
+  { id: 'jose', name: 'José', stats: { prec: 7, fuerza: 9, efecto: 6, temple: 8 }, height: 1.75, limp: 'R' },   // cojea un poco de la derecha (LIMP)
   { id: 'marta', name: 'Marta', stats: { prec: 6, fuerza: 10, efecto: 5, temple: 7 }, height: 1.68 },
   { id: 'ramon', name: 'Ramón', stats: { prec: 8, fuerza: 7, efecto: 6, temple: 8 }, height: 1.795 },
   { id: 'dani', name: 'Dani', stats: { prec: 7, fuerza: 8, efecto: 7, temple: 5 }, height: 1.81 },
@@ -28,7 +28,7 @@ const MAP = {
 /* huesos que en el esqueleto guía cuelgan rectos hacia abajo (en el modelo están en pose «A») */
 const HANG = { upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', hand_l: 'middle_01_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', hand_r: 'middle_01_r',
                thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r' };
-const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo/i;   // escudo: el de la sudadera (bordado con contorno recortado)
+const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo|patrocin|puntas/i;   // escudo y patrocinador: los de la sudadera (contorno recortado); puntas: el pelo de punta
 
 function buildProxy(parent) {
   const j = {};
@@ -137,6 +137,8 @@ export async function loadCharacter(d, onProgress) {
     if (/high-poly/i.test(m.name)) m.color.setRGB(0.74, 0.6, 0.54);   // ojos castaño oscuro (la textura base tira a rojizo)
     m.metalness = 0;
     m.roughness = /body|skin/i.test(m.name) ? 0.62 : /high-poly/i.test(m.name) ? 0.15 : /teeth/i.test(m.name) ? 0.35 : cut ? 0.75 : 0.88;
+    if (/gafas_lente/i.test(m.name)) { m.transparent = true; m.opacity = 0.14; m.depthWrite = false; m.roughness = 0.06; o.castShadow = false; }   // cristal de las gafas de José
+    else if (/gafas_montura/i.test(m.name)) m.roughness = 0.32;
     if (d.print && m.name.includes(d.print.shirt)) paintPrint(o, d.print, model);
   });
 
@@ -223,21 +225,43 @@ P.fist = { y: 0.01, j: { shR: [-1.15, 0, -0.32], elR: [-2.25, 0, 0], wrR: [0.2, 
 P.sitCheer = { y: -0.42, j: { ...P.sit.j, shL: [-2.9, 0, 0.35], shR: [-2.9, 0, -0.35], elL: [-0.35, 0, 0], elR: [-0.35, 0, 0], head: [-0.15, 0, 0] } };
 // las poses de lanzamiento heredan de su postura base
 for (const [k, base] of [['backP', 'aimP'], ['relP', 'aimP'], ['backS', 'aimS'], ['relS', 'aimS']]) P[k].j = { ...P[base].j, ...P[k].j };
+
+/* Cojera (José, de la pierna derecha: en su foto sentado la lleva estirada): esa rodilla no se dobla del todo, así que
+   cambia cómo apoya las piernas. De pie carga el peso en la buena y deja la otra recta, un poco adelantada y con la punta
+   hacia fuera; agachado para arrimar la estira hacia delante y a un lado, con el talón en el suelo; sentado la estira.
+   En el resto de posturas la rodilla mala no pasa de KNEE_MAX. Se escribe para la derecha; con limp: 'L' se refleja. */
+const LIMP = {
+  stand:  { hipR: [-0.09, -0.26, -0.07], kneeR: [0.02, 0, 0], ankR: [0.05, 0, 0], hipL: [-0.04, 0, 0.05], kneeL: [0.09, 0, 0], ankL: [-0.04, 0, 0] },
+  crouch: { hipR: [-0.62, -0.35, -0.55], kneeR: [0.3, 0, 0], ankR: [0.3, 0, 0] },
+  sit:    { hipR: [-1.22, -0.12, -0.14], kneeR: [0.85, 0, 0], ankR: [0.1, 0, 0] },
+};
+const LIMP_OF = { idle: 'stand', hero: 'stand', think: 'stand', cheer: 'stand', fist: 'stand', sad: 'stand',
+                  aimP: 'crouch', backP: 'crouch', relP: 'crouch', follP: 'crouch', sit: 'sit', sitCheer: 'sit' };
+const KNEE_MAX = 0.35;
+function limpJoints(j, name, side) {
+  const out = { ...j }, o = LIMP[LIMP_OF[name]];
+  const sw = (n) => side === 'R' ? n : n.replace(/R$/, '#').replace(/L$/, 'R').replace('#', 'L');
+  if (o) for (const [n, a] of Object.entries(o)) out[sw(n)] = side === 'R' ? a : [a[0], -a[1], -a[2]];
+  const kn = side === 'R' ? 'kneeR' : 'kneeL';
+  if (!o && out[kn] && out[kn][0] > KNEE_MAX) out[kn] = [KNEE_MAX, out[kn][1], out[kn][2]];
+  return out;
+}
 const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'wrL', 'shR', 'elR', 'wrR', 'hipL', 'kneeL', 'ankL', 'hipR', 'kneeR', 'ankR'];
 const QCACHE = {};
 const _e = new THREE.Euler();
-function poseQ(name) {
-  if (QCACHE[name]) return QCACHE[name];
-  const p = P[name], q = {};
-  for (const n of JOINTS) { const a = p.j[n] || [0, 0, 0]; q[n] = new THREE.Quaternion().setFromEuler(_e.set(a[0], a[1], a[2])); }
-  return (QCACHE[name] = { y: p.y, q });
+function poseQ(name, limp) {
+  const key = limp ? name + '|' + limp : name;
+  if (QCACHE[key]) return QCACHE[key];
+  const p = P[name], q = {}, j = limp ? limpJoints(p.j, name, limp) : p.j;
+  for (const n of JOINTS) { const a = j[n] || [0, 0, 0]; q[n] = new THREE.Quaternion().setFromEuler(_e.set(a[0], a[1], a[2])); }
+  return (QCACHE[key] = { y: p.y, q });
 }
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
 /* Animador: mezcla suave hacia una pose, o reproduce una secuencia con eventos */
 class Rig {
-  constructor(ch) { this.ch = ch; this.k = (ch.def.height || 1.75) / 1.75; this.target = poseQ('idle'); this.y = 0; this.speed = 7; this.seq = null; this.time = Math.random() * 10; this.breath = 1; this.look = null; this.lk = { yaw: 0, pitch: 0 }; }
-  pose(name, speed = 7) { this.seq = null; this.target = poseQ(name); this.speed = speed; }
+  constructor(ch) { this.ch = ch; this.k = (ch.def.height || 1.75) / 1.75; this.limp = ch.def.limp; this.target = poseQ('idle', this.limp); this.y = 0; this.speed = 7; this.seq = null; this.time = Math.random() * 10; this.breath = 1; this.look = null; this.lk = { yaw: 0, pitch: 0 }; }
+  pose(name, speed = 7) { this.seq = null; this.target = poseQ(name, this.limp); this.speed = speed; }
   snap(name) { this.pose(name); const t = this.target; for (const n of JOINTS) this.ch.j[n].quaternion.copy(t.q[n]); this.y = t.y; this.ch.body.position.y = this.y * this.k; retarget(this.ch); }
   /* keys: [{t: segundos, p: 'pose', ev?: 'nombre'}] */
   play(keys, onEvent, onEnd) { this.seq = { keys, t: 0, fired: new Set(), onEvent, onEnd, from: this.capture() }; }
@@ -250,14 +274,14 @@ class Rig {
       const k = s.keys; let i = 0;
       while (i < k.length - 1 && s.t >= k[i + 1].t) i++;
       for (const key of k) if (key.ev && s.t >= key.t && !s.fired.has(key)) { s.fired.add(key); s.onEvent && s.onEvent(key.ev); }
-      const A = i === 0 && s.t < k[0].t ? s.from : poseQ(k[i].p);
+      const A = i === 0 && s.t < k[0].t ? s.from : poseQ(k[i].p, this.limp);
       const nxt = k[Math.min(i + 1, k.length - 1)];
-      const B = poseQ(s.t < k[0].t ? k[0].p : nxt.p);
+      const B = poseQ(s.t < k[0].t ? k[0].p : nxt.p, this.limp);
       const t0 = s.t < k[0].t ? 0 : k[i].t, t1 = s.t < k[0].t ? k[0].t : nxt.t;
       const a = t1 > t0 ? ease(Math.min(1, (s.t - t0) / (t1 - t0))) : 1;
       for (const n of JOINTS) J[n].quaternion.slerpQuaternions(A.q[n], B.q[n], a);
       this.y = A.y + (B.y - A.y) * a;
-      if (s.t >= k[k.length - 1].t) { const end = s.onEnd; this.target = poseQ(k[k.length - 1].p); this.seq = null; end && end(); }
+      if (s.t >= k[k.length - 1].t) { const end = s.onEnd; this.target = poseQ(k[k.length - 1].p, this.limp); this.seq = null; end && end(); }
     } else {
       const f = 1 - Math.exp(-this.speed * dt);
       for (const n of JOINTS) J[n].quaternion.slerp(this.target.q[n], f);
