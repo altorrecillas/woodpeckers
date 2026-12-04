@@ -161,10 +161,45 @@ ni mayúsculas; en el móvil, la lupa de la barra de categorías sube al buscado
 ## Woodpetanker's: el equipo (`woodpetankers.html`) y su juego 3D (`woodpetankers-juego.html`)
 
 El escudo del equipo está en `img/woodpetankers-escudo-{128,320,640}.webp` (fondo transparente) e `img/woodpetankers-icon-{192,512}.png` (icono de app).
+La mascota (un murciélago con boina y una bola, apoyado en el escudo) preside la portada de la página del equipo:
+`img/woodpetankers-mascota-{600,1100}.webp`, recortada de la imagen original con fondo transparente (modelo ISNet con onnxruntime,
+quitando el tono de la arena de los bordes). `img/woodpetankers-og.jpg` (1200 × 630) es la imagen que se ve al compartir
+la página. En pantallas de más de 1000 px va a la izquierda del título; en tablet y móvil, encima y centrada.
 La web del equipo es deliberadamente básica. La sección `#plantilla` lista los cuatro equipos (Black, Red, Gold y Blue, de la AV Can Tintorer)
 con sus jugadores por nombre e inicial del apellido; quien capitanea va primero con la etiqueta «Capitán/Capitana». Para cambiar un jugador,
 edita la lista del equipo en `woodpetankers.html` y en `ca/woodpetankers.html`. Resultados y calendario siguen como «Próximamente»: cuando
 haya datos, sustituye esas dos tarjetas (en castellano y en catalán). Todo lo que sigue se refiere al juego.
+
+### La liga (`#liga` en la página del equipo)
+
+La **II Liga Interbarrios de Petanca en Gavà** (temporada 2026-2027, Ajuntament de Gavà) está en la sección `#liga` de
+`woodpetankers.html` y `ca/woodpetankers.html`: los próximos partidos de nuestros cuatro equipos (con su puesto), la clasificación, las 15 jornadas (se abre
+la próxima según la fecha de hoy, con quién descansa y los aplazados) y la temporada completa de cualquiera de los 15 equipos
+(casa o fuera, rival y pista con el color de la leyenda del cartel). La portada del equipo enlaza a la próxima jornada y cada
+equipo de la plantilla muestra su próximo partido. Sin JavaScript queda el enlace al cartel oficial.
+
+- **Datos:** `js/liga-datos.js`, un partido por línea, transcrito del cartel (`img/liga-interbarrios-2026-27.jpg`). Se
+  comprobó que forman una liga completa: 105 partidos, cada equipo contra los otros 14 una vez y un descanso por jornada.
+- **Clasificación:** `CLASIFICACION` al final de `js/liga-datos.js`. Tras cada jornada, cambia `jornada` y copia de la
+  tabla oficial los números de cada equipo, una fila por equipo: `[equipo, PJ, PG, PP, puntos, partidas ganadas, partidas
+  perdidas, puntos a favor, puntos en contra]`. El orden de las filas da igual: la página ordena por puntos, después por
+  average de partidas y después por average de puntos (como la tabla oficial), calcula los average y marca a los nuestros.
+  Si una fila no cuadra (ganados + perdidos > jugados), avisa en la consola del navegador.
+- **Nuestra pista:** «Can Tintorer» es la pista de Woodpetanker's; en la página lleva el escudo del equipo en lugar del pin
+  (`nuestra: true` en `PISTAS`).
+- **Nombres en catalán:** la página en catalán usa los nombres de la clasificación oficial (Bruguers, Masia Ca n'Espinós)
+  y la de castellano los del cartel del calendario (Brugués, Masia Can Espinós): campo `ca` en `EQUIPOS` y `PISTAS`.
+- **Resultados:** añade `r: '3-1'` (local-visitante) al partido; la página lo enseña en la jornada y en la temporada de cada
+  equipo (ganado, perdido o empate) y deja de contarlo como próximo.
+- **Aplazados:** `aplazado: true` mientras no tenga fecha; con fecha, `aplazado: { j: 6, d: '2026-11-29' }` y una línea con
+  `de: 1` en la jornada donde se juega (así está el Blue-Brugués B de la jornada 1).
+- **Por confirmar:** la imagen del cartel es pequeña y unas pocas celdas de fecha y hora no se leen: esos partidos salen con
+  «Hora por confirmar» y llevan un comentario en `liga-datos.js`. Cuando se sepan, basta con poner `h: '09:00'`.
+- **Código:** `js/liga.js` (textos en castellano y catalán) y `css/liga.css`; al cambiarlos, sube su `?v=` en las dos
+  páginas. `liga-datos.js` no lleva versión: tras publicar un cambio, puede tardar unos minutos en verse.
+- **Probar otra fecha:** `woodpetankers.html?hoy=2027-01-20#liga`. Enlaces directos: `#liga-black`, `#liga-red`,
+  `#liga-gold`, `#liga-blue` (temporada de un equipo) y `#liga-j7` (una jornada). Cada navegador recuerda la última vista
+  (`localStorage`, clave `wp_liga_vista`).
 
 Juego en 3D con [Three.js](https://threejs.org) r170, alojado en `js/vendor/` (licencia MIT en `js/vendor/three-LICENSE.txt`).
 El código está en `js/petanca3d/`:
