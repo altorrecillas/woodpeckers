@@ -264,8 +264,8 @@ El código está en `js/petanca3d/`:
 retrato («Invitada»), en su ficha («Jugadora invitada»), en «Prepara la partida» y en la presentación VS. Para otro invitado,
 basta con `guest: true` (los textos `guest` y `guestTag` de `i18n.js` están en femenino).
 
-**Final de la partida.** Acaba justo en los puntos elegidos (13 o 7): la última mène suma solo hasta ahí (de 12, con dos
-bolas mejor colocadas, se queda en 13 y no 14), y el aviso de la mène dice lo que sube el marcador.
+**Final de la partida.** Acaba justo en los puntos elegidos (13 o 7): la última melé suma solo hasta ahí (de 12, con dos
+bolas mejor colocadas, se queda en 13 y no 14), y el aviso de la melé dice lo que sube el marcador.
 
 **Elegir jugador y preparar la partida (dos pasos).** Desde el 05-12-2026, primero «Elige jugador» (`screenSelect`: la
 ficha con el apodo, el nombre y las habilidades, los seis retratos y el botón «Jugar con Juan»; con teclado, flechas para
@@ -287,13 +287,15 @@ en `main.js` lleva `?v=` (como `main.js` en la página), para que el navegador n
 **Jugadores.** Son personas 3D realistas generadas con **MakeHuman** (la extensión MPFB de Blender): malla humana completa con piel,
 ojos, cejas, pestañas, dientes, pelo y ropa, y el esqueleto *game_engine* de 53 huesos. Están en `models/*.glb` (1,3-2 MB cada uno).
 Juan y Germán se rehicieron el 04-12-2026 con sus fotos actuales (los modelos de antes, con la bandana y el pelo de punta,
-están en `woodpeckers_backup_2026-11-14/modelos_2026-12-04_antes_fotos_nuevas/`). Juan lleva gorra plana gris de espiga y
-barba canosa (bigote oscuro, mejillas entrecanas y barbilla gris clara), con cejas pobladas y ojos marrones algo entornados.
-La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/juanface/fit2.py`, ver «Barba de Juan»).
-- **Sudadera del equipo:** los seis llevan la sudadera con capucha de Woodpetanker's (granate; la de Pilar, invitada, azul) con el
-  escudo pequeño en el lado del corazón; Pilar, que no es del equipo, lleva ahí el pájaro carpintero de Woodpecker's (el
-  logo de la web, `img/mascota-busto.webp`) en un parche redondo crema con borde rojo, de 7 cm (`tools/parches/pajaro.py`
-  hace `tools/parches/woodpeckers-pajaro.png`; en su ficha, `hoodie=dict(logo=…, logo_size=0.07)`). En MakeHuman no hay sudaderas, así que la crea `make_hoodie` (`tools/mkchars.py`), con los ajustes en `HOODIE`
+están en `woodpeckers_backup_2026-11-14/modelos_2026-12-04_antes_fotos_nuevas/`). Juan se volvió a hacer el 05-12-2026 con
+tres fotos de ese día (de frente, de cuerpo entero y de perfil; el modelo de antes, en
+`woodpeckers_backup_2026-11-14/modelos_2026-12-05_antes_cara_juan/`): lleva gorra plana de cuadros en crema y barba crespa
+(bigote castaño oscuro, mejillas entrecanas y barbilla blanca agrisada), con cejas pobladas y ojos castaños oscuros.
+- **Sudadera del equipo:** los seis llevan la sudadera con capucha de Woodpetanker's (granate; la de Pilar, invitada, roja) con el
+  escudo pequeño en el lado del corazón; Pilar, que no es del equipo, lleva en su lugar el pájaro carpintero de Woodpecker's
+  (el logo de la web, `img/mascota-busto.webp`) en un parche redondo crema con borde rojo, de 7 cm (`tools/parches/pajaro.py`
+  hace `tools/parches/woodpeckers-pajaro.png`; en su ficha, `hoodie=dict(logo=…, logo_size=0.07)`), y en la manga
+  izquierda, junto al hombro (`logo_at='manga'`), porque en el pecho se lo tapa la bufanda. En MakeHuman no hay sudaderas, así que la crea `make_hoodie` (`tools/mkchars.py`), con los ajustes en `HOODIE`
   (color, cordones y escudo): cuerpo y mangas salen de la piel de cada uno (recortada por el bajo, el escote y los puños,
   separada como tela, suavizada y siempre por fuera del cuerpo y del pantalón), con los pesos de los huesos del cuerpo, así que
   se dobla con las animaciones; canalé en puños y bajo, bolsillo canguro, cuello, capucha bajada sobre la espalda (con su costura
@@ -325,14 +327,21 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
   costuras pespunteadas, ojales, botón, abertura trasera en arco con su tira, visera curvada (bajo en `under`) y el escudo de
   Woodpetanker's bordado delante (`crest`). Es negra por su equipo; se cambia en `cap=dict(…)` de su ficha. Va pesada al hueso
   de la cabeza, así que sigue todas las animaciones.
-- **Gorra plana de Juan:** la lleva en sus fotos actuales, en lugar de la bandana de camuflaje de antes. La crea
+- **Gorra plana de Juan:** la lleva en sus fotos actuales, en lugar de la bandana de camuflaje de antes. Es la de sus
+  fotos del 05-12-2026: de cuadro fino en crema dorado (`fabric='cuadros'`: hilos crema con una raya fina gris pardo cada
+  4 mm a lo ancho y a lo largo, marcadas y suaves por tramos de 1,6 cm, y entre tramo y tramo un hilo ocre o uno azul
+  pálido; `light`, `dark`, `ochre`, `blue` y `period`), con las medidas que `fit2.py` saca de la foto de perfil y de la de frente (las escribe al
+  ajustar: alto, largo y ancho de la gorra y altura del borde en la frente y en la nuca): el borde va casi a nivel todo
+  alrededor, es 2 cm más ancha que la cabeza con orejas y la visera, corta, queda algo levantada (`tilt` negativo). La
+  cara de abajo de la visera lleva un color liso más oscuro (`under`, material `gorra_plana_bajo`): en el juego la visera
+  no da sombra y, vista desde abajo (la pantalla de elegir jugador), salía tan clara como la de arriba. La crea
   `make_flatcap` (`tools/mkchars.py`, `flatcap=dict(…)` de su ficha): la copa sigue su cabeza (rayos desde el centro del
   cráneo, como `make_cap`) con más aire a los lados y detrás (`wide`, `deep`), por delante se adelanta hasta apoyarse en la
   visera y arriba queda aplanada (`top`, `flat`). La visera es corta (`brim`), va inclinada (`tilt`, en grados) y la copa
-  la tapa casi entera (`cover`). Tela de espiga gris claro (`light`, `dark`) en tres piezas, como las de verdad: el paño de
+  la tapa casi entera (`cover`). Sin `fabric`, la tela es de espiga gris claro (la que llevaba hasta el 05-12-2026). Va en tres piezas, como las de verdad: el paño de
   arriba con dos costuras a lo largo, la banda de los lados y la nuca, y la visera forrada. `front`, `side` y `back` son la
-  altura del borde sobre los ojos, sobre las orejas y en la nuca. Debajo, los lados y la nuca llevan pelo corto oscuro
-  pintado en la piel. `make_bandana` sigue en el código y la ficha de la bandana, en un comentario junto a la de Juan.
+  altura del borde sobre los ojos, sobre las orejas y en la nuca. Debajo, los lados y la nuca llevan pelo corto entrecano
+  pintado en la piel (una cana de cada cuatro pelos, como en la foto de perfil). `make_bandana` sigue en el código y la ficha de la bandana, en un comentario junto a la de Juan.
 - **Barba en volumen** (`make_beard`, `beard=dict(fit=…)` en la ficha): la barba larga de Juan y el bigote y la perilla de
   Germán no son solo pintura. Las caras de la piel con barba se copian en una capa pegada a la piel y, sobre ella, varias
   más (`layers`), cada una un poco más fuera (`step`; `step_chin` en la barbilla, donde el pelo es más largo y cuelga).
@@ -342,24 +351,35 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
   vértice que deja el ajuste de la cara en su `npz` (`beard_cov`, `beard_disp`, `beard_tone`, `beard_chin` y `beard_ok`,
   que impide que la barba se meta en la boca). Para una barba recortada como la de Germán: `sparse=True` (solo los pelos
   dibujados, sin fondo, encima de la que ya trae la textura de la piel) y `fan` (los pelos se abren hacia los lados).
-  `lift` es la separación de la capa de abajo; `len`, `len_chin`, `strands`, `mech` y `tint`, el largo de los pelos, cuántos
-  son, el tamaño de los mechones en la textura y el tinte de los oscuros.
+  `lift` es la separación de la capa de abajo; `len`, `len_chin`, `strands`, `mech`, `tint`, `tint_light` y `tint_at`, el
+  largo de los pelos, cuántos son, el tamaño de los mechones en la textura, el tinte de los oscuros y el de las canas y
+  entre qué claridades se pasa de uno a otro (en Juan, bigote y bajo el labio castaños y canas crema: blancas del todo,
+  junto a la piel de las fotos y con la luz del cielo del juego, salían azuladas).
   Ni la barba ni la visera de la gorra plana dan sombra en el juego (`castShadow = false` en `loadCharacter`, `characters.js`):
   el mapa de sombras es grueso y difuminado, y sobre la cara dejaban un cerco gris violáceo en mejillas y ojos que parecía
   un fallo de la textura. La copa de la gorra sí da sombra.
 - **Barba de Juan** (`mapas_barba` en `tools/juanface/fit2.py`): la línea de arriba, las zonas (bigote, barbilla, mejillas),
-  cuánto cuelga y su tono salen de medidas tomadas en su foto de frente, en distancias entre ojos (ancho de la barba a cada
-  altura y dónde queda la punta); `tools/juanface/multivista.py` tiene `comparar_proporciones`, que escribe esas proporciones
-  de la foto junto a las del modelo. Tres cosas que conviene saber:
-  - `BARBA_MENOS` (0,35): desde el 04-12-2026 la lleva más corta y con menos volumen que en las fotos. Con 0 queda como en
-    las fotos (la punta, a 2,7 distancias entre ojos por debajo de la línea de los ojos); con 0,35, a unas 2,5 (un tercio menos de
-    largo bajo la barbilla), con menos grosor y menos afilada. En su ficha de `mkchars.py`, los mechones dibujados también
-    son más cortos (`len`, `len_chin`, `step_chin`).
+  cuánto abulta y cuelga y su tono salen de sus fotos del 05-12-2026. La comprobación es visual: al ajustar, `fit2.py`
+  dibuja la silueta de la cabeza (verde) y la de la barba (amarillo) sobre las tres fotos, vistas por la cámara de cada una
+  (`_debug/barba_N.jpg`, `barba_M.jpg` y `barba_O.jpg`); `SOLO_BARBA=1 python3 fit2.py juan_dump.npz .` hace solo eso, sin
+  hornear la textura, para retocarla deprisa. Cosas que conviene saber:
+  - `BARBA_MENOS` (0): 0 es la barba de esas fotos (la punta, a 2,6 distancias entre ojos por debajo de la línea de los
+    ojos, unos 4 cm bajo la barbilla, redonda y ancha). Si se la recorta, súbelo (0,35 = un tercio menos de largo y menos
+    grosor) en vez de tocar las medidas.
+  - La línea de arriba deja un entrante de piel de 1 cm junto al bigote, cruza la mejilla en diagonal y solo junto a la
+    oreja sube, ya como patilla estrecha.
+  - Es crespa y con cuerpo: de perfil, el bigote sale casi 1 cm y la barbilla llega tan adelante como la punta de la
+    nariz; de frente, de la oreja para abajo ensancha la cara casi 1 cm por lado.
   - A los lados, el borde de la barba sale del contorno de la mandíbula visto de perfil: por detrás, de la patilla (delante
-    de la oreja) al ángulo de la mandíbula; por abajo, del ángulo a la barbilla, un centímetro más abajo. (Calculado solo de
+    de la oreja) al ángulo de la mandíbula; por abajo, del ángulo a la barbilla, dos centímetros más abajo. (Calculado solo de
     frente, junto a la oreja quedaban un entrante en el ángulo de la mandíbula y un mechón suelto bajo el lóbulo.)
-  - El tono: la barbilla es gris clara, no blanca. Medida en la foto, la barba es algo más oscura que la piel; con la luz
-    del juego, un tono más claro la dejaba blanca.
+  - Junto a la boca la barba va fina (el bigote, 7 mm; bajo el labio arranca pegada a la piel y gana cuerpo en 2,5 cm): con
+    más grosor, las capas de fuera se despegan del labio y de perfil salen picos delante de la boca. Y la piel del borde de
+    abajo del labio cuenta como piel, no como interior de la boca (`a_flor`): tomada por interior, quedaba un hueco
+    rectangular sin barba bajo el labio.
+  - El tono: el bigote es castaño oscuro y ese oscuro sigue por las comisuras y bajo el labio, como un marco de la boca;
+    la barbilla, blanca agrisada (medida en la foto, algo más oscura que la piel: con la luz del juego, un tono más claro
+    la deja blanca del todo); las mejillas y la mandíbula, entrecanas.
   Si la cabeza de partida de su ficha es más ancha (`head-fat`, mejillas, cuello), la cara con barba sale más ancha que la
   suya: en su foto de frente mide dos distancias entre ojos a la altura de la boca.
 - **Germán** (capitán de Woodpetanker's Gold, desde el 04-12-2026 en lugar de Rosi, que era inventada; su modelo está en
@@ -430,8 +450,17 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
 - **Pilar** (jugadora **invitada**: no es de Woodpetanker's; desde el 04-12-2026 en lugar de Marta, que era inventada; su modelo está en
   `woodpeckers_backup_2026-11-14/retirado_2026-12-04_marta/`) sale de sus fotos, en `tools/pilarface/`: mujer mayor, baja
   y robusta, con sus arrugas (no se alisan: son parte de su cara), pelo canoso corto y pantalón camel. Es la única con la
-  sudadera **azul** (petición expresa, el azul de su bufanda del equipo): `hoodie=dict(color=…, cord=…, drape=200)` en su
-  ficha; `drape` hace que la tela caiga recta desde el pecho. `fit.py` usa `pilar_a.jpg` y `pilar_b.jpg` (la misma foto,
+  sudadera **roja** (petición expresa del 05-12-2026; hasta entonces, azul): `hoodie=dict(color=…, cord=…, drape=200)` en
+  su ficha; `drape` hace que la tela caiga recta desde el pecho. Encima lleva su bufanda de Woodpetanker's, como en sus
+  fotos: de punto azul marino, de 140 × 11,5 cm, con WOODPETANKER'S en letras blancas a lo largo de cada mitad, el escudo
+  del equipo junto a cada punta y flecos blancos de 5 cm. La tela la dibuja `tools/parches/bufanda.py`
+  (`tools/parches/woodpetankers-bufanda.png`: el ancho de la imagen es el largo de la bufanda, de la punta de su izquierda
+  a la de su derecha) y la pone `_bufanda` (`tools/mkchars.py`, desde `make_hoodie`; `hoodie=dict(scarf=dict(…))`): rodea
+  el cuello de la sudadera por detrás, recogida (`neck_width`), y las dos puntas caen sobre el pecho, algo abiertas
+  (`spread`), hasta donde da su largo (`length`, `fringe`); se empuja fuera de la sudadera, la capucha y la piel, y pesa
+  como la sudadera sin las mangas. Las letras van en el mismo sentido en toda la bufanda: en la punta de su izquierda se
+  leen hacia arriba y en la de su derecha hacia abajo, como en sus fotos. En el juego, `bufanda` está en `CUTOUT`
+  (`characters.js`) para recortar los flecos. `fit.py` usa `pilar_a.jpg` y `pilar_b.jpg` (la misma foto,
   promediadas: manda en todo, con su reflejo para el otro lado) y `pilar_c.jpg` (de tres cuartos: relieve). El pelo lo crea
   `make_fluff` (`fluff=dict(…)`), porque el de MakeHuman, con la cabeza ajustada, quedaba como un casco suelto: mechones en
   tarjetas que salen de la raya (`part`, a su izquierda) y van hacia su derecha, ahuecados (`volume`), con la frente
@@ -474,14 +503,25 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
   `blender -b --python tools/mkchars.py -- models juan` (requiere Blender 4.5 con MPFB; tarda unos segundos por jugador).
 - **La cara de Juan sale de sus fotos** (`tools/juanface/`), con el mismo método que *Puños de Barrio*: MediaPipe detecta
   478 puntos en cada foto, se resuelve la cámara, la cabeza de MakeHuman se deforma para que esos puntos coincidan (campo RBF)
-  y las fotos se proyectan sobre la textura de la piel, con igualado de color. Desde el 04-12-2026 lo hace `fit2.py` con
-  sus fotos actuales, todas a la vez:
-  - `juan_k_head.jpg` (K, de frente con la gorra): manda en la forma de frente, el color de la piel y la barba.
-  - `juan_j_head.jpg` y `juan_l_head.jpg` (J y L, de tres cuartos por cada lado, con la gorra): el relieve y los lados.
-  - `juan_i.jpg` (I, de tres cuartos, sin gorra y con mucha resolución): frente, cejas, ojos y nariz, donde las otras tienen
-    la sombra de la visera. `fit2.py` recorta la cara y crea su reflejo para el lado que no ve.
+  y las fotos se proyectan sobre la textura de la piel, con igualado de color. Lo hace `fit2.py` con varias fotos a la
+  vez; desde el 05-12-2026 mandan las tres de ese día, hechas en el bar, de cerca y con buena luz:
+  - `juan_n.jpg` (N, de frente y de cerca): manda en la forma de frente, la piel, las cejas, los ojos y la barba. La luz le
+    da de lado: su lado izquierdo está en sombra, con el azul de un neón detrás, así que la textura de ese lado sale del
+    reflejo de la foto (E), o sea, de su lado derecho.
+  - `juan_m.jpg` (M, de cuerpo entero, la cara a tres cuartos y vista algo desde arriba): el relieve.
+  - `juan_o_perfil.jpg` (O, perfil derecho): MediaPipe no encuentra caras de perfil, así que sus puntos están marcados a
+    mano (`PERFIL` en `fit2.py`: nariz, entrecejo, ojo, ceja y oreja). Con ellos se saca la cámara de esa foto
+    (`camara_perfil`), que sirve para comprobar el perfil de la nariz y de la barba (`_debug/barba_O.jpg`) y para medir
+    la gorra y el cráneo: el de MakeHuman es más alto y más largo por detrás que el suyo, y `CRANEO` lo encoge.
+  - `juan_j_head.jpg`, `juan_l_head.jpg` (J y L, de tres cuartos, con la gorra de antes) y `juan_i.jpg` (I, sin gorra; con
+    su reflejo, F): las de antes, con poco peso. La I da la frente, que hoy tapa la gorra.
+  `fit2.py` recorta la cabeza de las fotos enteras (`RECORTES`) y usa la focal de la cámara que traen (`FOCAL`, del EXIF) y
+  el centro de la foto entera como punto principal: en la de cuerpo entero la cabeza queda lejos del centro y la
+  perspectiva la estira; con la cámara de verdad eso no acaba en la forma de la cara. En esas fotos la luz viene de
+  arriba y la gorra le deja en sombra de las cejas a los párpados de abajo: `sin_sombra_visera` (`multivista.py`) aclara
+  esa sombra en la textura, porque en el juego la da su propia gorra.
   En las fotos con gorra no se cree a MediaPipe en lo que no se ve (la frente bajo la gorra, la boca bajo el bigote y la
-  mandíbula bajo la barba). Lo que no ve ninguna foto se pinta: pelo corto oscuro en los lados y la nuca, y barba bajo la
+  mandíbula bajo la barba). Lo que no ve ninguna foto se pinta: pelo corto castaño oscuro entrecano en los lados y la nuca, y barba bajo la
   mandíbula. El resultado (`juan_fit.npz`, con la deformación y los mapas de la barba, y `juan_skin.jpg`, con la textura)
   lo aplica `mkchars.py` automáticamente.
   Para rehacerlo (por ejemplo con una foto mejor):
@@ -534,7 +574,8 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
 - **Ojos de Juan.** El color de los ojos (castaño oscuro) y el umbral de las pestañas se fijan en `characters.js`.
   `retouch_beard.py` (retocaba la barba pintada del ajuste antiguo) y la opción `JF_EYES` de `fit.py` no se usan con
   `fit2.py`. Copias de los ajustes anteriores, solo en local: `juan_skin_antes_2026-11-29.jpg`,
-  `juan_fit_antes_2026-11-29.npz`, `juan_skin_antes_2026-12-04.jpg` y `juan_fit_antes_2026-12-04.npz`.
+  `juan_fit_antes_2026-11-29.npz`, `juan_skin_antes_2026-12-04.jpg`, `juan_fit_antes_2026-12-04.npz`,
+  `juan_skin_antes_2026-12-05.jpg` y `juan_fit_antes_2026-12-05.npz`.
 - Las poses se animan sobre un esqueleto guía invisible y se copian cada fotograma a los huesos del modelo (`retarget` en
   `characters.js`). Para crear una pose nueva, añádela a `P` con ángulos por articulación.
 - Estadísticas y estampado: `CHARS` en `characters.js`. Biografías: `BIO` en `i18n.js`.

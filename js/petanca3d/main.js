@@ -3,10 +3,10 @@
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld } from './world.js';
-import { CHARS, loadCharacter, makePortraits } from './characters.js?v=2';   // (?v=: como el de i18n.js, más abajo)
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=3';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint } from './physics.js';
 import { Audio } from './audio.js';
-import { T, BIO, LANG } from './i18n.js?v=3';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
+import { T, BIO, LANG } from './i18n.js?v=4';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
 
 const $ = (s, r = document) => r.querySelector(s);
 const CREST = new URL('../../img/woodpetankers-escudo-320.webp', import.meta.url).href;
@@ -701,7 +701,7 @@ function updatePoint() {
   return w;
 }
 
-/* ---------- fin de mène: medición ---------- */
+/* ---------- fin de melé: medición ---------- */
 function endMene() {
   G.phase = 'measure';
   const bp = bestOf('p'), bc = bestOf('c');
@@ -729,7 +729,7 @@ function endMene() {
   }
   setTimeout(() => {
     if (win) {
-      // la partida acaba justo en los puntos elegidos (13 o 7): la última mène suma solo hasta ahí (de 12, con 2 bolas
+      // la partida acaba justo en los puntos elegidos (13 o 7): la última melé suma solo hasta ahí (de 12, con 2 bolas
       // mejor colocadas, 13 y no 14), y el aviso dice lo que sube el marcador
       const suma = Math.min(pts, G.target - G.score[win]);
       G.score[win] += suma; if (win === 'p') G.stats.menes++;

@@ -28,7 +28,7 @@ const MAP = {
 /* huesos que en el esqueleto guía cuelgan rectos hacia abajo (en el modelo están en pose «A») */
 const HANG = { upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', hand_l: 'middle_01_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', hand_r: 'middle_01_r',
                thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r' };
-const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo|patrocin|puntas|barba|pelo_/i;   // escudo y patrocinador: los de la sudadera (contorno recortado); puntas y pelo_: el pelo de Germán; barba: la de Juan
+const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo|patrocin|puntas|barba|pelo_|bufanda/i;   // escudo y patrocinador: los de la sudadera (contorno recortado); puntas y pelo_: el pelo de Germán; barba: la de Juan; bufanda: la de Pilar (los flecos)
 
 function buildProxy(parent) {
   const j = {};

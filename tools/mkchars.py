@@ -30,15 +30,24 @@ def age(years):  # escala de edad de MakeHuman: 0,5 = 25 años, 1 = 90 años
 C = {
   'juan':  dict(ph=dict(gender=1.0, age=age(50), muscle=0.58, weight=0.7, height=0.64, proportions=0.6), race='caucasian',
                 skin='young_caucasian_male/young_caucasian_male.mhmat', hair='', brows='eyebrow009/eyebrow009.mhclo',
-                # como en sus fotos actuales: gorra plana gris de espiga y barba larga, blanca en la barbilla (make_flatcap y
-                # make_beard). Antes llevaba la bandana de camuflaje: bandana=dict(palette=[(190, 184, 142), (108, 106, 76),
-                # (74, 60, 42), (36, 31, 24)], front=0.036, back=-0.04)
-                flatcap=dict(front=0.036, side=0.004, back=-0.035, wide=0.026, deep=0.014, top=0.003, flat=0.008, brim=0.062, cover=0.84, tilt=10),
-                # (la barba la lleva corta y pegada en mejillas y mandíbula: capas de fuera más juntas que por defecto; y desde
-                # el 04-12-2026, más recortada que en las fotos -BARBA_MENOS en tools/juanface/fit2.py-: mechones más cortos)
-                beard=dict(fit='tools/juanface/juan_fit.npz', lift=(0.0008, 0.001), step=0.0009, step_chin=0.0015, len=0.01, len_chin=0.02),
+                # como en sus fotos del 05-12-2026 (de frente, tres cuartos y perfil): gorra plana de cuadros en crema y barba
+                # crespa, blanca en la barbilla y con el bigote castaño oscuro (make_flatcap y make_beard). La gorra, con las
+                # medidas de la foto de perfil (las saca tools/juanface/fit2.py): el borde, casi a nivel todo alrededor (3 cm
+                # sobre los ojos delante, 2 cm detrás y sobre las orejas), más ancha que la cabeza con orejas, y la visera,
+                # corta, algo levantada y tapada casi entera por la copa. Hasta ese día llevaba una gris de espiga, más
+                # calada: flatcap=dict(front=0.036, side=0.004, back=-0.035, wide=0.026, deep=0.014, top=0.003, flat=0.008,
+                # brim=0.062, cover=0.84, tilt=10). Y antes, la bandana de camuflaje: bandana=dict(palette=[(190, 184, 142),
+                # (108, 106, 76), (74, 60, 42), (36, 31, 24)], front=0.036, back=-0.04)
+                flatcap=dict(front=0.031, side=0.007, back=0.021, wide=0.046, deep=0.024, top=0.006, flat=0.008, brim=0.052, cover=0.93, tilt=-10,
+                             fabric='cuadros', light=(0.87, 0.79, 0.61), dark=(0.36, 0.33, 0.3), under=(0.4, 0.36, 0.29)),
+                # (barba crespa y con cuerpo: capas de fuera algo más separadas que por defecto en la barbilla)
+                # (y las canas, crema: en sus fotos la barba blanca tiene el tinte cálido de la piel —medido, 1 : 0,89 : 0,73—;
+                # blancas del todo, junto a la piel de las fotos y con la luz del cielo del juego, salían azuladas; y el
+                # bigote y lo de bajo el labio, castaños —1 : 0,72 : 0,52—, no negros)
+                beard=dict(fit='tools/juanface/juan_fit.npz', lift=(0.0008, 0.001), step=0.0011, step_chin=0.002, len=0.011, len_chin=0.024,
+                           tint=(1.0, 0.77, 0.57), tint_light=(1.0, 0.94, 0.85), tint_at=(0.24, 0.6)),
                 lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit06/male_casualsuit06.mhclo', 'shoes04/shoes04.mhclo'],
-                eyes=('brownlight', 0.9), skin_mul=(1.0, 0.93, 0.86),
+                eyes=('brownlight', 0.5), skin_mul=(1.0, 0.93, 0.86),      # (castaño oscuro: con el iris 'brown' y el tinte del juego salían morados)
                 # rasgos de partida (el resto lo decide el ajuste con sus fotos): cejas bajas, nariz ancha y algo de barriga. La
                 # cabeza, sin hinchar (como se dejó el 01-12-2026): medida en su foto de frente, la cara con barba mide a la altura
                 # de la boca 2 distancias entre ojos; con la cabeza y el cuello más llenos salía un 12 % más ancha
@@ -89,8 +98,9 @@ C = {
                 hoodie=dict(drape=10),                                # (pocas pasadas: la tela no marca el ombligo, y la barriga se queda)
                 photo='tools/joseface/jose_fit.npz'),
   # Pilar (la veterana; desde el 04-12-2026 en lugar de Marta, que era inventada): cara a partir de sus fotos
-  # (tools/pilarface/). Mujer mayor, baja y robusta, algo cargada de hombros, con el pelo gris corto. Lleva la sudadera del
-  # equipo en AZUL (petición expresa: el azul de su bufanda de Woodpetanker's), pantalón recto color camel y zapato oscuro
+  # (tools/pilarface/). Mujer mayor, baja y robusta, algo cargada de hombros, con el pelo gris corto. Lleva la sudadera en
+  # ROJO (petición expresa del 05-12-2026; antes, azul) y, encima, su bufanda azul marino de Woodpetanker's, como en sus
+  # fotos (make_hoodie → _bufanda; la tela, tools/parches/bufanda.py); pantalón recto color camel y zapato oscuro
   'pilar': dict(ph=dict(gender=0.0, age=age(84), muscle=0.3, weight=0.74, height=0.25, proportions=0.4, cupsize=0.4, firmness=0.6), race='caucasian',
                 skin='old_caucasian_female/old_caucasian_female.mhmat',
                 # pelo generado (make_fluff; los de MakeHuman, con la cabeza ajustada, quedaban como un casco suelto): melena corta,
@@ -124,8 +134,11 @@ C = {
                          'mouth/mouth-angles-down': 0.3, 'stomach/stomach-pregnant-incr': 0.15, 'torso/torso-scale-depth-incr': 0.3,
                          'torso/torso-scale-horiz-incr': 0.2, 'neck/neck-trans-forward': 0.4, 'head/head-trans-forward': 0.3},
                 # (drape: la sudadera cae recta desde el pecho, sin marcar la barriga)
-                pants=dict(color=(1.15, 0.9, 0.6)), hoodie=dict(color=(0.16, 0.195, 0.47), cord=(0.22, 0.27, 0.6), drape=200,
-                            logo='tools/parches/woodpeckers-pajaro.png', logo_size=0.07),   # invitada: el pájaro de Woodpecker's (el bar), no el escudo del equipo
+                pants=dict(color=(1.15, 0.9, 0.6)), hoodie=dict(color=(0.66, 0.07, 0.09), cord=(0.78, 0.12, 0.13), drape=200,
+                            logo='tools/parches/woodpeckers-pajaro.png', logo_size=0.07,    # invitada: el pájaro de Woodpecker's (el bar), no el escudo del equipo
+                            logo_at='manga',                                                # (en la manga: en el pecho lo tapa la bufanda)
+                            scarf=dict(tex='tools/parches/woodpetankers-bufanda.png', length=1.4, fringe=0.05, width=0.115, neck_width=0.045,
+                                       spread=0.095, turn=1.05)),
                 photo='tools/pilarface/pilar_fit.npz'),
   # Ramón (capitán de Woodpetanker's Black): cara a partir de sus fotos (tools/ramonface/), calvo con los lados rapados,
   # barba entera oscura con canas, complexión ancha y su gorra (la crea make_cap: no hay gorras en la biblioteca de MakeHuman)
@@ -642,7 +655,8 @@ def make_flatcap(body, rig, spec):
     """Gorra plana (inglesa, de visera corta) de Juan, la que lleva en sus fotos actuales. La copa sigue su cabeza
     (rayos desde el centro del cráneo, como make_cap) con más aire a los lados y detrás; por delante se adelanta hasta
     apoyarse en la visera, con la tela tensa desde lo alto de la cabeza, y arriba queda aplanada. La visera es corta y
-    asoma poco por delante de la copa. Tela de espiga gris claro en tres piezas, como las de verdad: el paño de arriba
+    asoma poco por delante de la copa. Tela de espiga gris claro (o, con fabric='cuadros', de cuadros príncipe de Gales
+    en crema, la de sus fotos del 05-12-2026) en tres piezas, como las de verdad: el paño de arriba
     (que por delante llega hasta la visera, con dos costuras a lo largo), la banda de los lados y la nuca (cosida al paño
     y a sí misma detrás) y la visera forrada. Va pesada al hueso de la cabeza.
     front, side y back: altura del borde sobre los ojos, sobre las orejas y en la nuca."""
@@ -802,10 +816,33 @@ def make_flatcap(body, rig, spec):
     mota = _fbm3(P3n, 3, 3).reshape(S, S)                          # manchas suaves del paño
     hebra = _vnoise3(np.stack([a_m / wc * 3.0, b_m / pitch * 0.5, col_i], -1).reshape(-1, 3), 5).reshape(S, S)
     claro, oscuro = np.array(spec.get('light', (0.7, 0.7, 0.67)), np.float32), np.array(spec.get('dark', (0.43, 0.44, 0.43)), np.float32)
-    k_h = sst(0.3, 0.7, hilo + (hebra - 0.5) * 0.35)[..., None]
-    rgb = oscuro * (1 - k_h) + claro * k_h
-    rgb = rgb * (0.9 + 0.12 * mota + 0.1 * grano)[..., None] * (1 + 0.035 * sg * (0.5 - np.abs(xl / wc - 0.5)) * 2)[..., None]
-    rgb *= (1 - 0.1 * np.exp(-((np.minimum(xl, wc - xl)) / 0.00045) ** 2))[..., None]            # donde cambia el sentido, un surco
+    if spec.get('fabric') == 'cuadros':
+        # tela de cuadros fina (príncipe de Gales claro), como en sus fotos: hilos crema dorado con una raya fina gris pardo
+        # cada 4 mm, a lo ancho y a lo largo; cada 1,6 cm las rayas pasan de marcadas a suaves, y entre unas y otras va un
+        # hilo ocre o uno azul pálido. En cada cruce se ve el hilo que queda encima (uno sí, uno no), así que las rayas
+        # salen punteadas: de lejos, líneas finas y suaves sobre un paño claro; de cerca, cuadritos.
+        # Cada hilo mide 3 píxeles justos de la textura (1,3 mm en el paño y en la banda; en la visera, que va a la mitad
+        # de escala, el doble): con hilos de ancho no entero el dibujo hace aguas
+        tp, per = 3.0 / (k_uv * S), spec.get('period', 24)        # (period: hilos que tarda en repetirse el dibujo; múltiplo de 6)
+        e_ = np.where(en_visera, 0.5, 1.0)
+        ia, ib = np.floor(a_m * e_ / tp), np.floor(b_m * e_ / tp)
+        def hilos(i):                                             # color de cada hilo: 0 crema, 1 raya marcada, 2 ocre, 3 azul, 4 raya suave
+            k = np.mod(i, per).astype(np.int32); c = np.zeros(k.shape, np.int8)
+            raya = (k % 3) == 1
+            c[raya & (k < per // 2)] = 1; c[raya & (k >= per // 2)] = 4
+            c[k == per // 4 - 1] = 3; c[k == 3 * per // 4 - 1] = 2
+            return c
+        encima = ((ia + ib) % 2) == 0                             # urdimbre encima; si no, trama
+        ci = np.where(encima, hilos(ia), hilos(ib))
+        ci[en_visera & ((v - vb0) / vbh > 0.9)] = 0               # el canto de la visera, liso: ahí cada raya se estiraba en una barra
+        pal = np.array([claro, oscuro, spec.get('ochre', (0.76, 0.58, 0.3)), spec.get('blue', (0.6, 0.67, 0.75)), 0.55 * np.asarray(claro) + 0.45 * np.asarray(oscuro)], np.float32)
+        relieve = np.where(encima, np.sin(np.pi * (a_m * e_ / tp - ia)), np.sin(np.pi * (b_m * e_ / tp - ib)))    # cada hilo, redondo
+        rgb = pal[ci] * (0.86 + 0.1 * relieve + 0.1 * mota + 0.05 * grano)[..., None]
+    else:
+        k_h = sst(0.3, 0.7, hilo + (hebra - 0.5) * 0.35)[..., None]
+        rgb = oscuro * (1 - k_h) + claro * k_h
+        rgb = rgb * (0.9 + 0.12 * mota + 0.1 * grano)[..., None] * (1 + 0.035 * sg * (0.5 - np.abs(xl / wc - 0.5)) * 2)[..., None]
+        rgb *= (1 - 0.1 * np.exp(-((np.minimum(xl, wc - xl)) / 0.00045) ** 2))[..., None]            # donde cambia el sentido, un surco
     at, filled = _raster_pos(np.array(tris_uv, np.float32), np.array(tris_at, np.float32), S)
     at = _dilate(at, filled, 3)
     d_s, d_e, pz = at[..., 0], at[..., 1], at[..., 2]
@@ -829,6 +866,10 @@ def make_flatcap(body, rig, spec):
         o.data.materials.append(m_cap)
         for p_ in o.data.polygons: p_.use_smooth = True
         sol = o.modifiers.new('grosor', 'SOLIDIFY'); sol.thickness = th; sol.offset = -1.0
+        if o is brim and spec.get('under'):                       # la cara de abajo de la visera, de un color liso más oscuro
+            # (en el juego la visera no da sombra —ver characters.js— y vista desde abajo, como en la pantalla de elegir
+            # jugador, su cara de abajo salía tan clara como la de arriba, como un segundo aro)
+            o.data.materials.append(_mat('gorra_plana_bajo', color=spec['under'], rough=0.95)); sol.material_offset = 1
         vg = o.vertex_groups.new(name='head'); vg.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
         _attach(o, rig)
     print('GORRA PLANA: copa %d vértices, visera %d; ancho %.1f cm, largo %.1f cm, alto sobre los ojos %.1f cm; visera %.1f cm por delante de la frente'
@@ -1323,7 +1364,7 @@ def make_beard(body, rig, spec):
     pesos de la piel de la que sale, así que se mueve con ella.
     spec: fit (el npz), layers y step/step_chin (capas de fuera y su separación), lift (separación de la capa de abajo),
     len/len_chin (largo de los pelos dibujados), strands, size, tint (tinte de los pelos oscuros), mech (tamaño de los
-    mechones en la textura, en píxeles), fan (los pelos se abren hacia los lados) y sparse (solo los pelos dibujados,
+    mechones en la textura, en píxeles), tint_light (tinte de las canas), tint_at (entre qué claridades se pasa del tinte oscuro al de las canas), fan (los pelos se abren hacia los lados) y sparse (solo los pelos dibujados,
     sin fondo: para una barba recortada sobre la que ya trae la textura de la piel)."""
     fit = np.load(os.path.join(ROOT, spec['fit']))
     if 'beard_cov' not in fit.files: print('BARBA: el ajuste no trae mapas de barba'); return
@@ -1386,8 +1427,8 @@ def make_beard(body, rig, spec):
     base = (0.09 + 0.5 * toneT ** 1.3)                               # el fondo, del tono de la zona
     b = base * (1 - cvr) + b_str * cvr
     b = b * (0.66 + 0.5 * alto)                                      # el fondo de los mechones, en sombra; lo alto, a la luz
-    k_ = sst(0.22, 0.6, b)[..., None]
-    rgb = b[..., None] * (np.array(spec.get('tint', (1.0, 0.88, 0.78))) * (1 - k_) + np.array([1.0, 1.0, 0.985]) * k_)     # los oscuros, castaños (tint)
+    k_ = sst(*spec.get('tint_at', (0.22, 0.6)), b)[..., None]         # (tint_at: entre qué claridades se pasa de un tinte al otro)
+    rgb = b[..., None] * (np.array(spec.get('tint', (1.0, 0.88, 0.78))) * (1 - k_) + np.array(spec.get('tint_light', (1.0, 1.0, 0.985))) * k_)     # los oscuros, castaños (tint); las canas, blancas o algo crema (tint_light)
     # (en el borde, la capa de abajo se deshace en pelos sueltos, los dibujados, y las de fuera se quedan antes: la barba se
     # aclara hacia la mejilla en vez de acabar en una línea)
     lleno = sst(0.3, 0.55, covT + 0.1 * (ruido(2.6, 9.0, 33, 2) - 0.5))
@@ -1524,6 +1565,106 @@ def _cut_suits(hem_z, pel):
         off = sum(len(x) for x in keptV); keptV.append(Zw); keptT.append(np.array([lt.vertices[:] for lt in o.data.loop_triangles]).reshape(-1, 3) + off)
         print('ROPA recortada', o.name, len(kill), 'caras')
     return (np.concatenate(keptV), np.concatenate(keptT)) if keptV else (None, None)
+
+def _bufanda(sp, rig, nk, R, rad, a_r, Hc, trees, P, Wn, bones):
+    """Bufanda de punto puesta al cuello, sin anudar, como la de Woodpetanker's que lleva Pilar en sus fotos: rodea el cuello
+    de la sudadera por detrás (ahí va recogida, más estrecha: neck_width) y las dos puntas caen por delante, sobre el pecho y
+    algo abiertas (spread: distancia del centro del cuerpo al centro de cada punta), hasta donde da su largo (length, sin los
+    flecos; fringe, el largo de los flecos). La tela es la de tools/parches/bufanda.py (tex): su ancho es el largo de la
+    bufanda, de la punta de su izquierda a la de su derecha, así que el escudo queda de pie y las letras se leen como en sus
+    fotos. Va pesada como la sudadera (sin las mangas: si no, se movería con los brazos)."""
+    import bmesh
+    sst = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+    Lk, fr = sp.get('length', 1.4), sp.get('fringe', 0.05)
+    Wf, Wc = sp.get('width', 0.115), sp.get('neck_width', 0.055)
+    a0, spread, gap, th = sp.get('turn', 1.05), sp.get('spread', 0.095), sp.get('gap', 0.009), sp.get('thick', 0.005)
+    htree = trees[0]
+    ap = np.concatenate([a_r - 2 * np.pi, a_r, a_r + 2 * np.pi]); Rp = np.concatenate([R, R, R]); Hp = np.concatenate([Hc, Hc, Hc])
+    def anillo(a):                                         # escote, dirección hacia fuera y alto del cuello en el ángulo a (0 delante)
+        a = ((a + np.pi) % (2 * np.pi)) - np.pi
+        return np.array([np.interp(a, ap, Rp[:, k]) for k in range(3)]), np.array([np.sin(a), -np.cos(a), 0.0]), np.interp(a, ap, Hp)
+    # 1. línea central: la parte del cuello (de su izquierda, por la nuca, a su derecha) y las dos puntas, que caen
+    cuello = []
+    for a in np.linspace(a0, 2 * np.pi - a0, 64):
+        r_, d_, h_ = anillo(a); cuello.append(r_ + d_ * sp.get('neck_out', 0.034) + np.array([0, 0, 0.35 * h_ + 0.004]))
+    cuello = np.array(cuello)
+    def punta(T, sgn):
+        x_t = abs(T[0] - nk[0]); pts = []; y_prev = T[1]
+        for k in range(1, 150):
+            z = T[2] - 0.005 * k; bj = T[2] - z
+            w_ = Wc + (Wf - Wc) * sst(0.0, 0.2, bj)
+            xc = nk[0] + sgn * (x_t + (spread - x_t) * sst(0.0, 0.16, bj))
+            ys = []
+            for t_ in np.linspace(-0.5, 0.5, 7):
+                hit = htree.ray_cast((xc + t_ * w_, nk[1] - 0.6, z), (0, 1.0, 0))
+                if hit[0] is not None: ys.append(hit[0][1])
+            y_ = (min(ys) - gap) if ys else y_prev
+            y_prev = min(y_, y_prev)                       # cuelga: no se mete por debajo del pecho
+            pts.append((xc, y_prev, z))
+        return np.array(pts)
+    pA, pB = punta(cuello[0], 1), punta(cuello[-1], -1)
+    C = np.concatenate([pA[::-1], cuello, pB])
+    fijo = np.zeros(len(C), bool)
+    for _ in range(30):                                    # redondea el paso del cuello al pecho
+        Cs = C.copy(); Cs[1:-1] = 0.5 * C[1:-1] + 0.25 * (C[:-2] + C[2:]); C = np.where(fijo[:, None], C, Cs)
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    s_mid = seg[len(pA) + len(cuello) // 2]; s_TA = seg[len(pA)]; s_TB = seg[len(pA) + len(cuello) - 1]
+    s0, s1 = s_mid - Lk / 2, s_mid + Lk / 2
+    if s0 < 0 or s1 > seg[-1]: print('BUFANDA: las puntas no llegan a todo su largo (faltan %.1f y %.1f cm)' % (max(0, -s0) * 100, max(0, s1 - seg[-1]) * 100))
+    ss = np.arange(s0 - fr, s1 + fr + 1e-6, 0.005)
+    Cq = np.stack([np.interp(np.clip(ss, 0, seg[-1]), seg, C[:, k]) for k in range(3)], 1)
+    fuera = np.clip(ss, None, 0) + np.clip(ss - seg[-1], 0, None)          # lo que no llega: sigue recto hacia abajo
+    Cq[:, 2] -= np.abs(fuera)
+    # 2. marcos: a lo largo (Tg), a lo ancho (Wd) y hacia fuera (N); en el cuello, ancho en vertical; en las puntas, en horizontal
+    Tg = np.gradient(Cq, axis=0); Tg /= np.linalg.norm(Tg, axis=1, keepdims=True)
+    radial = np.c_[Cq[:, 0] - nk[0], Cq[:, 1] - nk[1], np.zeros(len(Cq))]; radial /= np.linalg.norm(radial, axis=1, keepdims=True)
+    bA = sst(0.0, 0.08, s_TA - ss); bB = sst(0.0, 0.08, ss - s_TB); b_ = np.maximum(bA, bB)
+    N = (1 - b_)[:, None] * radial + b_[:, None] * np.array([0, -1.0, 0])
+    Wd = np.cross(N, Tg); Wd /= np.linalg.norm(Wd, axis=1, keepdims=True); N = np.cross(Tg, Wd)
+    lejos = np.maximum(s_TA - ss, ss - s_TB)                                # cuánto se ha separado del cuello
+    w = Wc + (Wf - Wc) * sst(0.0, 0.2, lejos)
+    NWj = 10; tj = np.linspace(-0.5, 0.5, NWj + 1)
+    G = Cq[:, None, :] + Wd[:, None, :] * (tj[None, :, None] * w[:, None, None])
+    # 3. que no se meta en la sudadera, la capucha, el cuello ni la cara: se empuja hacia fuera y se suaviza, varias veces
+    def empuja(G):
+        G2 = G.reshape(-1, 3); Nn = np.repeat(N, NWj + 1, 0); mov = 0.0
+        for tr in trees:
+            for i, p in enumerate(G2):
+                loc, nrm, _, dist = tr.find_nearest(tuple(p), 0.05)
+                if loc is None: continue
+                h = (p - np.array(loc)) @ Nn[i]
+                if h < gap: G2[i] = p + Nn[i] * (gap - h); mov = max(mov, gap - h)
+        return G2.reshape(G.shape), mov
+    for it in range(4):
+        G, mov = empuja(G)
+        if it < 3:
+            Gs = G.copy()
+            Gs[1:-1] = 0.5 * G[1:-1] + 0.25 * (G[:-2] + G[2:])
+            Gs[:, 1:-1] = 0.5 * Gs[:, 1:-1] + 0.25 * (Gs[:, :-2] + Gs[:, 2:])
+            G = Gs
+    print('BUFANDA: %.0f cm de largo (más %.0f de flecos a cada lado), %.1f cm de ancho; puntas hasta %.2f m (cadera: %.2f m); '
+          'último empuje %.1f mm' % (Lk * 100, fr * 100, Wf * 100, G[..., 2].min(), (rig.matrix_world @ rig.data.bones['pelvis'].head_local)[2], mov * 1000))
+    # 4. malla, UV (u a lo largo, de la punta de su izquierda a la de su derecha; v a lo ancho) y tela
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    Vv = [[bm.verts.new(tuple(G[i, j])) for j in range(NWj + 1)] for i in range(len(ss))]
+    uu = (ss - ss[0]) / (ss[-1] - ss[0])
+    for i in range(len(ss) - 1):
+        for j in range(NWj):
+            q4 = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            fb = bm.faces.new([Vv[a][b] for a, b in q4])
+            for lp_, (a, b) in zip(fb.loops, q4): lp_[uvl].uv = (float(uu[a]), b / NWj)
+    bm.normal_update()
+    me_b = bpy.data.meshes.new('bufanda'); bm.to_mesh(me_b); bm.free()
+    buf = bpy.data.objects.new('bufanda', me_b); bpy.context.scene.collection.objects.link(buf)
+    for p_ in me_b.polygons: p_.use_smooth = True
+    tim = bpy.data.images.load(os.path.join(ROOT, sp['tex']))
+    me_b.materials.append(_mat('bufanda', tex=tim, rough=0.9, alpha=True))
+    sol = buf.modifiers.new('grosor', 'SOLIDIFY'); sol.thickness = th; sol.offset = -1.0
+    ARM = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+    brazo = np.array([b.startswith(ARM) for b in bones])
+    tronco = Wn[:, brazo].sum(1) < 0.02
+    _copy_weights(buf, [v.co for v in me_b.vertices], P[tronco], Wn[tronco], bones); _attach(buf, rig)
+    return buf
 
 def make_hoodie(body, rig, spec):
     """Sudadera con capucha granate: cuerpo y mangas salen de la piel (recortada por el bajo, el escote y los puños,
@@ -1852,6 +1993,12 @@ def make_hoodie(body, rig, spec):
     for p_ in me_c.polygons: p_.use_smooth = True
     me_c.materials.append(_mat('cordones', color=spec.get('cord', (0.4, 0.11, 0.15)), rough=0.8))
     _copy_weights(cords, [v.co for v in me_c.vertices], P, Wn, bones); _attach(cords, rig)
+    # bufanda (Pilar): alrededor del cuello y la capucha, sin meterse en la sudadera, la capucha ni la piel
+    if spec.get('scarf'):
+        kv = np.array([tuple(v.co) for v in me_k.vertices]); kp = [tuple(p_.vertices) for p_ in me_k.polygons]
+        ktree = BVHTree.FromPolygons([tuple(p) for p in kv], kp)
+        stree = BVHTree.FromPolygons([tuple(p) for p in V], [tuple(t) for t in LT])
+        _bufanda(spec['scarf'], rig, nk, R, rad, a_r, Hc, [htree, ktree, stree], P, Wn, bones)
     # escudo bordado en el lado del corazón (izquierda de quien la lleva = +x); logo y logo_size, en la ficha de cada uno
     # (Pilar, invitada, lleva el pájaro de Woodpecker's en un parche redondo: tools/parches/pajaro.py)
     lp_path = os.path.join(ROOT, spec['logo'])
@@ -1864,11 +2011,24 @@ def make_hoodie(body, rig, spec):
         lim = bpy.data.images.new('escudo_' + CUR, cw, ch, alpha=True)
         lim.pixels.foreach_set(cp.ravel()); lim.filepath_raw = os.path.join(TMP, 'escudo_' + CUR + '.png'); lim.file_format = 'PNG'; lim.save()
         sh_w = bw('upperarm_l')[0] - nk[0]
-        tgt = np.array([nk[0] + 0.48 * sh_w, nk[1] - 0.5, base - 0.115])
-        hit = htree.ray_cast(tuple(tgt), (0, 1.0, 0))
+        if spec.get('logo_at') == 'manga':
+            # en la manga izquierda, a un tercio del hombro al codo, entre delante y el lado (se ve de frente y de lado), con
+            # la cabeza del dibujo hacia el hombro: en el juego, con el brazo caído, queda de pie
+            A_ = bw('upperarm_l'); B_ = bw('upperarm_l', True); ax_ = (B_ - A_) / np.linalg.norm(B_ - A_)
+            lat = np.array([-ax_[2], 0.0, ax_[0]]); lat = lat if lat[0] > 0 else -lat; lat /= np.linalg.norm(lat)
+            d_ = lat * 0.6 + np.array([0, -1.0, 0]) * 0.8; d_ /= np.linalg.norm(d_)
+            hit = htree.ray_cast(tuple(A_ + (B_ - A_) * 0.33 + d_ * 0.3), tuple(-d_))
+        else:
+            tgt = np.array([nk[0] + 0.48 * sh_w, nk[1] - 0.5, base - 0.115])
+            hit = htree.ray_cast(tuple(tgt), (0, 1.0, 0))
         if hit[0] is not None:
-            Hp = np.array(hit[0]); Hn = np.array(hit[1]); Hn = -Hn if Hn[1] > 0 else Hn
-            ux = np.cross([0, 0, 1.0], Hn); ux /= np.linalg.norm(ux); ux = ux if ux[0] > 0 else -ux; uz = np.cross(Hn, ux); uz = uz if uz[2] > 0 else -uz
+            Hp = np.array(hit[0]); Hn = np.array(hit[1])
+            if spec.get('logo_at') == 'manga':
+                Hn = -Hn if Hn @ d_ < 0 else Hn
+                uz = -ax_ - (-ax_ @ Hn) * Hn; uz /= np.linalg.norm(uz); ux = np.cross(uz, Hn)          # (ux: a la derecha de quien lo mira)
+            else:
+                Hn = -Hn if Hn[1] > 0 else Hn
+                ux = np.cross([0, 0, 1.0], Hn); ux /= np.linalg.norm(ux); ux = ux if ux[0] > 0 else -ux; uz = np.cross(Hn, ux); uz = uz if uz[2] > 0 else -uz
             Sz = spec.get('logo_size', 0.062); NG = 10
             bm = bmesh.new(); uvq = bm.loops.layers.uv.new('UVMap')
             grid = []

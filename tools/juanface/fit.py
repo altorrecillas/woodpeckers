@@ -158,8 +158,12 @@ class PhotoCam:
         self.W, self.H = d['w'], d['h']
         self.P2 = L[:, :2] * [self.W, self.H]
         self.f = self.rv = self.tv = None
+        # punto principal (por defecto, el centro de la imagen) y focal conocida (px). Si la foto es un recorte de otra
+        # mayor y se sabe la focal de la cámara (EXIF), dar los dos: con la cabeza lejos del centro de la foto entera, la
+        # perspectiva la estira, y con el punto principal en el centro del recorte eso se lo acaba comiendo la forma
+        self.pp = (self.W / 2, self.H / 2); self.f_fijo = None
 
-    def K(self, f): return np.array([[f, 0, self.W / 2], [0, f, self.H / 2], [0, 0, 1.0]])
+    def K(self, f): return np.array([[f, 0, self.pp[0]], [0, f, self.pp[1]], [0, 0, 1.0]])
 
     def _pnp(self, X, img, f, guess=None):
         o = (X * UNIT * FLIP).astype(np.float64); K = self.K(f)
@@ -173,6 +177,9 @@ class PhotoCam:
 
     def solve(self, Lm, idx, search_f=False):
         img = self.P2[idx].astype(np.float64)
+        if self.f_fijo and (search_f or self.f is None):
+            self.f = float(self.f_fijo); e, self.rv, self.tv = self._pnp(Lm, img, self.f)
+            return e
         if search_f or self.f is None:
             mx = max(self.W, self.H); best = None
             for fm in [0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0, 5.0, 8.0, 14.0]:
@@ -194,7 +201,7 @@ class PhotoCam:
 
     def project(self, X):
         C = self.cam_points(X)
-        return C[:, :2] / C[:, 2:3] * self.f + np.array([self.W / 2, self.H / 2]), C[:, 2]
+        return C[:, :2] / C[:, 2:3] * self.f + np.array(self.pp), C[:, 2]
 
     def jacobians(self, X):
         Rm, _ = cv2.Rodrigues(self.rv); C = self.cam_points(X); Mc = Rm * FLIP[None, :] * UNIT

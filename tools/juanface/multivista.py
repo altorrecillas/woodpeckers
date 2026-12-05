@@ -410,3 +410,29 @@ def tono_final(out, tono):
     hsv[..., 1] = np.clip(hsv[..., 1] * np.where(es_piel, tono[0], 0.5), 0, 255); hsv[..., 2] = np.clip(hsv[..., 2] * tono[1], 0, 255)
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
+
+
+def contorno(im, p2, tris, color, grosor=2):
+    """Dibuja en im (en el sitio) el contorno de la silueta de unos triángulos proyectados (p2: píxel de cada vértice)."""
+    m = np.zeros(im.shape[:2], np.uint8)
+    for t in p2[tris].astype(np.int32): cv2.fillConvexPoly(m, t, 255)
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(im, cs, -1, color, grosor, cv2.LINE_AA)
+    return m
+
+
+def sin_sombra_visera(face_tex, banda, ref_bgr, objetivo=0.86, tope=1.5, sigma=10):
+    """Aclara la sombra que la visera de una gorra deja en las fotos alrededor de los ojos (párpados, bajo las cejas,
+    entrecejo, sienes): en la banda (mapa 0..1 en la textura), la luz gruesa de la piel sube hacia la de la piel media
+    (ref_bgr, la que devuelve piel_lisa) por objetivo. La ganancia es multiplicativa y se mide solo en lo que tiene color
+    de piel, así que las cejas y las pestañas siguen oscuras; nunca oscurece y no pasa de tope."""
+    lab = cv2.cvtColor(np.clip(face_tex, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
+    Lref = float(cv2.cvtColor(np.uint8([[ref_bgr]]), cv2.COLOR_BGR2LAB)[0, 0, 0])
+    piel = ((lab[..., 1] >= 134) & (lab[..., 0] > 60)).astype(np.float32) * (banda > 0.05)
+    cnt = cv2.GaussianBlur(piel, (0, 0), sigma); low = cv2.GaussianBlur(lab[..., 0] * piel, (0, 0), sigma) / np.maximum(cnt, 1e-4)
+    g = np.where(cnt > 0.04, np.clip(Lref * objetivo / np.maximum(low, 1.0), 1.0, tope), 1.0)
+    g = cv2.GaussianBlur(g.astype(np.float32), (0, 0), 3)
+    suave = cv2.GaussianBlur(piel, (0, 0), 1.5)                      # las cejas y pestañas (sin color de piel) apenas se aclaran
+    lab[..., 0] = lab[..., 0] * (1 + (g - 1) * banda * (0.3 + 0.7 * suave))
+    out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
+    return face_tex + (out - face_tex) * (banda > 0.01)[..., None], float(g[banda > 0.5].mean()) if (banda > 0.5).any() else 1.0
