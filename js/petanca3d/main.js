@@ -3,10 +3,10 @@
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld } from './world.js';
-import { CHARS, loadCharacter, makePortraits } from './characters.js';
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=2';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint } from './physics.js';
 import { Audio } from './audio.js';
-import { T, BIO, LANG } from './i18n.js?v=2';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
+import { T, BIO, LANG } from './i18n.js?v=3';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
 
 const $ = (s, r = document) => r.querySelector(s);
 const CREST = new URL('../../img/woodpetankers-escudo-320.webp', import.meta.url).href;
@@ -224,7 +224,7 @@ function screenSelect() {
   CHARS.forEach((d, i) => placeChar(CH[d.id], -1.75 + i * 0.7, 3.6, 0, 'idle'));
   camTo(V3(0, 1.35, 8.2), V3(0, 0.95, 3.6), 2.2, 40);
   const cards = CHARS.map(d => `<button class="p3d-card" data-id="${d.id}" aria-pressed="${d.id === G.pid}">
-      <img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160"><span>${d.name}</span></button>`).join('');
+      <img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160"><span>${d.name}</span>${d.guest ? `<em class="p3d-card-guest">${T.guestTag}</em>` : ''}</button>`).join('');
   // (dos pasos: aquí solo se elige jugador; los puntos y el rival, después, en «Prepara la partida»: screenSetup)
   show(`<section class="p3d-screen p3d-select">
       <div class="p3d-sel-head"><h2>${T.choose}</h2></div>
@@ -244,7 +244,7 @@ function screenSetup() {
       <div class="p3d-sel-head"><h2>${T.setup}</h2></div>
       <div class="p3d-opts p3d-panel">
         <div class="p3d-who"><img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160">
-          <div><span class="p3d-nick">${nick}</span><b>${d.name}</b></div>
+          <div><span class="p3d-nick">${nick}${d.guest ? ' · ' + T.guestTag : ''}</span><b>${d.name}</b></div>
           <button class="btn btn-ghost p3d-change" data-act="select">${T.change}</button></div>
         <div class="p3d-opt"><span>${T.pointsTo}</span><div class="p3d-seg" data-key="target">
           <button data-v="7" aria-pressed="${G.target === 7}">7</button><button data-v="13" aria-pressed="${G.target === 13}">13</button></div></div>
@@ -259,7 +259,7 @@ function selectChar(id) {
   G.pid = id;
   document.querySelectorAll('.p3d-card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id)));
   const d = CH[id].def, [nick, text] = bio(id);
-  $('#selInfo').innerHTML = `<p class="p3d-nick">${nick}</p><h3>${d.name}</h3><p>${text}</p><div class="p3d-stats">${statBars(d.stats)}</div>`;
+  $('#selInfo').innerHTML = `<p class="p3d-nick">${nick}</p><h3>${d.name}</h3>${d.guest ? `<p class="p3d-guest">${T.guest}</p>` : ''}<p>${text}</p><div class="p3d-stats">${statBars(d.stats)}</div>`;
   $('#selPick').textContent = T.pick(d.name);
   CHARS.forEach((dd) => {
     const c = CH[dd.id], sel = dd.id === id;
@@ -307,9 +307,9 @@ function screenVS(cb) {
   cam.pos.set(0, 1.2, 10.5); cam.shift.set(0, 0); camTo(V3(0, 1.3, 8.0), V3(0, 1.05, 5.2), 1.4, 36);
   const pd = P().def, cd = C().def;
   show(`<section class="p3d-screen p3d-vs" data-act="skipvs">
-      <div class="p3d-vs-side p3d-vs-l"><img src="${PORTRAIT[pd.id]}" alt=""><div><small>${T.you}</small><b>${pd.name}</b><span>${bio(pd.id)[0]}</span></div></div>
+      <div class="p3d-vs-side p3d-vs-l"><img src="${PORTRAIT[pd.id]}" alt=""><div><small>${T.you}</small><b>${pd.name}</b><span>${bio(pd.id)[0]}${pd.guest ? ' · ' + T.guest : ''}</span></div></div>
       <div class="p3d-vs-mark">VS</div>
-      <div class="p3d-vs-side p3d-vs-r"><img src="${PORTRAIT[cd.id]}" alt=""><div><small>${T.cpu}</small><b>${cd.name}</b><span>${bio(cd.id)[0]}</span></div></div>
+      <div class="p3d-vs-side p3d-vs-r"><img src="${PORTRAIT[cd.id]}" alt=""><div><small>${T.cpu}</small><b>${cd.name}</b><span>${bio(cd.id)[0]}${cd.guest ? ' · ' + T.guest : ''}</span></div></div>
       <p class="p3d-vs-sub">${T.mene} ${G.mene + 1} · ${T.starts(nameOf(G.starter))}</p>
     </section>`, 'is-vs');
   Audio.sting();
@@ -729,9 +729,12 @@ function endMene() {
   }
   setTimeout(() => {
     if (win) {
-      G.score[win] += pts; if (win === 'p') G.stats.menes++;
+      // la partida acaba justo en los puntos elegidos (13 o 7): la última mène suma solo hasta ahí (de 12, con 2 bolas
+      // mejor colocadas, 13 y no 14), y el aviso dice lo que sube el marcador
+      const suma = Math.min(pts, G.target - G.score[win]);
+      G.score[win] += suma; if (win === 'p') G.stats.menes++;
       G.starter = win; updatePips();
-      toast(T.meneWon(nameOf(win)), T.scores(nameOf(win), pts), win === 'p' ? 'gold' : 'bad');
+      toast(T.meneWon(nameOf(win)), T.scores(nameOf(win), suma), win === 'p' ? 'gold' : 'bad');
       const wc = win === 'p' ? P() : C(), lc = win === 'p' ? C() : P();
       wc.rig.pose('cheer', 6); lc.rig.pose('sad', 5);
       for (const id in CH) if (CH[id].seated) CH[id].rig.pose(Math.random() < 0.6 ? 'sitCheer' : 'sit', 5);

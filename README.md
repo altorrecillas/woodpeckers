@@ -260,6 +260,13 @@ El código está en `js/petanca3d/`:
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
 | `i18n.js` | Textos en castellano y catalán, y biografías de los personajes |
 
+**Jugadora invitada.** Pilar no es de Woodpetanker's: en `characters.js` lleva `guest: true` y el juego lo dice en su
+retrato («Invitada»), en su ficha («Jugadora invitada»), en «Prepara la partida» y en la presentación VS. Para otro invitado,
+basta con `guest: true` (los textos `guest` y `guestTag` de `i18n.js` están en femenino).
+
+**Final de la partida.** Acaba justo en los puntos elegidos (13 o 7): la última mène suma solo hasta ahí (de 12, con dos
+bolas mejor colocadas, se queda en 13 y no 14), y el aviso de la mène dice lo que sube el marcador.
+
 **Elegir jugador y preparar la partida (dos pasos).** Desde el 05-12-2026, primero «Elige jugador» (`screenSelect`: la
 ficha con el apodo, el nombre y las habilidades, los seis retratos y el botón «Jugar con Juan»; con teclado, flechas para
 cambiar de jugador e Intro para seguir) y después «Prepara la partida» (`screenSetup`: el elegido, con su retrato y
@@ -283,8 +290,10 @@ Juan y Germán se rehicieron el 04-12-2026 con sus fotos actuales (los modelos d
 están en `woodpeckers_backup_2026-11-14/modelos_2026-12-04_antes_fotos_nuevas/`). Juan lleva gorra plana gris de espiga y
 barba canosa (bigote oscuro, mejillas entrecanas y barbilla gris clara), con cejas pobladas y ojos marrones algo entornados.
 La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/juanface/fit2.py`, ver «Barba de Juan»).
-- **Sudadera del equipo:** los seis llevan la sudadera con capucha de Woodpetanker's (granate; la de Pilar, azul) con el
-  escudo pequeño en el lado del corazón. En MakeHuman no hay sudaderas, así que la crea `make_hoodie` (`tools/mkchars.py`), con los ajustes en `HOODIE`
+- **Sudadera del equipo:** los seis llevan la sudadera con capucha de Woodpetanker's (granate; la de Pilar, invitada, azul) con el
+  escudo pequeño en el lado del corazón; Pilar, que no es del equipo, lleva ahí el pájaro carpintero de Woodpecker's (el
+  logo de la web, `img/mascota-busto.webp`) en un parche redondo crema con borde rojo, de 7 cm (`tools/parches/pajaro.py`
+  hace `tools/parches/woodpeckers-pajaro.png`; en su ficha, `hoodie=dict(logo=…, logo_size=0.07)`). En MakeHuman no hay sudaderas, así que la crea `make_hoodie` (`tools/mkchars.py`), con los ajustes en `HOODIE`
   (color, cordones y escudo): cuerpo y mangas salen de la piel de cada uno (recortada por el bajo, el escote y los puños,
   separada como tela, suavizada y siempre por fuera del cuerpo y del pantalón), con los pesos de los huesos del cuerpo, así que
   se dobla con las animaciones; canalé en puños y bajo, bolsillo canguro, cuello, capucha bajada sobre la espalda (con su costura
@@ -418,7 +427,7 @@ La barba la lleva ahora más corta que en las fotos (`BARBA_MENOS` en `tools/jua
 - **Gorra del revés:** `make_cap` admite `reverse=True` (José): visera y escudo detrás y la abertura con su tira sobre la
   frente; entonces `front` es la altura del borde en la nuca y `back`, la de la frente. Su pantalón es negro (`pants`:
   recolorea la parte del traje que queda por debajo de la cadera) y los zapatos, marrones (`shoes_tint`).
-- **Pilar** (la veterana del equipo, desde el 04-12-2026 en lugar de Marta, que era inventada; su modelo está en
+- **Pilar** (jugadora **invitada**: no es de Woodpetanker's; desde el 04-12-2026 en lugar de Marta, que era inventada; su modelo está en
   `woodpeckers_backup_2026-11-14/retirado_2026-12-04_marta/`) sale de sus fotos, en `tools/pilarface/`: mujer mayor, baja
   y robusta, con sus arrugas (no se alisan: son parte de su cara), pelo canoso corto y pantalón camel. Es la única con la
   sudadera **azul** (petición expresa, el azul de su bufanda del equipo): `hoodie=dict(color=…, cord=…, drape=200)` en su

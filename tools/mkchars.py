@@ -124,7 +124,8 @@ C = {
                          'mouth/mouth-angles-down': 0.3, 'stomach/stomach-pregnant-incr': 0.15, 'torso/torso-scale-depth-incr': 0.3,
                          'torso/torso-scale-horiz-incr': 0.2, 'neck/neck-trans-forward': 0.4, 'head/head-trans-forward': 0.3},
                 # (drape: la sudadera cae recta desde el pecho, sin marcar la barriga)
-                pants=dict(color=(1.15, 0.9, 0.6)), hoodie=dict(color=(0.16, 0.195, 0.47), cord=(0.22, 0.27, 0.6), drape=200),
+                pants=dict(color=(1.15, 0.9, 0.6)), hoodie=dict(color=(0.16, 0.195, 0.47), cord=(0.22, 0.27, 0.6), drape=200,
+                            logo='tools/parches/woodpeckers-pajaro.png', logo_size=0.07),   # invitada: el pájaro de Woodpecker's (el bar), no el escudo del equipo
                 photo='tools/pilarface/pilar_fit.npz'),
   # Ramón (capitán de Woodpetanker's Black): cara a partir de sus fotos (tools/ramonface/), calvo con los lados rapados,
   # barba entera oscura con canas, complexión ancha y su gorra (la crea make_cap: no hay gorras en la biblioteca de MakeHuman)
@@ -1851,7 +1852,8 @@ def make_hoodie(body, rig, spec):
     for p_ in me_c.polygons: p_.use_smooth = True
     me_c.materials.append(_mat('cordones', color=spec.get('cord', (0.4, 0.11, 0.15)), rough=0.8))
     _copy_weights(cords, [v.co for v in me_c.vertices], P, Wn, bones); _attach(cords, rig)
-    # escudo bordado en el lado del corazón (izquierda de quien la lleva = +x)
+    # escudo bordado en el lado del corazón (izquierda de quien la lleva = +x); logo y logo_size, en la ficha de cada uno
+    # (Pilar, invitada, lleva el pájaro de Woodpecker's en un parche redondo: tools/parches/pajaro.py)
     lp_path = os.path.join(ROOT, spec['logo'])
     if os.path.exists(lp_path):
         ci = bpy.data.images.load(lp_path); cw, ch = ci.size
@@ -1867,7 +1869,7 @@ def make_hoodie(body, rig, spec):
         if hit[0] is not None:
             Hp = np.array(hit[0]); Hn = np.array(hit[1]); Hn = -Hn if Hn[1] > 0 else Hn
             ux = np.cross([0, 0, 1.0], Hn); ux /= np.linalg.norm(ux); ux = ux if ux[0] > 0 else -ux; uz = np.cross(Hn, ux); uz = uz if uz[2] > 0 else -uz
-            Sz = 0.062; NG = 10
+            Sz = spec.get('logo_size', 0.062); NG = 10
             bm = bmesh.new(); uvq = bm.loops.layers.uv.new('UVMap')
             grid = []
             for gy in range(NG + 1):

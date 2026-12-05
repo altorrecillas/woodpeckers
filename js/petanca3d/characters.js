@@ -14,7 +14,7 @@ export const CHARS = [
   { id: 'juan', name: 'Juan', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 9 }, height: 1.76 },
   { id: 'german', name: 'Germán', stats: { prec: 9, fuerza: 6, efecto: 8, temple: 8 }, height: 1.797 },   // con el tupé (la cabeza, a la misma altura que antes de cambiarle el peinado)
   { id: 'jose', name: 'José', stats: { prec: 7, fuerza: 9, efecto: 6, temple: 8 }, height: 1.75, limp: 'R' },   // cojea un poco de la derecha (LIMP)
-  { id: 'pilar', name: 'Pilar', stats: { prec: 9, fuerza: 5, efecto: 7, temple: 10 }, height: 1.531 },
+  { id: 'pilar', name: 'Pilar', stats: { prec: 9, fuerza: 5, efecto: 7, temple: 10 }, height: 1.531, guest: true },   // jugadora invitada: no es de Woodpetanker's (T.guest)
   { id: 'ramon', name: 'Ramón', stats: { prec: 8, fuerza: 7, efecto: 6, temple: 8 }, height: 1.795 },
   { id: 'elio', name: 'Elio', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 7 }, height: 1.752 },
 ];
