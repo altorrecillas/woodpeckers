@@ -1,79 +1,77 @@
-"""Cara de Germán a partir de sus fotos, con el mismo método que las de Juan y Ramón (las funciones de render,
+"""Cara de Germán a partir de sus fotos, todas a la vez (tools/juanface/multivista.py; las funciones de render,
 correspondencias, cámaras, campo RBF y horneado salen de tools/juanface/fit.py).
 
   Fotos (en photos/, no se publican):
-    A  german_a.jpg   primer plano muy nítido (con filtro de color y otra expresión de boca): detalle de ojos, cejas, nariz, piel y barba
-    B  german_b.jpg   de frente, boca cerrada, foto real: manda en la boca y en el tono de piel
-    C  german_c.jpg   de noche, con flash: solo forma (y rellenar lo poco que no ven las otras)
-    D  german_d.jpg   en la pista, la cara pequeña: solo forma
+    F  german_f_head.jpg  la más reciente y nítida, al sol, lanzando (tres cuartos, cabeza agachada, boca abierta):
+                          manda en la forma de media cara para arriba y en la textura (su piel, su color, sus cejas,
+                          el bigote y la perilla). La boca por dentro no cuenta
+    G  su reflejo         para el lado de la cara que la F ve de refilón
+    A  german_a.jpg       primer plano de frente, con luz pareja (y filtro de color y morritos): forma, la luz de
+                          referencia para quitarle a la F las sombras del sol, y relleno
+    B  german_b.jpg       de frente, boca cerrada: manda en la boca y la mandíbula (forma)
+    C  german_c.jpg       de noche, con flash: forma, y rellenar lo poco que no ven las otras
+    D  german_d.jpg       en la pista, la cara pequeña: solo forma
+    E  german_e_head.jpg  con gorra, a la sombra: solo forma (de cejas para abajo)
 
-  1. Correspondencias entre los 478 puntos de MediaPipe y la cabeza de MakeHuman (render frontal).
-  2. Forma: las cuatro fotos a la vez, con más peso de las reales; la boca, de la neutra (B); los ojos, de A y B.
-  3. Textura por prioridad: A (sin la boca, que tiene otra expresión), la boca de B, y B y C donde A no ve. A se iguala al
-     tono de B (A lleva un filtro de color más saturado).
-  4. Lo que no ve ninguna foto: la perilla canosa sigue un poco bajo la barbilla, y el cuero cabelludo y los lados
-     llevan pelo gris pintado (bajo el pelo de MakeHuman, para que no asome piel entre mechones).
+  1. Correspondencias entre los 478 puntos de MediaPipe y la cabeza de MakeHuman (render frontal); los puntos de los
+     párpados que caen dentro del ojo se llevan al borde del párpado (multivista.a_la_piel).
+  2. Forma con las seis fotos a la vez (multivista.forma): cada foto cuenta solo en lo que enseña bien (en la F y la A la
+     boca tiene otra expresión; en la E la gorra tapa la frente). Los ojos, algo entornados (OJOS). Lo de dentro de la
+     cabeza sigue a la piel.
+  3. Textura: cada foto se hornea y se le quita su luz (multivista.sin_luz); la A toma el color de la F (el real) y la F
+     y su reflejo, zona a zona, la luz pareja de la A (así se van las sombras duras del sol sin perder el detalle).
+     En cada sitio manda una sola foto (F, luego su reflejo, luego A; B y C rellenan).
+  4. Piel lisa (multivista.piel_lisa) y lo que no ve ninguna foto: la perilla sigue bajo la barbilla, y el cuero
+     cabelludo, los lados y la nuca llevan pelo gris pintado (para que entre los mechones no asome piel).
+  5. Mapas del bigote y la perilla por vértice, para darles volumen (tools/mkchars.py, make_beard).
 
 Uso (en esta carpeta, con numpy, scipy y opencv):
-  python3 fit.py german_dump.npz . photos/german_a.jpg photos/german_b.jpg photos/german_c.jpg photos/german_d.jpg
-Escribe german_fit.npz (desplazamientos) y german_skin.jpg (textura); en _debug/ quedan imágenes para revisar.
+  python3 fit.py german_dump.npz .
+Escribe german_fit.npz y german_skin.jpg; en _debug/ quedan imágenes para revisar.
 """
 import os, sys, json, subprocess, importlib.util
 import numpy as np
 import cv2
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-_spec = importlib.util.spec_from_file_location('juanfit', os.path.join(HERE, '..', 'juanface', 'fit.py'))
-J = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(J)
-R = J.R
-FACE_OVAL, L_EYE, R_EYE, LIPS_OUT, LIPS_IN, CHEEKS = J.FACE_OVAL, J.L_EYE, J.R_EYE, J.LIPS_OUT, J.LIPS_IN, J.CHEEKS
-smoothstep, poly_mask, lab_stats, color_transfer, pyr_blend = J.smoothstep, J.poly_mask, J.lab_stats, J.color_transfer, J.pyr_blend
-Mesh, PhotoCam, landmarks_of, rbf_field, bake = J.Mesh, J.PhotoCam, J.landmarks_of, J.rbf_field, J.bake
-JAW = [454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234]
+_spec = importlib.util.spec_from_file_location('multivista', os.path.join(HERE, '..', 'juanface', 'multivista.py'))
+M = importlib.util.module_from_spec(_spec); sys.modules['multivista'] = M; _spec.loader.exec_module(M)
+J, R = M.J, M.R
+FACE_OVAL, L_EYE, R_EYE, LIPS_OUT, LIPS_IN, JAW, BROWS = M.FACE_OVAL, M.L_EYE, M.R_EYE, M.LIPS_OUT, M.LIPS_IN, M.JAW, M.BROWS
+sst, poly_mask, lab_stats, color_transfer, pyr_blend = J.smoothstep, J.poly_mask, J.lab_stats, J.color_transfer, J.pyr_blend
+FOTOS = dict(F='photos/german_f_head.jpg', G='photos/german_f_head_flip.jpg', A='photos/german_a.jpg', B='photos/german_b.jpg', C='photos/german_c.jpg',
+             D='photos/german_d.jpg', E='photos/german_e_head.jpg')
+TONO = (0.92, 0.97, 0.5)      # saturación, brillo y giro del tono finales de la piel (multivista.tono_final)
+OJOS = 0.25                  # abertura de los ojos (alto/ancho): al aire libre los lleva algo entornados
+PELO = dict(front=0.62, side=0.48, recede=0.12)      # línea del pelo (dm sobre los ojos y las orejas): la de quiff en tools/mkchars.py
 
 
-def texel_points(mesh, Vg, tri_sel, TW, TH):
-    uvp = np.stack([mesh.tuv.reshape(-1, 2)[:, 0] * TW, (1 - mesh.tuv.reshape(-1, 2)[:, 1]) * TH], 1)
-    utris = np.arange(len(uvp)).reshape(-1, 3)
-    uids = R.raster_ids(uvp, np.zeros(len(uvp)), utris[tri_sel], TW, TH)
-    ys, xs, k, bc = R.barycentric(uids, uvp, utris[tri_sel])
-    tv = mesh.tris[tri_sel][k]
-    return ys, xs, (Vg[tv] * bc[:, :, None]).sum(1), tv, bc
-
-
-def strokes(shape, density, colors, seed, length=(4, 9), count_scale=1.0, ang_mu=np.pi / 2, ang_sd=0.55):
-    """Pelos: trazos cortos con color propio y su cobertura (0..1)."""
-    H, W = shape
-    rng = np.random.default_rng(seed)
-    n = int(density.sum() * 0.9 * count_scale)
-    col = np.zeros((H, W, 3), np.float32); cov = np.zeros((H, W), np.float32)
-    if n <= 0: return col, cov
-    flat = density.ravel().astype(np.float64); p = flat / flat.sum()
-    idx = rng.choice(flat.size, size=n, p=p); ys, xs = np.divmod(idx, W)
-    ang = rng.normal(ang_mu, ang_sd, n); ln = rng.uniform(length[0], length[1], n)
-    pick = colors[rng.integers(0, len(colors), n)]; inten = rng.uniform(0.55, 1.0, n)
-    for x, y, a, l, c, it in zip(xs, ys, ang, ln, pick, inten):
-        p0 = (int(x), int(y)); p1 = (int(x + np.cos(a) * l), int(y + np.sin(a) * l))
-        cv2.line(col, p0, p1, tuple(float(v) for v in c), 1, cv2.LINE_AA)
-        cv2.line(cov, p0, p1, float(it), 1, cv2.LINE_AA)
-    return col, np.clip(cov, 0, 1)
-
-
-def boca(cam, shape, grow=(1.18, 1.45), feather=0.025):
-    lp = cam.P2[LIPS_OUT]; cc = lp.mean(0); fw = np.ptp(cam.P2[FACE_OVAL, 0])
+def boca(cam, shape, grow=(1.18, 1.45), feather=0.025, contorno=LIPS_OUT):
+    lp = cam.P2[contorno]; cc = lp.mean(0); fw = np.ptp(cam.P2[FACE_OVAL, 0])
     return poly_mask(shape, cc + (lp - cc) * grow, feather=fw * feather)
 
 
-def main(dump, lmdir, photo_a, photo_b, photo_c, photo_d):
-    mesh = Mesh(dump)
-    dd = np.load(dump)
+def preparar(lmdir):
+    """El reflejo de la foto F y los puntos de MediaPipe de todas las fotos."""
+    flip = os.path.join(lmdir, FOTOS['G'])
+    if not os.path.exists(flip): cv2.imwrite(flip, cv2.flip(cv2.imread(os.path.join(lmdir, FOTOS['F'])), 1), [cv2.IMWRITE_JPEG_QUALITY, 96])
+    lmp = os.path.join(lmdir, 'photos2.json')
+    if not os.path.exists(lmp) or any(f not in json.load(open(lmp)) for f in FOTOS.values()):
+        subprocess.run(['node', 'lm.mjs', 'photos2.json'] + list(FOTOS.values()), cwd=lmdir, check=True, stdout=subprocess.DEVNULL)
+    return json.load(open(lmp))
+
+
+def main(dump, lmdir):
+    mesh = J.Mesh(dump); dd = np.load(dump)
     MPFB = os.environ.get('MPFB_DATA', os.path.expanduser('~/.config/blender/4.5/mpfb/data'))
     skin = cv2.imread(mesh.skin_path)
+    if skin.shape[0] > 2048: skin = cv2.resize(skin, (2048, 2048), interpolation=cv2.INTER_AREA)
     eye_tex = cv2.imread(os.path.join(MPFB, 'eyes/materials/brown_eye.png'))
     brow_tex = cv2.imread(os.path.join(MPFB, 'eyebrows/eyebrow009/eyebrow009.png'), cv2.IMREAD_UNCHANGED)
     dbg = os.path.join(HERE, '_debug'); os.makedirs(dbg, exist_ok=True)
     TH, TW = skin.shape[:2]
+    lmj = preparar(lmdir)
 
     # 1. correspondencias
     S = 1024
@@ -83,151 +81,205 @@ def main(dump, lmdir, photo_a, photo_b, photo_c, photo_d):
     rl = json.load(open(os.path.join(lmdir, '_mh_render.json')))['_mh_render.png']
     assert rl['faces'], 'MediaPipe no ha encontrado la cara en el render de MakeHuman'
     corr = J.correspondences(mesh, P2, ids, rl['faces'][0]['lm'], S)
+    M.a_la_piel(mesh, corr, P2, ids, rl['faces'][0]['lm'], S)
     idx = np.array([i for i, c in enumerate(corr) if c is not None and i < 468])
     print('correspondencias:', len(idx), 'de 468')
+    _, _, tvis, _ = R.barycentric(ids, P2, mesh.tris)
+    vis_front = np.zeros(len(mesh.V), bool); vis_front[mesh.tris[np.unique(tvis)].ravel()] = True
 
-    # 2. cámaras y forma
-    lmj = json.load(open(os.path.join(lmdir, 'photos.json')))
-    camA, camB, camC, camD = (PhotoCam(lmj, p) for p in (photo_a, photo_b, photo_c, photo_d))
-    cams = ((camA, 'nítida'), (camB, 'neutra'), (camC, 'noche'), (camD, 'pista'))
-    V = mesh.V.copy()
-    for cam, name in cams:
-        e = cam.solve(landmarks_of(corr, V, idx), idx, search_f=True)
-        print(f'cámara {name}: f={cam.f:.0f}px  error {e:.2f}px  dist {cam.tv[2][0]:.0f} cm')
-    k_of = lambda S_: np.array([k for k, i in enumerate(idx) if i in S_])
-    lips = k_of(set(LIPS_OUT) | set(LIPS_IN)); eyes = k_of(set(L_EYE) | set(R_EYE)); oval = k_of(set(FACE_OVAL))
+    # 2. forma con todas las fotos a la vez
+    cam = {k: J.PhotoCam(lmj, f) for k, f in FOTOS.items()}
     ry = np.array(rl['faces'][0]['lm'])[:, 1]
-    lower = np.array([k for k, i in enumerate(idx) if ry[i] > ry[2] and i not in FACE_OVAL])
-    disp_geo = np.zeros_like(V)
-    for it in range(2):
-        Vc = V + disp_geo; Lm = landmarks_of(corr, Vc, idx)
-        Ds = []
-        for cam, _ in cams: cam.solve(Lm, idx); Ds.append(cam.residual_disp(Lm, idx))
-        DA, DB, DC, DD = Ds
-        D = 0.32 * DA + 0.36 * DB + 0.2 * DC + 0.12 * DD
-        D[lower] = 0.12 * DA[lower] + 0.5 * DB[lower] + 0.24 * DC[lower] + 0.14 * DD[lower]   # en A, la otra expresión de la boca cambia boca y mejillas
-        D[lips] = DB[lips]
-        D[eyes] = 0.5 * DA[eyes] + 0.5 * DB[eyes]
-        D[oval] *= 0.8
-        nrm = np.linalg.norm(D, axis=1, keepdims=True)
-        D = D * np.minimum(1, 0.12 / np.maximum(nrm, 1e-9))
-        disp_geo += rbf_field(Vc, Lm, D * 0.9)
-        Lm2 = landmarks_of(corr, V + disp_geo, idx)
-        print(f'pasada {it + 1}: error ' + ', '.join(f'{n} {c.solve(Lm2, idx):.2f}px' for c, n in cams))
-    Vg = V + disp_geo
-    LmG = landmarks_of(corr, Vg, idx)
-    fields = {}
-    for cam, key in ((camA, 'A'), (camB, 'B'), (camC, 'C')):
-        cam.solve(LmG, idx); cam._face_c = LmG.mean(0)
-        fields[key] = Vg + rbf_field(Vg, LmG, cam.residual_disp(LmG, idx))
+    es = lambda S_: np.array([i in S_ for i in idx])
+    lips = es(set(LIPS_OUT) | set(LIPS_IN)); eyes = es(set(L_EYE) | set(R_EYE)); jaw = es(set(JAW)); oval = es(set(FACE_OVAL))
+    frente = np.array([ry[i] < min(ry[j] for j in BROWS) - 0.012 for i in idx]); cejas = es(set(BROWS))
+    bajo = np.array([ry[i] > ry[2] for i in idx]) & ~oval
+    def pesos(**kw):
+        lw = np.ones(len(idx))
+        for nombre, m in (('bajo', bajo), ('jaw', jaw), ('lips', lips), ('frente', frente), ('cejas', cejas), ('eyes', eyes)):
+            if nombre in kw: lw[m] = kw[nombre]
+        return lw
+    # (en la F frunce el ceño y mira hacia abajo: las cejas y los párpados los deciden las fotos de frente)
+    vistas = [dict(cam=cam['F'], w=1.0, lw=pesos(bajo=0.15, jaw=0.15, lips=0.03, cejas=0.1, eyes=0.15), pnp=~(lips | bajo | jaw), nombre='F reciente'),
+              dict(cam=cam['A'], w=0.8, lw=pesos(bajo=0.3, jaw=0.6, lips=0.05), pnp=~(lips | bajo), nombre='A nítida'),
+              dict(cam=cam['B'], w=1.0, lw=None, pnp=None, nombre='B neutra'),
+              dict(cam=cam['C'], w=0.5, lw=None, pnp=None, nombre='C noche'),
+              dict(cam=cam['D'], w=0.25, lw=None, pnp=None, nombre='D pista'),
+              dict(cam=cam['E'], w=0.4, lw=pesos(bajo=0.3, lips=0.1, frente=0.15, eyes=0.5), pnp=~(lips | bajo | frente), nombre='E con gorra')]
+    disp_geo = M.forma(mesh, corr, idx, vistas, pasadas=4)
+    disp_geo = disp_geo + M.entornar(corr, idx, mesh.V + disp_geo, OJOS)
+    disp_geo, n_int, d_int = M.interior_sigue(mesh, disp_geo, dd['body_mask'])
+    print('interior: %d vértices siguen a la piel de delante (corrección máx. %.1f mm)' % (n_int, d_int * 100))
+    Vg = mesh.V + disp_geo
+    LmG = J.landmarks_of(corr, Vg, idx)
+    def lm3(i, alt=()):
+        for k in (i,) + tuple(alt):
+            if corr[k] is not None: return J.landmarks_of(corr, Vg, [k])[0]
+        raise KeyError(i)
+    print('abertura de los ojos (alto/ancho): %.2f y %.2f de base, %.2f y %.2f ajustada' % tuple(M.abertura(corr, mesh.V) + M.abertura(corr, Vg)))
 
     # 3. horneado
-    imgA, imgB, imgC = (cv2.imread(os.path.join(lmdir, p)) for p in (photo_a, photo_b, photo_c))
-    fwA = np.ptp(camA.P2[FACE_OVAL, 0])
-    texA, wA, _ = bake(mesh, fields['A'], imgA, camA, skin.shape, valid_px=1 - boca(camA, imgA.shape, (1.06, 1.12), 0.015))   # de A, todo menos los labios: su bigote y su perilla son los nítidos
-    texBm, wBm, _ = bake(mesh, fields['B'], imgB, camB, skin.shape, valid_px=boca(camB, imgB.shape, (1.1, 1.22), 0.02))        # de B, solo los labios (en A tienen otra expresión)
-    texB, wB, _ = bake(mesh, fields['B'], imgB, camB, skin.shape)
-    texC, wC, _ = bake(mesh, fields['C'], imgC, camC, skin.shape, valid_px=1 - boca(camC, imgC.shape, (1.4, 2.0)))
-    # tono: A (con filtro, más saturada) hacia el tono de B, medido donde las dos ven bien la piel
-    def stats(t, m): t8 = np.clip(t, 0, 255).astype(np.uint8); return lab_stats(t8, m)
-    ovAB = ((wA > 0.7) & (wB > 0.7)).astype(np.float32)
-    print('zona común A-B:', int(ovAB.sum()), 'texeles')
-    texA = color_transfer(np.clip(texA, 0, 255).astype(np.uint8), stats(texA, ovAB), stats(texB, ovAB), amount=(0.55, 0.75, 0.75)).astype(np.float32)
-    def igualar(tX, wX):
-        ov = ((wX > 0.6) & (wA > 0.6)).astype(np.float32)
-        if ov.sum() < 300: return tX
-        t8 = np.clip(tX, 0, 255).astype(np.uint8)
-        return color_transfer(t8, lab_stats(t8, ov), stats(texA, ov), amount=(1.0, 1.0, 1.0)).astype(np.float32)
-    texB = igualar(texB, wB); texBm = igualar(texBm, wBm); texC = igualar(texC, wC)
-    m = np.clip(wBm * 1.15, 0, 1)
-    a = wA * (1 - m)
-    bm = m
-    b = wB * np.clip(1 - a - bm, 0, 1)
-    c = wC * np.clip(1 - a - bm - b, 0, 1) * 0.35
-    tot = a + bm + b + c
-    face_tex = np.zeros_like(texA); ok = tot > 1e-4
-    face_tex[ok] = (texA[ok] * a[ok, None] + texBm[ok] * bm[ok, None] + texB[ok] * b[ok, None] + texC[ok] * c[ok, None]) / tot[ok, None]
-    wface = np.clip(tot, 0, 1)
-    cv2.imwrite(os.path.join(dbg, 'pesos.jpg'), np.dstack([c, b + bm, a]) * 255)
+    head_tris = np.where(Vg[mesh.tris].mean(1)[:, 1] > lm3(10)[1] - 3.4)[0]
+    tp = M.puntos_texel(mesh, Vg, head_tris, TW, TH)
+    ys, xs, Pt, tv, bc = tp
+    def a_textura(valor_v):
+        o = np.zeros((TH, TW), np.float32); o[ys, xs] = (valor_v[tv] * bc).sum(1); return o
+    TEX = 'FGABC'
+    imgs = {k: cv2.imread(os.path.join(lmdir, FOTOS[k])) for k in TEX}
+    arriba_f = ~(lips | bajo | jaw)
+    campo = {k: M.campo_textura(cam[k], Vg, LmG, idx, sub) for k, sub in (('F', arriba_f), ('G', arriba_f), ('A', ~(lips | bajo)), ('B', None), ('C', None))}
+    # de cada foto, lo que no vale: en la F (y su reflejo) la boca por dentro; en la A, los morritos y su alrededor
+    fuera = dict(F=boca(cam['F'], imgs['F'].shape, (1.12, 1.2), 0.012, LIPS_IN), G=boca(cam['G'], imgs['G'].shape, (1.12, 1.2), 0.012, LIPS_IN),
+                 A=boca(cam['A'], imgs['A'].shape, (1.3, 1.6), 0.03), B=None, C=boca(cam['C'], imgs['C'].shape, (1.4, 2.0)))
+    tex, wt, piel = {}, {}, {}
+    for k in TEX:
+        t_, w_, (y2, x2, px) = J.bake(mesh, campo[k], imgs[k], cam[k], skin.shape, valid_px=None if fuera[k] is None else 1 - fuera[k])
+        pm, ref_s, ref_v = M.piel_en_foto(imgs[k], cam[k])
+        pt = np.zeros((TH, TW), np.float32); pt[y2, x2] = R.sample(np.ascontiguousarray(pm), px)[:, 0]
+        wt[k] = np.clip(w_, 0, 1); piel[k] = pt
+        tex[k] = M.sin_luz(t_, wt[k], mesh, Vg, pt, tp, nombre=k) if k in 'FGA' else t_
+        if k in 'FGA': cv2.imwrite(os.path.join(dbg, f'horneado_{k}.jpg'), np.clip(tex[k], 0, 255).astype(np.uint8)[TH // 5:, TW // 2:])
+    def st(t, m): return lab_stats(np.clip(t, 0, 255).astype(np.uint8), m)
+    # color: la A, al de la F (el real, sin filtro), medido donde las dos ven piel limpia
+    ov = ((wt['A'] > 0.5) & (wt['F'] > 0.5) & (piel['A'] > 0.5) & (piel['F'] > 0.5)).astype(np.float32)
+    print('zona común A-F:', int(ov.sum()), 'texeles de piel')
+    tex['A'] = color_transfer(np.clip(tex['A'], 0, 255).astype(np.uint8), st(tex['A'], ov), st(tex['F'], ov), amount=(0.85, 1.0, 1.0)).astype(np.float32)
+    # luz: la F y su reflejo, zona a zona, a la de la A (solo la luz, no el color): fuera las sombras de las cuencas, de la
+    # nariz y del lado que no da al sol
+    for k in 'FG':
+        o2 = ((wt['A'] > 0.5) & (wt[k] > 0.5)).astype(np.float32)
+        tex[k] = M.igualar_luz(tex[k], tex['A'], o2, 18, lim=(0.65, 1.7), solo_luz=True)
+    for k in 'BC':                                               # las de relleno, al tono de la A ya igualada
+        o2 = ((wt[k] > 0.6) & (wt['A'] > 0.6)).astype(np.float32)
+        if o2.sum() > 300: tex[k] = color_transfer(np.clip(tex[k], 0, 255).astype(np.uint8), st(tex[k], o2), st(tex['A'], o2), amount=(1.0, 1.0, 1.0)).astype(np.float32)
+    # mezcla: en cada sitio manda una foto. El reflejo solo entra en el lado que la F ve de refilón
+    xt = a_textura(Vg[:, 0]); wF = wt['F'][ys, xs]
+    lejos = 1.0 if wF[Pt[:, 0] > 0.25].mean() < wF[Pt[:, 0] < -0.25].mean() else -1.0     # signo de x del lado que la F ve peor
+    lado = cv2.GaussianBlur(sst(-0.05, 0.3, xt * lejos), (0, 0), 3)
+    pri = dict(F=1.25, G=0.95 * lado, A=0.75, B=0.3, C=0.12)
+    a = {k: (wt[k] * pri[k]) ** 5 for k in TEX}
+    tot = sum(a.values())
+    face_tex = np.zeros_like(tex['A']); ok = tot > 1e-7
+    for k in TEX: face_tex[ok] += tex[k][ok] * (a[k][ok] / tot[ok])[:, None]
+    wface = np.clip(np.maximum.reduce([wt['F'], wt['G'] * lado, wt['A'], wt['B'] * 0.9, wt['C'] * 0.35]), 0, 1) * ok
+    cv2.imwrite(os.path.join(dbg, 'pesos.jpg'), (np.dstack([(a['B'] + a['C'] + a['G']) / np.maximum(tot, 1e-7), (a['A'] + a['G']) / np.maximum(tot, 1e-7), a['F'] / np.maximum(tot, 1e-7)])[TH // 5:, TW // 2:] * 255).astype(np.uint8))
 
-    # 4a. piel base al tono de su cara
-    base_mask = (wA > 0.95).astype(np.float32)
-    base2 = color_transfer(skin, lab_stats(skin, base_mask), stats(face_tex, base_mask), amount=(0.85, 0.9, 0.9)).astype(np.float32)
+    # 5 (antes, porque la piel lisa lo usa). Bigote y perilla por vértice
+    barba = mapas_perilla(mesh, Vg, dd, lm3, vis_front)
+    zona_b = cv2.GaussianBlur(a_textura(barba['cov']), (0, 0), 2)
 
-    # 4b. colores: barba (perilla) de A y pelo de B (encima de la frente)
-    P = camA.P2
-    lip_b = P[[146, 91, 181, 84, 17, 314, 405, 321, 375]]
-    chin_c = P[[172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397]]
-    reg = poly_mask(imgA.shape, np.concatenate([lip_b + [0, fwA * 0.05], chin_c[::-1] - [0, fwA * 0.02]])) > 0.5
+    # 4. piel lisa y lo que no ve ninguna foto
+    piel_v = M.piel_vertices(Vg, lm3, LmG[:, 2].max())
+    piel_m = cv2.GaussianBlur(a_textura(piel_v), (0, 0), 3) * (1 - np.clip(zona_b * 1.4, 0, 1)) * np.clip(wface * 2 - 0.6, 0, 1)
+    face_tex, ref_bgr = M.piel_lisa(face_tex, piel_m, fuerza=(0.55, 0.85, 0.85))
+    # arrugas más suaves en toda la piel y, sobre todo, entre las cejas (en la F frunce el ceño)
+    ojo_y = 0.25 * (lm3(33)[1] + lm3(133)[1] + lm3(362)[1] + lm3(263)[1])
+    ceno = a_textura(sst(0.2, 0.1, np.abs(Vg[:, 0])) * sst(-0.02, 0.06, Vg[:, 1] - ojo_y) * sst(0.5, 0.3, Vg[:, 1] - ojo_y) * sst(LmG[:, 2].max() - 0.8, LmG[:, 2].max() - 0.5, Vg[:, 2]))
+    face_tex = M.suavizar_arrugas(face_tex, np.maximum(piel_m * 0.5, cv2.GaussianBlur(ceno, (0, 0), 3) * 0.75) * np.clip(wface * 2 - 0.6, 0, 1))
+    print('piel lisa: %d texeles; piel media (BGR) %s' % ((piel_m > 0.7).sum(), ref_bgr))
+    base_mask = ((wface > 0.9) & (np.maximum.reduce([piel['F'], piel['G'] * lado, piel['A']]) > 0.5)).astype(np.float32)
+    base2 = color_transfer(skin, lab_stats(skin, base_mask), st(face_tex, base_mask), amount=(0.88, 0.93, 0.93)).astype(np.float32)
+    # colores del pelo (encima de la frente, en la F) y de la perilla (en la A): los píxeles claros y poco saturados
     def grises(px, minL, n_min, fallback):
-        # pelo canoso: píxeles claros y poco saturados (la piel tiene mucho más croma)
         lab = cv2.cvtColor(px[None].astype(np.uint8), cv2.COLOR_BGR2LAB)[0].astype(np.float32)
-        cro = np.hypot(lab[:, 1] - 128, lab[:, 2] - 128)
-        sel = px[(cro < 11) & (lab[:, 0] > minL)]
+        sel = px[(np.hypot(lab[:, 1] - 128, lab[:, 2] - 128) < 11) & (lab[:, 0] > minL)]
         return sel if len(sel) >= n_min else np.array([fallback], np.float32).repeat(n_min, 0)
-    barba = grises(imgA[reg].astype(np.float32), 120, 60, (196, 198, 204))
-    PB = camB.P2; fwB = np.ptp(PB[FACE_OVAL, 0])
-    x0, x1 = PB[[103, 332], 0].min(), PB[[103, 332], 0].max(); ytop = PB[10, 1]
-    hp = imgB[int(max(0, ytop - fwB * 0.55)):int(max(1, ytop - fwB * 0.05)), int(x0):int(x1)].reshape(-1, 3).astype(np.float32)
-    pelo = grises(hp, 110, 60, (172, 174, 180))
-    pal_b = barba[np.random.default_rng(1).integers(0, len(barba), 3000)]
-    pal_p = pelo[np.random.default_rng(2).integers(0, len(pelo), 3000)]
-    print('perilla BGR', barba.mean(0).round(0), '· pelo BGR', pelo.mean(0).round(0))
-
-    # 4c. zonas en la malla: bajo la barbilla (perilla) y cuero cabelludo, lados y nuca (pelo gris)
-    jaw = [i for i in JAW if corr[i] is not None]
-    Jl = landmarks_of(corr, Vg, jaw)
-    seg = np.concatenate([np.linspace(Jl[k], Jl[k + 1], 12, endpoint=False) for k in range(len(Jl) - 1)] + [Jl[-1:]])
-    s_par = np.linspace(0, 1, len(seg))
-    top_y = LmG[[k for k, i in enumerate(idx) if i == 10]][0, 1]
-    head_tris = np.where(Vg[mesh.tris].mean(1)[:, 1] > top_y - 3.4)[0]
-    ys, xs, Pt, tv, bc = texel_points(mesh, Vg, head_tris, TW, TH)
-    from scipy.spatial import cKDTree
-    dist, nn = cKDTree(seg).query(Pt)
-    Q = seg[nn]; s = s_par[nn]
-    depth = 0.15 * np.exp(-((2 * s - 1) / 0.26) ** 2)                # dm: perilla, solo bajo la barbilla (1,5 cm), no por la mandíbula
-    below = Pt[:, 1] < Q[:, 1] + 0.05
-    ears = dd['ears_mask'][tv].any(1)
-    chin = np.zeros((TH, TW), np.float32); chin[ys, xs] = (1 - smoothstep(0.45 * depth, depth + 1e-6, dist)) * below * ~ears * (depth > 0.045)
-    chin = cv2.GaussianBlur(chin, (0, 0), 3) * (1 - np.clip(wface * 1.4 - 0.3, 0, 1))
-    scalp_v = dd['scalp_mask'][tv].any(1).astype(np.float32)
-    ear_top = Vg[dd['ears_mask'], 1].max(); ear_bot = Vg[dd['ears_mask'], 1].min(); ear_back = Vg[dd['ears_mask'], 2].min()
-    face_front_z = LmG[:, 2].max()
-    ear_mid = 0.5 * (ear_top + ear_bot); ear_front = Vg[dd['ears_mask'], 2].max()
-    detras = 1 - smoothstep(ear_back, ear_front, Pt[:, 2])                                       # 1 detrás de la oreja, 0 delante
-    bajo = ear_mid + 0.05 + (ear_bot - 0.08 - ear_mid - 0.05) * detras                         # patilla hasta media oreja; detrás, hasta abajo
-    lados = smoothstep(bajo - 0.08, bajo + 0.08, Pt[:, 1]) * (1 - smoothstep(face_front_z - 1.05, face_front_z - 0.75, Pt[:, 2]))
-    nuca = smoothstep(ear_bot - 0.22, ear_bot + 0.02, Pt[:, 1]) * (1 - smoothstep(ear_back - 0.1, ear_back + 0.25, Pt[:, 2]))
-    arriba = smoothstep(top_y - 0.1, top_y + 0.25, Pt[:, 1])                                    # por encima de la frente
-    pelo_v = np.clip(np.maximum.reduce([scalp_v, lados, nuca, arriba]), 0, 1) * ~ears
+    PA = cam['A'].P2; fwA = np.ptp(PA[FACE_OVAL, 0])
+    reg = poly_mask(imgs['A'].shape, np.concatenate([PA[[146, 91, 181, 84, 17, 314, 405, 321, 375]] + [0, fwA * 0.05],
+                                                     PA[[172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397]][::-1] - [0, fwA * 0.02]])) > 0.5
+    pal_b = grises(imgs['A'][reg].astype(np.float32), 120, 60, (196, 198, 204))
+    PF = cam['F'].P2; fwF = np.ptp(PF[FACE_OVAL, 0]); x0, x1 = PF[[103, 332], 0].min(), PF[[103, 332], 0].max(); ytop = PF[10, 1]
+    hp = imgs['F'][int(max(0, ytop - fwF * 0.5)):int(max(1, ytop - fwF * 0.1)), int(x0):int(x1)].reshape(-1, 3).astype(np.float32)
+    pal_p = grises(hp, 105, 60, (172, 174, 180)); pal_p = 0.6 * pal_p.mean(1, keepdims=True) + 0.4 * pal_p      # (gris plata, sin el tinte cálido del sol)
+    print('perilla BGR', pal_b.mean(0).round(0), '· pelo BGR', pal_p.mean(0).round(0))
+    pal_b = pal_b[np.random.default_rng(1).integers(0, len(pal_b), 3000)]; pal_p = pal_p[np.random.default_rng(2).integers(0, len(pal_p), 3000)]
+    # zonas: pelo gris en el cuero cabelludo, los lados y la nuca; perilla donde no llegan las fotos (bajo la barbilla)
+    ears = dd['ears_mask']
+    ear_top, ear_bot = Vg[ears, 1].max(), Vg[ears, 1].min(); ear_back, ear_front = Vg[ears, 2].min(), Vg[ears, 2].max()
+    face_front_z = LmG[:, 2].max(); ear_mid = 0.5 * (ear_top + ear_bot); top_y = lm3(10)[1]
+    e_tex = ears[tv].any(1)
+    detras = 1 - sst(ear_back, ear_front, Pt[:, 2])                                              # 1 detrás de la oreja, 0 delante
+    linea = ear_mid + 0.05 + (ear_bot - 0.08 - ear_mid - 0.05) * detras                         # patilla hasta media oreja; detrás, hasta abajo
+    lados = sst(linea - 0.08, linea + 0.08, Pt[:, 1]) * (1 - sst(face_front_z - 1.05, face_front_z - 0.75, Pt[:, 2]))
+    nuca = sst(ear_bot - 0.22, ear_bot + 0.02, Pt[:, 1]) * (1 - sst(ear_back - 0.1, ear_back + 0.25, Pt[:, 2]))
+    # por delante, el pelo empieza en la línea del pelo de los mechones (con sus entradas), ni antes ni después
+    cab = Vg[dd['body_mask'] & (Vg[:, 1] > ojo_y - 0.2)]; med = cab[np.abs(cab[:, 0]) < 0.12]
+    zc = 0.5 * (med[:, 2].max() + med[:, 2].min()) - 0.04                                       # centro del cráneo (como C0 en mkchars.py)
+    aph = np.abs(np.arctan2(Pt[:, 0], Pt[:, 2] - zc))                                           # 0 delante, π detrás
+    yf, ysd = ojo_y + PELO['front'], ear_top + PELO['side']
+    ycut = yf + (ysd - yf) * sst(0.25, np.pi / 2, aph) + PELO['recede'] * np.exp(-((aph - 0.62) / 0.2) ** 2)
+    arriba = sst(ycut - 0.02, ycut + 0.06, Pt[:, 1])
+    cuero = dd['scalp_mask'][tv].any(1).astype(np.float32) * np.where(aph < 1.2, arriba, 1.0)
+    pelo_v = np.clip(np.maximum.reduce([cuero, lados, nuca, arriba * (aph < 1.2)]), 0, 1) * ~e_tex
     pelo_m = np.zeros((TH, TW), np.float32); pelo_m[ys, xs] = pelo_v
     pelo_m = cv2.GaussianBlur(pelo_m, (0, 0), 4) * (1 - np.clip(wface * 1.6 - 0.4, 0, 1))
-
-    # pintar
+    falta = zona_b * (1 - np.clip(wface * 1.5 - 0.3, 0, 1))
     out = base2.copy()
-    k = (chin * 0.55)[..., None]; out = out * (1 - k) + barba.mean(0) * k
-    cb, vb = strokes((TH, TW), chin * 0.8, pal_b, seed=11, length=(3, 7), count_scale=1.2)
+    k_ = (falta * 0.6)[..., None]; out = out * (1 - k_) + pal_b.mean(0) * k_
+    cb, vb = M.trazos((TH, TW), falta * 0.8, pal_b, seed=11, length=(3, 7), count_scale=1.2)
     out = out * (1 - vb[..., None] * 0.8) + cb * vb[..., None] * 0.8
-    k = (pelo_m * 0.78)[..., None]; out = out * (1 - k) + pelo.mean(0) * k
-    cp, vp = strokes((TH, TW), pelo_m * 0.9, pal_p, seed=23, length=(3, 8), count_scale=1.3, ang_mu=-np.pi / 2, ang_sd=0.9)
+    k_ = (pelo_m * 0.8)[..., None]; out = out * (1 - k_) + pal_p.mean(0) * 0.8 * k_           # (algo más oscuro: es el fondo entre mechones)
+    cp, vp = M.trazos((TH, TW), pelo_m * 0.9, pal_p, seed=23, length=(3, 8), count_scale=1.3, ang_mu=-np.pi / 2, ang_sd=0.9)
     out = out * (1 - vp[..., None] * 0.7) + cp * vp[..., None] * 0.7
-    cv2.imwrite(os.path.join(dbg, 'zonas.jpg'), np.dstack([pelo_m * 255, chin * 255, wface * 160]))
+    cv2.imwrite(os.path.join(dbg, 'zonas.jpg'), np.clip(np.dstack([pelo_m * 255, zona_b * 255, wface * 160]), 0, 255).astype(np.uint8)[TH // 5:, TW // 2:])
 
-    # 5. la cara encima
+    # la cara encima y el tono final
     wsoft = cv2.GaussianBlur(wface, (0, 0), 2.0)
     out = np.clip(pyr_blend(face_tex, out, wsoft, levels=5), 0, 255).astype(np.uint8)
+    out = M.tono_final(out, TONO)
     cv2.imwrite(os.path.join(HERE, 'german_skin.jpg'), out, [cv2.IMWRITE_JPEG_QUALITY, 93])
     ysx = np.argwhere(wface > 0.1); y0, x0_ = ysx.min(0); y1, x1_ = ysx.max(0)
     cv2.imwrite(os.path.join(dbg, 'face_tex.jpg'), out[max(0, y0 - 60):y1 + 120, max(0, x0_ - 60):x1_ + 60])
-    for cam, key, im_ in ((camA, 'A', imgA), (camB, 'B', imgB), (camC, 'C', imgC)):
-        ov = im_.copy(); px, _ = cam.project(landmarks_of(corr, fields[key], idx))
-        for (x, y) in px.astype(int): cv2.circle(ov, (x, y), 2, (0, 255, 0), -1)
-        for (x, y) in cam.P2[idx].astype(int): cv2.circle(ov, (x, y), 1, (0, 0, 255), -1)
-        cv2.imwrite(os.path.join(dbg, f'ajuste_{key}.jpg'), ov)
-    np.savez_compressed(os.path.join(HERE, 'german_fit.npz'), offset=Mesh.to_blender(disp_geo), skin=np.array('german_skin.jpg'))
-    print('máx. desplazamiento %.1f mm' % (np.abs(disp_geo).max() * 100), '· escrito german_fit.npz y german_skin.jpg')
+    for k in TEX:
+        ovl = imgs[k].copy(); px, _ = cam[k].project(J.landmarks_of(corr, campo[k], idx))
+        r_ = max(1, ovl.shape[1] // 450)
+        for (x, y) in px.astype(int): cv2.circle(ovl, (int(x), int(y)), r_ + 1, (0, 255, 0), -1)
+        for (x, y) in cam[k].P2[idx].astype(int): cv2.circle(ovl, (int(x), int(y)), r_, (0, 0, 255), -1)
+        cv2.imwrite(os.path.join(dbg, f'ajuste_{k}.jpg'), ovl)
+    prev = J.Mesh(dump); prev.V = Vg
+    pim, _, _ = J.render_front(prev, out, eye_tex, brow_tex, 1024)
+    cv2.imwrite(os.path.join(dbg, 'previa.jpg'), pim)
+    tb = J.Mesh.to_blender
+    np.savez_compressed(os.path.join(HERE, 'german_fit.npz'), offset=tb(disp_geo), skin=np.array('german_skin.jpg'),
+                        beard_disp=tb(barba['disp']), beard_tone=barba['tone'], beard_cov=barba['cov'], beard_chin=barba['chin'], beard_ok=barba['ok'])
+    print('máx. desplazamiento %.1f mm' % (np.abs(disp_geo).max() * 100), '· bigote y perilla: %d vértices' % (barba['cov'] > 0.05).sum(),
+          '· escrito german_fit.npz y german_skin.jpg')
+
+
+def mapas_perilla(mesh, Vg, dd, lm3, vis_front):
+    """Bigote y perilla de Germán por vértice (dm, convención de MakeHuman): cov (dónde hay pelo), tone (0 oscuro … 1
+    blanco: el bigote, gris; la perilla, casi blanca), chin (la perilla) y disp (cuánto se separa de la piel: poco, van
+    recortados; la perilla baja unos milímetros de la barbilla)."""
+    V = Vg; nV = len(V)
+    N = R.vertex_normals(V, mesh.tris)
+    sn, ul, ml, ll, ch = lm3(2), lm3(0), lm3(13), lm3(17), lm3(152)
+    cr, cl = lm3(61), lm3(291)
+    cx = 0.5 * (cr[0] + cl[0]); mw = 0.5 * abs(cl[0] - cr[0])
+    X = np.abs(V[:, 0] - cx); y = V[:, 1]; z = V[:, 2]
+    cara = dd['body_mask'] & ~dd['ears_mask'] & (z > ch[2] - 1.0)
+    # bigote: de la base de la nariz al borde del labio de arriba (que baja hacia las comisuras)
+    y_lab = ul[1] - (ul[1] - 0.5 * (cr[1] + cl[1])) * np.clip(X / mw, 0, 1.2) ** 2
+    wm = sst(y_lab - 0.015, y_lab + 0.04, y) * sst(sn[1] - 0.005, sn[1] - 0.06, y) * sst(mw * 1.3, mw * 1.05, X)
+    # perilla: de debajo del labio de abajo a debajo de la barbilla; se ensancha hacia abajo
+    hw = mw * (0.34 + 0.62 * sst(ll[1] - 0.04, ch[1] + 0.18, y))
+    wc = sst(ll[1] - 0.015, ll[1] - 0.09, y) * sst(hw * 1.2, hw * 0.85, X) * sst(ch[1] - 0.07, ch[1] - 0.01, y) * sst(ch[2] - 0.3, ch[2] - 0.12, z)
+    dentro = (X < mw * 1.3) & (np.abs(y - ml[1]) < 0.16) & ~vis_front
+    cov = np.clip(np.maximum(wm, wc), 0, 1) * cara * ~dentro
+    tone = (wm * 0.4 + wc * 0.86) / np.maximum(wm + wc, 1e-6)
+    down = np.array([0.0, -1.0, 0.0])
+    disp = N * (wm * 0.012 + wc * 0.022)[:, None] + down * (wc * 0.02 * sst(ch[1] + 0.3, ch[1] + 0.02, y))[:, None]
+    disp *= cov[:, None]
+    e = np.concatenate([mesh.tris[:, [0, 1]], mesh.tris[:, [1, 2]], mesh.tris[:, [2, 0]]])
+    for _ in range(4):
+        acc = np.zeros_like(disp); cnt = np.zeros(nV)
+        np.add.at(acc, e[:, 0], disp[e[:, 1]]); np.add.at(acc, e[:, 1], disp[e[:, 0]])
+        np.add.at(cnt, e[:, 0], 1); np.add.at(cnt, e[:, 1], 1)
+        disp = np.where((cnt > 0)[:, None], 0.5 * disp + 0.5 * acc / np.maximum(cnt, 1)[:, None], disp)
+    disp *= (cov > 0.02)[:, None]
+    return dict(cov=cov.astype(np.float32), tone=np.clip(tone, 0, 1).astype(np.float32), chin=(wc * cov).astype(np.float32), disp=disp,
+                ok=cara & ~dentro)                                   # ok: piel que puede llevar barba (no la boca por dentro)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(*a[:6])
+    main(a[0], a[1])

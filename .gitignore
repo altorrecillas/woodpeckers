@@ -82,3 +82,10 @@ tools/joseface/jose_dump.npz
 tools/joseface/photos*.json
 tools/joseface/jose_skin*.jpg
 tools/joseface/jose_fit*.npz
+
+# Elio y Pilar: sus fotos y todo lo que sale de ellas se quedan en local (el juego usa models/elio.glb y models/pilar.glb).
+# De estas dos carpetas solo se publica el guion de ajuste.
+tools/elioface/*
+!tools/elioface/fit.py
+tools/pilarface/*
+!tools/pilarface/fit.py

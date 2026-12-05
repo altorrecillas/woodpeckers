@@ -1,7 +1,7 @@
-/* Caché del juego Woodpetanker's: los jugadores 3D (6 MB) y el motor solo se descargan la primera vez.
+/* Caché del juego Woodpetanker's: los jugadores 3D (unos 9 MB) y el motor solo se descargan la primera vez.
    El resto de la web NO pasa por aquí (se deja al navegador), así que no puede servir páginas antiguas.
    Al cambiar un modelo o Three.js, sube el número de VERSION. */
-const VERSION = 'wp-juego-v6';   // v6 (04-12-2026): Germán y José en lugar de Rosi y Toni; patrocinador en la espalda de las sudaderas
+const VERSION = 'wp-juego-v7';   // v7 (04-12-2026): Juan y Germán rehechos con sus fotos nuevas (gorra plana y barba larga; tupé plateado), Pilar y Elio en lugar de Marta y Dani, el color de ojos de todos y la barriga de Juan y José
 const CACHEABLE = /\/(models\/[^/]+\.glb|js\/vendor\/.+\.js|img\/petanca3d\/.+|fonts\/.+\.woff2)$/;
 
 self.addEventListener('install', () => self.skipWaiting());

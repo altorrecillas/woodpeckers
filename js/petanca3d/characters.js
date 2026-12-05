@@ -12,11 +12,11 @@ const MODELS = new URL('../../models/', import.meta.url).href;
 
 export const CHARS = [
   { id: 'juan', name: 'Juan', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 9 }, height: 1.76 },
-  { id: 'german', name: 'Germán', stats: { prec: 9, fuerza: 6, efecto: 8, temple: 8 }, height: 1.81 },   // con el pelo de punta (la cabeza, a la altura de 1,78)
+  { id: 'german', name: 'Germán', stats: { prec: 9, fuerza: 6, efecto: 8, temple: 8 }, height: 1.797 },   // con el tupé (la cabeza, a la misma altura que antes de cambiarle el peinado)
   { id: 'jose', name: 'José', stats: { prec: 7, fuerza: 9, efecto: 6, temple: 8 }, height: 1.75, limp: 'R' },   // cojea un poco de la derecha (LIMP)
-  { id: 'marta', name: 'Marta', stats: { prec: 6, fuerza: 10, efecto: 5, temple: 7 }, height: 1.68 },
+  { id: 'pilar', name: 'Pilar', stats: { prec: 9, fuerza: 5, efecto: 7, temple: 10 }, height: 1.531 },
   { id: 'ramon', name: 'Ramón', stats: { prec: 8, fuerza: 7, efecto: 6, temple: 8 }, height: 1.795 },
-  { id: 'dani', name: 'Dani', stats: { prec: 7, fuerza: 8, efecto: 7, temple: 5 }, height: 1.81 },
+  { id: 'elio', name: 'Elio', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 7 }, height: 1.752 },
 ];
 
 /* esqueleto guía: articulación → hueso del modelo */
@@ -28,7 +28,7 @@ const MAP = {
 /* huesos que en el esqueleto guía cuelgan rectos hacia abajo (en el modelo están en pose «A») */
 const HANG = { upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', hand_l: 'middle_01_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', hand_r: 'middle_01_r',
                thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r' };
-const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo|patrocin|puntas/i;   // escudo y patrocinador: los de la sudadera (contorno recortado); puntas: el pelo de punta
+const CUTOUT = /eyebrow|eyelash|short0|bob0|ponytail|braid|long0|afro|high-poly|low-poly|fedora|escudo|patrocin|puntas|barba|pelo_/i;   // escudo y patrocinador: los de la sudadera (contorno recortado); puntas y pelo_: el pelo de Germán; barba: la de Juan
 
 function buildProxy(parent) {
   const j = {};
@@ -133,7 +133,11 @@ export async function loadCharacter(d, onProgress) {
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     const m = o.material, cut = CUTOUT.test(m.name) || CUTOUT.test(o.name);
     m.transparent = false; m.depthWrite = true; m.side = THREE.FrontSide;
-    m.alphaTest = cut ? (/eyebrow/i.test(m.name) ? 0.3 : /eyelash/i.test(m.name) ? 0.22 : 0.45) : 0; m.alphaToCoverage = cut;   // pestañas: umbral bajo para que no queden en puntitos
+    const capa = /barba_c(\d)/.exec(m.name);                       // barba de Juan y de Germán: pelo por capas; cada capa de fuera se recorta más alto
+    m.alphaTest = cut ? (/eyebrow/i.test(m.name) ? 0.3 : /eyelash/i.test(m.name) ? 0.22 : capa ? 0.49 + 0.13 * capa[1] : 0.45) : 0; m.alphaToCoverage = cut;   // pestañas: umbral bajo para que no queden en puntitos
+    // la barba y la visera de la gorra plana no dan sombra: el mapa de sombras es grueso y difuminado, y sobre la cara dejaban
+    // un cerco gris violáceo (mejillas, ojos) que no está en la textura
+    if (/^barba/i.test(m.name) || /gorra_plana_visera/i.test(o.name)) o.castShadow = false;
     if (/high-poly/i.test(m.name)) m.color.setRGB(0.74, 0.6, 0.54);   // ojos castaño oscuro (la textura base tira a rojizo)
     m.metalness = 0;
     m.roughness = /body|skin/i.test(m.name) ? 0.62 : /high-poly/i.test(m.name) ? 0.15 : /teeth/i.test(m.name) ? 0.35 : cut ? 0.75 : 0.88;
