@@ -388,6 +388,11 @@ def siluetas(mesh, Vg, LmG, idx, rigido, head_tris, barba, cam, imgs, lmdir, lm3
         ov = imgs[k].copy(); c = cam[k]; M.resolver(c, LmG, idx, rigido)
         M.contorno(ov, c.project(Vg)[0], mesh.tris[head_tris], (0, 255, 0)); M.contorno(ov, c.project(Vg + barba['disp'])[0], t_b, (0, 255, 255))
         cv2.imwrite(os.path.join(dbg, f'barba_{k}.jpg'), ov)
+    if os.environ.get('CUERPO'):                             # el cuerpo entero sobre la foto de cuerpo entero (M), con su cámara
+        c = cam['M']; f_, x0_, y0_ = RECORTES['M'][:3]; full = cv2.imread(os.path.join(lmdir, f_))
+        p2 = c.project(Vg)[0] + np.array([x0_, y0_])
+        M.contorno(full, p2, mesh.tris, (0, 255, 0), 7)
+        cv2.imwrite(os.path.join(dbg, 'cuerpo_M.jpg'), cv2.resize(full, (full.shape[1] // 3, full.shape[0] // 3), interpolation=cv2.INTER_AREA))
     co, imo, pts_o = camara_perfil(lmdir, lm3, Vg, dd['ears_mask'])
     M.contorno(imo, co.project(Vg)[0], mesh.tris[head_tris], (0, 255, 0)); M.contorno(imo, co.project(Vg + barba['disp'])[0], t_b, (0, 255, 255))
     for _, a_, b_ in pts_o:

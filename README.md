@@ -485,6 +485,15 @@ tres fotos de ese día (de frente, de cuerpo entero y de perfil; el modelo de an
   subiendo `weight` en `ph`, que cambiaría también la cabeza y la separaría de su ajuste a las fotos. Con más barriga la
   sudadera marcaba el ombligo: `hoodie=dict(drape=10)` (pocas pasadas de `drape`) rellena ese hueco sin que la tela caiga
   recta, como sí hace en Pilar con 200.
+- **Cuerpo de Juan** (05-12-2026, con su foto de cuerpo entero): corpulento, ancho de hombros y de pecho, con barriga
+  redonda y brazos y piernas gruesos, y vaquero azul oscuro (`pants=dict(color=…, flat=False)`: se oscurece el de serie,
+  gastado y claro, sin perder sus pliegues). También solo con formas que no tocan ni un vértice de la cabeza (comprobado
+  con los `.target` de MPFB): tronco (`torso-scale-horiz/depth-incr`, `measure-bust/waist-circ-incr`,
+  `measure-shoulder-dist-incr`, `stomach-pregnant-incr`), cadera y glúteos, y `upperarm/lowerarm/upperleg/lowerleg-fat-incr`
+  de los dos lados. La sudadera, con `drape=40`: con 10, tanta barriga salía como un bulto bajo y redondo. Para comparar
+  el cuerpo con la foto, `CUERPO=1 SOLO_BARBA=1 python3 fit2.py juan_dump.npz .` dibuja la silueta del modelo con la cámara
+  de la foto de cuerpo entero (`_debug/cuerpo_M.jpg`); sirve de orientación, porque esa cámara sale de la cara y él tiene
+  el tronco algo más girado que la cabeza.
 - **Color de ojos** (`eyes=(textura, k)` en cada ficha): hasta el 04-12-2026 no se aplicaba a nadie, porque `img_of` no
   encuentra la textura de los ojos de MakeHuman (va a `diffuseIntensity`, no a Base Color); ahora se busca por el nombre del
   nodo (`diffuseTexture`, o `eye_node` de la ficha), y lo mismo para `teeth_dark`. `k` es cuánto se oscurece el iris: con

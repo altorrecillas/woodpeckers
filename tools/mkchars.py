@@ -55,11 +55,20 @@ C = {
                          'neck/neck-double-incr': 0.05, 'cheek/l-cheek-bones-incr': 0.2, 'cheek/r-cheek-bones-incr': 0.2,
                          'chin/chin-width-incr': 0.2, 'nose/nose-width1-incr': 0.3, 'nose/nose-volume-incr': 0.2, 'eyebrows/eyebrows-trans-down': 0.35,
                          'eyes/l-eye-height2-decr': 0.1, 'eyes/r-eye-height2-decr': 0.1, 'neck/neck-scale-horiz-incr': 0.2,
-                         # barriga (el 05-12-2026 el usuario dijo que Juan y José no son tan delgados: en sus fotos, el polo se
-                         # le tensa sobre la barriga). Solo formas del tronco: la cabeza y su ajuste a las fotos no cambian
-                         'stomach/stomach-pregnant-incr': 0.5, 'torso/measure-waist-circ-incr': 0.3, 'torso/torso-scale-depth-incr': 0.1},
+                         # cuerpo, como en su foto de cuerpo entero del 05-12-2026: corpulento, ancho de hombros y de pecho, con
+                         # barriga redonda y brazos y piernas gruesos (antes salía delgado y desgarbado). Solo formas del tronco y
+                         # de los brazos y las piernas, que no tocan ni un vértice de la cabeza: su ajuste a las fotos no cambia
+                         # (ph, en cambio, sí movería la cabeza). Hasta ese día: barriga 0.5, cintura 0.3 y fondo del tronco 0.1
+                         'stomach/stomach-pregnant-incr': 0.55, 'torso/measure-waist-circ-incr': 0.6, 'torso/torso-scale-depth-incr': 0.45,
+                         'torso/torso-scale-horiz-incr': 0.35, 'torso/measure-bust-circ-incr': 0.35, 'torso/measure-shoulder-dist-incr': 0.2,
+                         'hip/hip-scale-horiz-incr': 0.2, 'buttocks/buttocks-volume-incr': 0.2,
+                         'arms/l-upperarm-fat-incr': 0.6, 'arms/r-upperarm-fat-incr': 0.6, 'arms/measure-upperarm-circ-incr': 0.4,
+                         'arms/l-lowerarm-fat-incr': 0.45, 'arms/r-lowerarm-fat-incr': 0.45,
+                         'legs/l-upperleg-fat-incr': 0.7, 'legs/r-upperleg-fat-incr': 0.7, 'legs/measure-thigh-circ-incr': 0.45,
+                         'legs/l-lowerleg-fat-incr': 0.5, 'legs/r-lowerleg-fat-incr': 0.5},
                 facial=dict(kind='goatee', color=(0.085, 0.065, 0.055), stubble=0.22), shirt=dict(obj='male_casualsuit06', color=(0.05, 0.05, 0.055), above=-0.16, white=True),
-                hoodie=dict(drape=10),                                # (pocas pasadas: la tela no marca el ombligo, y la barriga se queda)
+                pants=dict(color=(0.11, 0.14, 0.26), flat=False),     # vaquero azul oscuro, como en su foto (el de serie es gastado y claro)
+                hoodie=dict(drape=40),                                # (la tela cae algo desde el pecho: con 10, la barriga salía como un bulto)
                 photo='tools/juanface/juan_fit.npz'),
   # Germán (capitán de Woodpetanker's Gold): cara a partir de sus fotos (tools/germanface/), pelo gris plata largo arriba
   # y echado hacia atrás, corto a los lados (todo de make_quiff, sin pelo de MakeHuman), bigote y perilla canosos,
