@@ -260,6 +260,23 @@ El código está en `js/petanca3d/`:
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
 | `i18n.js` | Textos en castellano y catalán, y biografías de los personajes |
 
+**Elegir jugador y preparar la partida (dos pasos).** Desde el 05-12-2026, primero «Elige jugador» (`screenSelect`: la
+ficha con el apodo, el nombre y las habilidades, los seis retratos y el botón «Jugar con Juan»; con teclado, flechas para
+cambiar de jugador e Intro para seguir) y después «Prepara la partida» (`screenSetup`: el elegido, con su retrato y
+«Cambiar jugador»; a cuántos puntos, el rival y «¡A la pista!»; Escape vuelve al paso 1). Antes estaba todo en una pantalla
+y en el móvil el recuadro de opciones dejaba poco sitio para ver al jugador.
+
+En los dos pasos, el jugador elegido se ve siempre entero (de los pies a la mano del saludo) y sin ningún panel
+encima: `frameSel` (en `main.js`) busca el hueco libre más grande que dejan la barra de arriba, el título, la ficha de
+habilidades, los retratos, los botones y el recuadro de la partida, y encuadra al jugador en ese hueco. La cámara está siempre a 4,2 m, de frente y
+a la altura de su cintura; para llevarlo al hueco se desplaza el centro de la imagen (proyección descentrada,
+`camera.setViewOffset`, con `cam.shift`) y se ajusta el ángulo. Se recalcula al girar el móvil o cambiar el tamaño de la
+ventana. En el móvil en vertical, la ficha va en una columna estrecha a la derecha, encima de los retratos, con el jugador
+a su izquierda, y el recuadro de la partida, abajo; en horizontal, la ficha a la derecha y el recuadro de la partida en la
+columna de la izquierda. Comprobado (05-12-2026) de 320 × 568 a 1400 × 900, incluida la ventana de Safari en un iPhone SE
+(375 × 553): el elegido ocupa del 32 al 73 % del alto de la pantalla, según el tamaño y el paso. El `import` de `i18n.js`
+en `main.js` lleva `?v=` (como `main.js` en la página), para que el navegador no use una copia vieja sin los textos nuevos.
+
 **Jugadores.** Son personas 3D realistas generadas con **MakeHuman** (la extensión MPFB de Blender): malla humana completa con piel,
 ojos, cejas, pestañas, dientes, pelo y ropa, y el esqueleto *game_engine* de 53 huesos. Están en `models/*.glb` (1,3-2 MB cada uno).
 Juan y Germán se rehicieron el 04-12-2026 con sus fotos actuales (los modelos de antes, con la bandana y el pelo de punta,

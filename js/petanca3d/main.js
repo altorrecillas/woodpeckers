@@ -6,7 +6,7 @@ import { buildWorld } from './world.js';
 import { CHARS, loadCharacter, makePortraits } from './characters.js';
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint } from './physics.js';
 import { Audio } from './audio.js';
-import { T, BIO, LANG } from './i18n.js';
+import { T, BIO, LANG } from './i18n.js?v=2';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
 
 const $ = (s, r = document) => r.querySelector(s);
 const CREST = new URL('../../img/woodpetankers-escudo-320.webp', import.meta.url).href;
@@ -43,8 +43,10 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 
 /* ---------- cámara con suavizado ---------- */
-const cam = { pos: V3(14, 7, 16), look: V3(0, 0, 0), tPos: V3(14, 7, 16), tLook: V3(), k: 2, fov: 48, shake: 0, orbit: null };
-function camTo(p, l, k = 2.2, fov) { cam.tPos.copy(p); cam.tLook.copy(l); cam.k = k; if (fov) cam.fov = fov; cam.orbit = null; }
+const cam = { pos: V3(14, 7, 16), look: V3(0, 0, 0), tPos: V3(14, 7, 16), tLook: V3(), k: 2, fov: 48, shake: 0, orbit: null,
+  shift: new THREE.Vector2(), tShift: new THREE.Vector2() };   // (centro de la imagen desplazado, en píxeles: solo en «Elige jugador», ver frameSel)
+const SIN_DESPLAZAR = new THREE.Vector2();
+function camTo(p, l, k = 2.2, fov) { cam.tPos.copy(p); cam.tLook.copy(l); cam.k = k; if (fov) cam.fov = fov; cam.orbit = null; cam.tShift.set(0, 0); }
 function camUpdate(dt, t) {
   if (cam.orbit) {
     const o = cam.orbit, a = o.a0 + Math.sin(t * o.speed) * o.amp;
@@ -52,7 +54,15 @@ function camUpdate(dt, t) {
   }
   const f = 1 - Math.exp(-cam.k * dt);
   cam.pos.lerp(cam.tPos, f); cam.look.lerp(cam.tLook, f);
-  camera.fov += (cam.fov - camera.fov) * f; camera.updateProjectionMatrix();
+  camera.fov += (cam.fov - camera.fov) * f;
+  // proyección descentrada: el eje de la cámara cae en (centro de la pantalla + shift); el resto de la imagen, igual
+  cam.shift.lerp(G.phase === 'select' || G.phase === 'setup' ? cam.tShift : SIN_DESPLAZAR, f);
+  const W = innerWidth, H = innerHeight, sx = cam.shift.x, sy = cam.shift.y;
+  if (Math.abs(sx) + Math.abs(sy) > 0.5) {
+    const fw = W + 2 * Math.abs(sx), fh = H + 2 * Math.abs(sy);
+    camera.aspect = fw / fh; camera.setViewOffset(fw, fh, Math.abs(sx) - sx, Math.abs(sy) - sy, W, H);
+  } else if (camera.view && camera.view.enabled) { cam.shift.set(0, 0); camera.clearViewOffset(); camera.aspect = W / H; }
+  camera.updateProjectionMatrix();
   camera.position.copy(cam.pos);
   if (cam.shake > 0 && !reduceMotion) { camera.position.x += (Math.random() - 0.5) * cam.shake; camera.position.y += (Math.random() - 0.5) * cam.shake; cam.shake *= Math.pow(0.02, dt); }
   camera.lookAt(cam.look);
@@ -215,43 +225,86 @@ function screenSelect() {
   camTo(V3(0, 1.35, 8.2), V3(0, 0.95, 3.6), 2.2, 40);
   const cards = CHARS.map(d => `<button class="p3d-card" data-id="${d.id}" aria-pressed="${d.id === G.pid}">
       <img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160"><span>${d.name}</span></button>`).join('');
+  // (dos pasos: aquí solo se elige jugador; los puntos y el rival, después, en «Prepara la partida»: screenSetup)
   show(`<section class="p3d-screen p3d-select">
       <div class="p3d-sel-head"><h2>${T.choose}</h2></div>
       <div class="p3d-sel-info p3d-panel" id="selInfo"></div>
       <div class="p3d-sel-bottom">
         <div class="p3d-cards">${cards}</div>
-        <div class="p3d-opts p3d-panel">
-          <div class="p3d-opt"><span>${T.pointsTo}</span><div class="p3d-seg" data-key="target">
-            <button data-v="7" aria-pressed="${G.target === 7}">7</button><button data-v="13" aria-pressed="${G.target === 13}">13</button></div></div>
-          <div class="p3d-opt"><span>${T.rival}</span><div class="p3d-seg" data-key="diff">
-            ${['easy', 'normal', 'hard'].map(k => `<button data-v="${k}" aria-pressed="${G.diff === k}">${T.diff[k]}</button>`).join('')}</div></div>
-          <button class="btn btn-primary p3d-big" data-act="go">${T.toCourt}</button>
-        </div>
+        <button class="btn btn-primary p3d-big p3d-pick" data-act="pick" id="selPick"></button>
       </div>
-      <button class="p3d-back" data-act="title">← ${T.back}</button>
     </section>`, 'is-select');
   selectChar(G.pid);
+}
+// paso 2: la partida (a cuántos puntos y el rival), con el jugador elegido a la vista y la opción de cambiarlo
+function screenSetup() {
+  G.phase = 'setup';
+  const d = CH[G.pid].def, [nick] = bio(G.pid);
+  show(`<section class="p3d-screen p3d-select p3d-setup">
+      <div class="p3d-sel-head"><h2>${T.setup}</h2></div>
+      <div class="p3d-opts p3d-panel">
+        <div class="p3d-who"><img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160">
+          <div><span class="p3d-nick">${nick}</span><b>${d.name}</b></div>
+          <button class="btn btn-ghost p3d-change" data-act="select">${T.change}</button></div>
+        <div class="p3d-opt"><span>${T.pointsTo}</span><div class="p3d-seg" data-key="target">
+          <button data-v="7" aria-pressed="${G.target === 7}">7</button><button data-v="13" aria-pressed="${G.target === 13}">13</button></div></div>
+        <div class="p3d-opt"><span>${T.rival}</span><div class="p3d-seg" data-key="diff">
+          ${['easy', 'normal', 'hard'].map(k => `<button data-v="${k}" aria-pressed="${G.diff === k}">${T.diff[k]}</button>`).join('')}</div></div>
+        <button class="btn btn-primary p3d-big" data-act="go">${T.toCourt}</button>
+      </div>
+    </section>`, 'is-select is-setup');
+  frameSel(G.pid);
 }
 function selectChar(id) {
   G.pid = id;
   document.querySelectorAll('.p3d-card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id)));
   const d = CH[id].def, [nick, text] = bio(id);
-  $('#selInfo').innerHTML = `<p class="p3d-nick">${nick}</p><h3>${d.name}</h3><p>${text}</p>${statBars(d.stats)}`;
-  const wide = innerWidth > 760;
-  CHARS.forEach((dd, i) => {
+  $('#selInfo').innerHTML = `<p class="p3d-nick">${nick}</p><h3>${d.name}</h3><p>${text}</p><div class="p3d-stats">${statBars(d.stats)}</div>`;
+  $('#selPick').textContent = T.pick(d.name);
+  CHARS.forEach((dd) => {
     const c = CH[dd.id], sel = dd.id === id;
     c.root.position.z = sel ? 4.4 : 3.6; c.rig.pose(sel ? 'hero' : 'idle', 6);
     c.root.rotation.y = sel ? -0.25 : 0;
-    // el elegido queda a la derecha del panel de información (o centrado en móvil)
-    if (sel) camTo(V3(c.root.position.x - (wide ? 0.95 : 0.1), 1.25, 7.3), V3(c.root.position.x - (wide ? 0.62 : 0), 0.98, 4.4), 2.4, wide ? 38 : 46);
   });
+  frameSel(id);
 }
+// Encuadre del elegido: se busca el hueco libre más grande que dejan la barra de arriba, el título, la ficha, los
+// retratos y las opciones, y el jugador se dibuja ENTERO en ese hueco (de los pies a la mano del saludo), sin nada
+// encima. La cámara, siempre a la misma distancia y a la altura de su cintura, mirando de frente; el centro de la imagen
+// se lleva al centro del hueco (proyección descentrada, cam.shift) y el ángulo se ajusta para que quepa.
+const ANCHO = 0.5;   // ancho del jugador saludando, en proporción a su alto (medido: 0,36 a 0,42)
+function freeRect() {
+  const W = innerWidth, H = innerHeight;
+  // (cajas sin transformaciones: la ficha entra con una animación que la desplaza)
+  const box = (el) => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x - 10, y - 10, x + el.offsetWidth + 10, y + el.offsetHeight + 10]; };
+  const obs = ['.p3d-top', '.p3d-sel-head h2', '#selInfo', '.p3d-cards', '.p3d-pick', '.p3d-opts'].map((q) => document.querySelector(q)).filter((e) => e && e.offsetWidth).map(box);
+  const xs = [...new Set([0, W, ...obs.flatMap((o) => [o[0], o[2]])])].filter((v) => v >= 0 && v <= W);
+  const ys = [...new Set([0, H, ...obs.flatMap((o) => [o[1], o[3]])])].filter((v) => v >= 0 && v <= H);
+  let best = [0, 0, W, H], score = -1;
+  for (const x1 of xs) for (const x2 of xs) if (x2 > x1) for (const y1 of ys) for (const y2 of ys) {
+    if (y2 <= y1 || obs.some((o) => o[0] < x2 && o[2] > x1 && o[1] < y2 && o[3] > y1)) continue;
+    const sc = Math.min(y2 - y1, (x2 - x1) / ANCHO);          // alto que puede tener un jugador
+    if (sc > score) { score = sc; best = [x1, y1, x2, y2]; }
+  }
+  return best;
+}
+function frameSel(id) {
+  const c = CH[id], [x1, y1, x2, y2] = freeRect(), W = innerWidth, H = innerHeight;
+  const alto = c.def.height * 1.12, centro = c.def.height * 0.53;        // (con margen arriba para la mano y la gorra)
+  const k = Math.min((y2 - y1) * 0.94, (x2 - x1) / ANCHO) / alto;        // píxeles por metro a la altura del jugador
+  const sx = (x1 + x2) / 2 - W / 2, sy = (y1 + y2) / 2 - H / 2, fh = H + 2 * Math.abs(sy), d = 4.2;
+  const fov = Math.min(120, Math.max(12, 2 * Math.atan(fh / (2 * k * d)) * 180 / Math.PI));
+  const px = c.root.position.x, pz = c.root.position.z;
+  camTo(V3(px, centro, pz + d), V3(px, centro, pz), 2.4, fov);
+  cam.tShift.set(sx, sy);
+}
+addEventListener('resize', () => { if (G.phase === 'select' || G.phase === 'setup') frameSel(G.pid); });
 
 function screenVS(cb) {
   G.phase = 'vs';
   for (const id in CH) CH[id].root.visible = false;
   placeChar(P(), -0.75, 5.2, 0.35, 'hero'); placeChar(C(), 0.75, 5.2, -0.35, 'hero');
-  cam.pos.set(0, 1.2, 10.5); camTo(V3(0, 1.3, 8.0), V3(0, 1.05, 5.2), 1.4, 36);
+  cam.pos.set(0, 1.2, 10.5); cam.shift.set(0, 0); camTo(V3(0, 1.3, 8.0), V3(0, 1.05, 5.2), 1.4, 36);
   const pd = P().def, cd = C().def;
   show(`<section class="p3d-screen p3d-vs" data-act="skipvs">
       <div class="p3d-vs-side p3d-vs-l"><img src="${PORTRAIT[pd.id]}" alt=""><div><small>${T.you}</small><b>${pd.name}</b><span>${bio(pd.id)[0]}</span></div></div>
@@ -379,7 +432,7 @@ function enterAim() {
 function setView(v) {
   G.view = v;
   if (G.phase !== 'aim') return;
-  const tall = camera.aspect < 0.85;   // móvil en vertical: más alto y más atrás para que el jugador no tape la pista
+  const tall = innerWidth / innerHeight < 0.85;   // móvil en vertical: más alto y más atrás para que el jugador no tape la pista
   if (v === 0) camTo(tall ? V3(0.7, 2.75, COURT.circleZ + 3.5) : V3(0.85, 1.75, COURT.circleZ + 2.6), V3(0, 0.1, G.jack.pos.z + (tall ? 1.3 : 0.8)), 2.6, tall ? 55 : 46);
   else camTo(V3(G.jack.pos.x + 0.4, 3.2, G.jack.pos.z + 2.6), V3(G.jack.pos.x, 0, G.jack.pos.z - 0.2), 2.6, 42);
 }
@@ -455,6 +508,13 @@ addEventListener('keydown', (e) => {
     else if (k === 'v' || k === 'V') { setView(1 - G.view); return; }
     else return;
     e.preventDefault(); updateAim();
+  } else if (G.phase === 'select' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault(); Audio.ui();
+    const i = CHARS.findIndex((d) => d.id === G.pid), n = CHARS.length;
+    selectChar(CHARS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id);
+  } else if (G.phase === 'setup' && e.key === 'Escape') { e.preventDefault(); screenSelect();
+  } else if (e.key === 'Enter' && (G.phase === 'select' || G.phase === 'setup') && !(document.activeElement && document.activeElement.closest('#ui button'))) {
+    e.preventDefault(); ui.querySelector(G.phase === 'select' ? '[data-act=pick]' : '[data-act=go]').click();
   } else if ((e.key === 'Enter' || e.key === ' ') && ui.querySelector('[data-act=next]')) { e.preventDefault(); ui.querySelector('[data-act=next]').click(); }
 });
 function setType(type) {
@@ -740,6 +800,7 @@ ui.addEventListener('click', (e) => {
   if (act === 'play') { Audio.ui(); screenSelect(); }
   else if (act === 'how') screenHow();
   else if (act === 'title') screenTitle();
+  else if (act === 'pick') { Audio.ui(); screenSetup(); }
   else if (act === 'go') { Audio.ui(); startMatch(); }
   else if (act === 'throw') playerThrow();
   else if (act === 'view') setView(1 - G.view);
@@ -884,4 +945,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, camera, cam, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, throwBall: (t, a, p) => throwBall('p', t, a, p), setType, screenSelect };
+window.__p3d = { G, CH, camera, cam, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, throwBall: (t, a, p) => throwBall('p', t, a, p), setType, screenSelect, screenSetup };
