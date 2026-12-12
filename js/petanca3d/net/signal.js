@@ -7,7 +7,7 @@
 // cloud server only passes on offers, answers and candidates shaped like the ones the
 // PeerJS DataConnection sends.
 
-import { APP_ID, SERVER } from './config.js?v=2';
+import { APP_ID, SERVER } from './config.js?v=3';
 
 export let CLOUD = `wss://${SERVER}/peerjs`;
 // (Woodpetanker's: el servidor público de PeerJS, si el del juego no nos atiende: servidor.js)

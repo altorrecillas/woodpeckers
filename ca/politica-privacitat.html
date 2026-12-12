@@ -54,7 +54,7 @@
 
       <div class="legal-section">
         <h2>2. Quines dades tractem?</h2>
-        <p>Aquest lloc web és <strong>purament informatiu</strong>: no disposa de formularis de contacte, registre d'usuaris ni passarel·les de pagament. Per saber quantes visites rep i quines seccions s'utilitzen, fem servir una eina d'estadístiques anònima i sense galetes (vegeu l'apartat 6).</p>
+        <p>Aquest lloc web és <strong>purament informatiu</strong>: no disposa de formularis de contacte, registre d'usuaris ni passarel·les de pagament. Per saber quantes visites rep i quines seccions s'utilitzen, fem servir una eina d'estadístiques anònima i sense galetes (vegeu l'apartat 6). A més, el joc Woodpetanker's té una classificació opcional, amb un àlies i sense correu ni contrasenya (vegeu l'apartat 5).</p>
         <p>Només tractarem les teves dades si et poses en contacte amb nosaltres voluntàriament a través de:</p>
         <ul>
           <li><strong>Correu electrònic</strong> (<a href="mailto:juan@woodpeckers.es">juan@woodpeckers.es</a>): tractarem la teva adreça electrònica i el contingut del missatge.</li>
@@ -67,6 +67,8 @@
         <h3>Atenció de consultes i reserves</h3>
         <p><strong>Finalitat:</strong> respondre la teva consulta, gestionar una reserva o atendre un suggeriment o una reclamació.</p>
         <p><strong>Base jurídica:</strong> el teu consentiment (art. 6.1.a RGPD), manifestat en contactar voluntàriament, i/o l'aplicació de mesures precontractuals quan sol·licites una reserva (art. 6.1.b RGPD).</p>
+        <h3>Classificació i lliga del joc Woodpetanker's</h3>
+        <p><strong>Finalitat:</strong> mostrar les classificacions del joc (lliga en línia, repte del dia, ratxes i bola més a prop) i calcular els punts de la lliga. <strong>Base jurídica:</strong> prestar-te el servei que demanes en desar el teu àlies a «Perfil i fites» (art. 6.1.b RGPD).</p>
         <h3>Compliment d'obligacions legals</h3>
         <p>Si escau, tractarem les dades necessàries per complir obligacions fiscals, comptables o d'altra mena (art. 6.1.c RGPD).</p>
       </div>
@@ -74,6 +76,7 @@
       <div class="legal-section">
         <h2>4. Terminis de conservació</h2>
         <p>Les dades facilitades per correu electrònic o telèfon es conservaran només durant el temps necessari per atendre la teva sol·licitud i, en tot cas, durant els terminis que exigeixi la normativa aplicable (per exemple, obligacions fiscals). Un cop complerts aquests terminis, s'eliminaran o s'anonimitzaran.</p>
+        <p>Les dades de la classificació del joc es conserven mentre mantinguis el teu perfil. Les pots esborrar tu mateix en qualsevol moment des del joc («Perfil i fites» → «Esborrar el meu perfil de la classificació») o demanar-nos-ho per correu. El resum de l'adreça IP que es fa servir per limitar els enviaments s'esborra als 10 minuts.</p>
       </div>
 
       <div class="legal-section">
@@ -91,7 +94,17 @@
           <li><strong>Repetidor TURN de Cloudflare i relé del servidor de partides</strong>: només si els dos mòbils no aconsegueixen connectar-se directament (algunes xarxes ho impedeixen), la partida hi passa.</li>
           <li><strong>Servidor de connexió de PeerJS</strong> (0.peerjs.com), el servidor públic del projecte de codi obert <a href="https://peerjs.com" target="_blank" rel="noopener noreferrer">PeerJS</a>: només si el servidor de partides del joc no està disponible, fa el seu paper de presentar els dos mòbils (sense llista de partides d'internet ni relé).</li>
         </ul>
-        <p>Per la connexió només hi viatja la partida: quin jugador del joc tria cadascú, les tirades i el marcador, a més del nom opcional d'«El teu nom». Aquest nom no és obligatori (el pots deixar buit o posar-hi un sobrenom) i no arriba als nostres sistemes ni als del Bar Woodpecker's. Aquests serveis poden ser fora de la Unió Europea. Si connecteu els mòbils amb els dos codis QR sense internet, no s'utilitza cap servidor. Jugar contra la màquina o amb dos al mateix mòbil no connecta amb res. <strong>Base jurídica:</strong> prestar-te el servei que demanes en triar jugar en xarxa (art. 6.1.b RGPD).</p>
+        <p>Per la connexió només hi viatja la partida: quin jugador del joc tria cadascú, les tirades i el marcador, a més del nom opcional d'«El teu nom» i, si ets a la classificació del joc, el teu àlies, el teu identificador de la classificació i els teus punts de la lliga (perquè la partida compti a la lliga). Aquest nom no és obligatori (el pots deixar buit o posar-hi un sobrenom) i no arriba als nostres sistemes ni als del Bar Woodpecker's, llevat que el desis com a àlies de la classificació (vegeu més avall). Aquests serveis poden ser fora de la Unió Europea. Si connecteu els mòbils amb els dos codis QR sense internet, no s'utilitza cap servidor. Jugar contra la màquina o amb dos al mateix mòbil no connecta amb res. <strong>Base jurídica:</strong> prestar-te el servei que demanes en triar jugar en xarxa (art. 6.1.b RGPD).</p>
+        <h3>Classificació i lliga del joc Woodpetanker's</h3>
+        <p>La classificació és <strong>opcional</strong>: només hi entres si deses un àlies al joc («Perfil i fites»). Si no ho fas, el joc no envia cap resultat. Si ho fas:</p>
+        <ul>
+          <li>El teu mòbil crea un <strong>identificador i una clau a l'atzar</strong>, que no tenen res a veure amb tu, i els desa al navegador. El servidor només desa l'identificador i un resum (SHA-256) de la clau. No demanem correu, telèfon ni contrasenya.</li>
+          <li>Es desen al <strong>servidor de la classificació</strong>, allotjat a Cloudflare Workers amb la seva base de dades D1 (Cloudflare, Inc., Estats Units, amb les garanties del Marc de Privacitat de Dades UE-EUA): el teu àlies, les teves partides contra la màquina (dificultat, marcador, ratxa, carreaux i bola més a prop), els teus intents del repte del dia i les teves partides de la lliga (contra quin àlies, el marcador i els punts que es guanyen o es perden).</li>
+          <li>L'àlies i aquests resultats són <strong>públics dins del joc</strong>: qualsevol els pot veure a la classificació i a la teva fitxa. Tria un àlies que no t'identifiqui si no vols que se sàpiga qui ets.</li>
+          <li>Per evitar abusos, el servidor limita els enviaments per minut amb un <strong>resum de l'adreça IP</strong> (barrejada amb la data i una clau secreta, de manera que no es pot saber quina era), que s'esborra als 10 minuts. L'adreça IP no es desa.</li>
+          <li>Des de «Perfil i fites» pots <strong>endur-te el perfil a un altre mòbil</strong> amb un codi o <strong>esborrar-lo</strong>: s'esborren el teu àlies i tots els teus resultats. A les partides de la lliga que vas jugar, els teus rivals veuran «Jugador retirat».</li>
+          <li>Podem ocultar o canviar un àlies ofensiu.</li>
+        </ul>
         <p>Tingues en compte que, si accedeixes als nostres perfils a les xarxes socials (Instagram, Facebook) o a Google Maps a través dels enllaços d'aquest web, abandones el lloc i entres en plataformes gestionades per tercers, amb polítiques de privacitat pròpies que et recomanem consultar.</p>
       </div>
 

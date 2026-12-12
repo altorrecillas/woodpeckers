@@ -699,6 +699,68 @@ cámara de fotos. Para las pruebas, el juego admite `?norender=1` (no dibuja), `
 `?netdebug=1` (mensajes `[net]` en la consola). Falta probarlo con móviles de verdad: misma WiFi, código, QR sin datos, y
 Android con iPhone.
 
+### Clasificación, liga online, reto del día y logros (12-12-2026)
+
+Todo en `js/petanca3d/liga.js` (textos en castellano y catalán al principio, en `L`) y su servidor en `tools/liga/`:
+un **Cloudflare Worker con base de datos D1** (`woodpetankers-liga`), aparte del servidor de partidas. Si el servidor no
+está o no contesta, el juego sigue igual: solo lo dicen las pantallas de la clasificación.
+
+- **Entrar es opcional**: «Perfil y logros» → guardar un apodo (2 a 16 caracteres, único, con filtro de
+  insultos). El móvil crea un id y una clave al azar (`wpk_p3d_liga`); el servidor guarda solo un SHA-256 de la clave.
+  Sin apodo guardado no se envía nada (tener un nombre para «Por internet» no basta). Desde ese panel: el código para
+  llevarse el perfil a otro móvil y «Borrar mi perfil» (se borra todo; los rivales ven «Jugador retirado»).
+- **Clasificación** (portada → «Clasificación»): liga (general y del mes), reto del día (hoy y ayer), rachas contra la
+  máquina por dificultad (mes y siempre) y bola más cerca (mes y siempre). Tu fila marcada y, si no estás entre los 50
+  primeros, al final; tocando una fila se abre la ficha del jugador (división, puntos, últimas partidas, rivales).
+- **Liga online**: cuenta toda partida terminada de «Juntos» o «Por internet» entre dos jugadores con apodo. Al
+  conectar, cada móvil manda al otro su id, apodo, puntos y división (mensaje `liga`); el anfitrión pone el id de la
+  partida en `start` (`G.ligaMatch`). Al acabar, **los dos móviles mandan el resultado** y solo cuenta si coinciden
+  (si no llega el del otro en 40 s, no cuenta). Elo: se empieza con 1000; K = 40 las 10 primeras partidas y 24 después;
+  se multiplica por 1 + 0,5 × diferencia / puntos de la partida; ±1 como mínimo. Divisiones: Aprendiz (< 900), Barrio,
+  Pista (1050), Club (1200) y Leyenda (1350). La pantalla final enseña los puntos subiendo o bajando, el cambio de
+  división, el puesto y el cara a cara. Si se sigue contra la máquina porque el rival se ha ido, no cuenta nada.
+- **Reto del día** (portada): el mismo escenario para todos, sacado de la fecha de Madrid (`semillaReto`): el boliche
+  ya en la pista y dos bolas de un «rival del día»; tres bolas para dejar una lo más cerca posible. Tres intentos
+  oficiales al día (cuenta el mejor); un intento cuenta desde la primera bola aunque se deje a medias (se cierra el
+  juego → sin marca); después, a practicar sin que cuente.
+- **Contra la máquina**: al acabar se envían el marcador, la racha de esa dificultad y la mejor bola; el final dice en
+  qué puesto entras. Sin conexión se guarda en `wpk_p3d_cola` y se envía después.
+- **Logros** (en el móvil, `wpk_p3d_logros`, sin servidor): primera victoria, carreau, fanny, remontada, 5 seguidas,
+  ganar en Difícil, a 1 cm, reto, podio del reto, debut en la liga, 10 victorias de liga, Club, Leyenda y ganar con los
+  seis jugadores. Salen con un aviso arriba, de uno en uno.
+- **Compartir** (pantallas finales): una imagen de 1080 × 1350 con el escudo y el resultado, a `navigator.share`
+  (WhatsApp, Instagram…); si el navegador no puede, se descarga.
+
+**Publicar el servidor** (una vez; hace falta la cuenta de Cloudflare del servidor de partidas):
+
+1. Panel de Cloudflare → *Storage & Databases* → **D1** → *Create* → nombre `woodpetankers-liga`. En la base, pestaña
+   *Console*, pega el contenido de `tools/liga/schema.sql` y ejecútalo.
+2. *Workers & Pages* → *Create* → *Worker* → nombre `woodpetankers-liga` → *Deploy*; luego *Edit code*, pega
+   `tools/liga/worker.js` y *Deploy*.
+3. En el worker, *Settings* → *Bindings* → *Add* → *D1 database*: nombre de la variable `DB`, base `woodpetankers-liga`.
+4. *Settings* → *Variables and Secrets*: `ORIGENES` (texto) con
+   `https://woodpeckers.es,https://*.woodpeckers.es,https://altorrecillas.github.io`, y `ADMIN_TOKEN` (*Secret*) con una
+   contraseña larga (sirve para ocultar, renombrar o borrar apodos y como sal secreta del límite de envíos).
+5. Comprueba `https://weathered-wildflower-df4b.servidor-multijugador.workers.dev/salud` (el Worker se quedó con el nombre que puso Cloudflare, `weathered-wildflower-df4b`) → `{"ok":true,…}`. Esa es la dirección
+   que usa el juego (`LIGA_URL` en `liga.js`); si el worker queda en otra, cámbiala ahí.
+
+Con wrangler es lo mismo: `npx wrangler d1 create woodpetankers-liga` (pega el id en `tools/liga/wrangler.toml`),
+`npx wrangler d1 execute woodpetankers-liga --remote --file tools/liga/schema.sql`,
+`npx wrangler secret put ADMIN_TOKEN` y `npx wrangler deploy` dentro de `tools/liga/`. Para quitar un apodo ofensivo:
+`curl -X POST …/admin/ocultar -H "Authorization: Bearer <ADMIN_TOKEN>" -d '{"apodo":"…"}'` (también `mostrar`,
+`renombrar` con `{apodo, nuevo}` y `borrar`).
+
+**Pruebas** (en local, sin tocar Cloudflare; wrangler 4 pide Node 22):
+
+```
+WRANGLER=…/node_modules/wrangler/bin/wrangler.js WRANGLER_NODE=…/node22 node tools/liga/prueba_liga.mjs   # el servidor (139 comprobaciones)
+LIGA=http://127.0.0.1:8787 SITE=http://127.0.0.1:8765 node tools/liga/prueba_juego.mjs /tmp/capturas        # el juego con el servidor
+```
+
+`prueba_juego.mjs` necesita el worker en marcha con una base nueva (`wrangler dev --local --port 8787`, tras crear las
+tablas con `d1 execute --local --file schema.sql`) y la web servida en otro puerto; el juego admite `?liga=<dirección>`
+para usar otro servidor.
+
 ### Mover Woodpetankers a `woodpetankers.woodpeckers.es`
 
 GitHub Pages admite **un dominio por repositorio**, así que el subdominio necesita un repositorio propio (por ejemplo `woodpetankers`):

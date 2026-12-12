@@ -6,8 +6,8 @@
 // network ask those ids every few seconds who is there. Needs internet (the QR codes do
 // not); a network whose phones show different addresses simply finds nothing.
 
-import { CloudSignal, ROOM_PREFIX, CLOUD } from './signal.js?v=2';
-import { APP_ID, VERSION } from './config.js?v=2';
+import { CloudSignal, ROOM_PREFIX, CLOUD } from './signal.js?v=3';
+import { APP_ID, VERSION } from './config.js?v=3';
 
 export const LAN_SLOTS = 4; // rooms announced at once on one network
 const params = new URLSearchParams(location.search);

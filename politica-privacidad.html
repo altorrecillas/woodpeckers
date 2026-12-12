@@ -54,7 +54,7 @@
 
       <div class="legal-section">
         <h2>2. ¿Qué datos tratamos?</h2>
-        <p>Este sitio web es <strong>puramente informativo</strong>: no dispone de formularios de contacto, registro de usuarios ni pasarelas de pago. Para saber cuántas visitas recibe y qué secciones se usan, empleamos una herramienta de estadísticas anónima y sin cookies (ver apartado 6).</p>
+        <p>Este sitio web es <strong>puramente informativo</strong>: no dispone de formularios de contacto, registro de usuarios ni pasarelas de pago. Para saber cuántas visitas recibe y qué secciones se usan, empleamos una herramienta de estadísticas anónima y sin cookies (ver apartado 6). El juego Woodpetanker's tiene además una clasificación opcional, con un apodo y sin correo ni contraseña (ver apartado 5).</p>
         <p>Únicamente trataremos tus datos si te pones en contacto con nosotros de forma voluntaria a través de:</p>
         <ul>
           <li><strong>Correo electrónico</strong> (<a href="mailto:juan@woodpeckers.es" data-umami-event="email">juan@woodpeckers.es</a>): trataremos tu dirección de email y el contenido del mensaje.</li>
@@ -67,6 +67,8 @@
         <h3>Atención de consultas y reservas</h3>
         <p><strong>Finalidad:</strong> responder a tu consulta, gestionar una reserva o atender una sugerencia o reclamación.</p>
         <p><strong>Base jurídica:</strong> tu consentimiento (art. 6.1.a RGPD), manifestado al contactar voluntariamente, y/o la aplicación de medidas precontractuales cuando solicitas una reserva (art. 6.1.b RGPD).</p>
+        <h3>Clasificación y liga del juego Woodpetanker's</h3>
+        <p><strong>Finalidad:</strong> enseñar las clasificaciones del juego (liga online, reto del día, rachas y bola más cerca) y calcular los puntos de la liga. <strong>Base jurídica:</strong> prestarte el servicio que pides al guardar tu apodo en «Perfil y logros» (art. 6.1.b RGPD).</p>
         <h3>Cumplimiento de obligaciones legales</h3>
         <p>En su caso, trataremos los datos necesarios para cumplir obligaciones fiscales, contables o de otro tipo (art. 6.1.c RGPD).</p>
       </div>
@@ -74,6 +76,7 @@
       <div class="legal-section">
         <h2>4. Plazos de conservación</h2>
         <p>Los datos facilitados por correo electrónico o teléfono se conservarán únicamente durante el tiempo necesario para atender tu solicitud y, en todo caso, durante los plazos que exija la normativa aplicable (por ejemplo, obligaciones fiscales). Cumplidos dichos plazos, serán eliminados o anonimizados.</p>
+        <p>Los datos de la clasificación del juego se conservan mientras mantengas tu perfil. Puedes borrarlos tú mismo en cualquier momento desde el juego («Perfil y logros» → «Borrar mi perfil de la clasificación») o pedírnoslo por correo. El resumen de la dirección IP que se usa para limitar los envíos se borra a los 10 minutos.</p>
       </div>
 
       <div class="legal-section">
@@ -91,7 +94,17 @@
           <li><strong>Repetidor TURN de Cloudflare y relé del servidor de partidas</strong>: solo si los dos móviles no consiguen conectarse directamente (algunas redes lo impiden), la partida pasa por ellos.</li>
           <li><strong>Servidor de conexión de PeerJS</strong> (0.peerjs.com), el servidor público del proyecto de código abierto <a href="https://peerjs.com" target="_blank" rel="noopener noreferrer">PeerJS</a>: solo si el servidor de partidas del juego no está disponible, hace su papel de presentar a los dos móviles (sin lista de partidas de internet ni relé).</li>
         </ul>
-        <p>Por la conexión solo viaja la partida: qué jugador del juego elige cada uno, las tiradas y el marcador, además del nombre opcional de «Tu nombre». Ese nombre no es obligatorio (puedes dejarlo vacío o poner un apodo) y no llega a nuestros sistemas ni a los de Bar Woodpecker's. Estos servicios pueden estar fuera de la Unión Europea. Si conectáis los móviles con los dos códigos QR sin internet, no se usa ningún servidor. Jugar contra la máquina o con dos en el mismo móvil no conecta con nada. <strong>Base jurídica:</strong> prestarte el servicio que pides al elegir jugar en red (art. 6.1.b RGPD).</p>
+        <p>Por la conexión solo viaja la partida: qué jugador del juego elige cada uno, las tiradas y el marcador, además del nombre opcional de «Tu nombre» y, si estás en la clasificación del juego, tu apodo, tu identificador de la clasificación y tus puntos de la liga (para que la partida cuente en la liga). Ese nombre no es obligatorio (puedes dejarlo vacío o poner un apodo) y no llega a nuestros sistemas ni a los de Bar Woodpecker's, salvo que lo guardes como apodo de la clasificación (ver más abajo). Estos servicios pueden estar fuera de la Unión Europea. Si conectáis los móviles con los dos códigos QR sin internet, no se usa ningún servidor. Jugar contra la máquina o con dos en el mismo móvil no conecta con nada. <strong>Base jurídica:</strong> prestarte el servicio que pides al elegir jugar en red (art. 6.1.b RGPD).</p>
+        <h3>Clasificación y liga del juego Woodpetanker's</h3>
+        <p>La clasificación es <strong>opcional</strong>: solo entras en ella si guardas un apodo en el juego («Perfil y logros»). Sin hacerlo, el juego no envía ningún resultado. Si lo haces:</p>
+        <ul>
+          <li>Tu móvil crea un <strong>identificador y una clave al azar</strong>, que no tienen que ver contigo, y los guarda en el navegador. El servidor solo guarda el identificador y un resumen (SHA-256) de la clave. No pedimos correo, teléfono ni contraseña.</li>
+          <li>Se guardan en el <strong>servidor de la clasificación</strong>, alojado en Cloudflare Workers con su base de datos D1 (Cloudflare, Inc., Estados Unidos, con las garantías del Marco de Privacidad de Datos UE-EE. UU.): tu apodo, tus partidas contra la máquina (dificultad, marcador, racha, carreaux y bola más cerca), tus intentos del reto del día y tus partidas de la liga (contra qué apodo, el marcador y los puntos que se ganan o pierden).</li>
+          <li>El apodo y estos resultados son <strong>públicos dentro del juego</strong>: cualquiera puede verlos en la clasificación y en tu ficha. Elige un apodo que no te identifique si no quieres que se sepa quién eres.</li>
+          <li>Para evitar abusos, el servidor limita los envíos por minuto con un <strong>resumen de la dirección IP</strong> (mezclada con la fecha y una clave secreta, de forma que no se puede saber cuál era), que se borra a los 10 minutos. La dirección IP no se guarda.</li>
+          <li>Desde «Perfil y logros» puedes <strong>llevarte el perfil a otro móvil</strong> con un código o <strong>borrarlo</strong>: se borran tu apodo y todos tus resultados. En las partidas de la liga que jugaste, tus rivales verán «Jugador retirado».</li>
+          <li>Podemos ocultar o cambiar un apodo ofensivo.</li>
+        </ul>
         <p>Ten en cuenta que si accedes a nuestros perfiles en redes sociales (Instagram, Facebook) o a Google Maps a través de los enlaces de esta web, estarás abandonando el sitio y entrando en plataformas gestionadas por terceros, con sus propias políticas de privacidad, que te recomendamos consultar.</p>
       </div>
 

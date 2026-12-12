@@ -12,11 +12,11 @@
    (relay.js). Si el servidor no atiende a esta web, net/servidor.js vuelve al servidor público de PeerJS.
    Cuando los dos están conectados, la partida sigue en main.js («PARTIDA EN RED») con la conexión que se le da.
 ============================================================ */
-import { NetPlay } from './net/netplay.js?v=2';
-import { lanKey, LanFinder, OnlineFinder } from './net/lan.js?v=2';
+import { NetPlay } from './net/netplay.js?v=3';
+import { lanKey, LanFinder, OnlineFinder } from './net/lan.js?v=3';
 import { QRScanner, qrCanvas } from './net/qr.js?v=2';
-import { chooseServer, serverState } from './net/servidor.js?v=2';
-import { VERSION } from './net/config.js?v=2';
+import { chooseServer, serverState } from './net/servidor.js?v=3';
+import { VERSION } from './net/config.js?v=3';
 import { T } from './i18n.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);

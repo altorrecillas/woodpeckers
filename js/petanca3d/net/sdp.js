@@ -7,7 +7,7 @@
 // candidates: "address port kind" joined by ','; kind h host, s srflx, r relay;
 // an mDNS name (<uuid>.local) travels as '=' + its 16 bytes in base64.
 
-import { QR_TAG } from './config.js?v=2';
+import { QR_TAG } from './config.js?v=3';
 
 export const QR_PROTO = 1;
 const TYPES = { host: 'h', srflx: 's', prflx: 's', relay: 'r' };

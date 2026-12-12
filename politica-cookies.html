@@ -56,7 +56,7 @@
         <p>Los minijuegos de la página (arcade y petanca) utilizan el <strong>almacenamiento local del navegador</strong> para recordar tus récords, tus ajustes de sonido y saber si ya has visto el tutorial. Esta información:</p>
         <ul>
           <li>Se guarda únicamente en <strong>tu dispositivo</strong>.</li>
-          <li><strong>No se envía a ningún servidor</strong> ni la lee nadie más que tu propio navegador, salvo el nombre opcional para jugar por internet a Woodpetanker's (<code>wpk_p3d_name</code>, ver la tabla).</li>
+          <li><strong>No se envía a ningún servidor</strong> ni la lee nadie más que tu propio navegador, salvo el nombre opcional para jugar por internet a Woodpetanker's (<code>wpk_p3d_name</code>) y, solo si entras en la clasificación del juego, tu identificador y tus resultados (<code>wpk_p3d_liga</code> y <code>wpk_p3d_cola</code>; ver la tabla).</li>
           <li>No contiene datos personales identificativos (el nombre para jugar por internet es opcional y puede ser un apodo).</li>
           <li>Es estrictamente necesaria para la funcionalidad solicitada, por lo que está <strong>exenta de consentimiento</strong> (art. 22.2 LSSI-CE).</li>
         </ul>
@@ -104,13 +104,38 @@
               </tr>
               <tr>
                 <td>wpk_p3d_name</td>
-                <td>Recuerda el nombre que escribes en «Tu nombre» para jugar por internet en Woodpetanker's (opcional). Solo sale del dispositivo si creas una partida visible para todos: entonces aparece en «Partidas abiertas» (ver la política de privacidad).</td>
+                <td>Recuerda el nombre que escribes en «Tu nombre» para jugar por internet en Woodpetanker's (opcional). Solo sale del dispositivo si creas una partida visible para todos: entonces aparece en «Partidas abiertas»; o si lo guardas como apodo en «Perfil y logros»: entonces es tu apodo de la clasificación (ver la política de privacidad).</td>
                 <td>Hasta que borres los datos del navegador</td>
               </tr>
               <tr>
                 <td>wpk_p3d_public</td>
                 <td>Recuerda si tus partidas por internet de Woodpetanker's son visibles para todos o solo con código.</td>
                 <td>Hasta que borres los datos del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_liga</td>
+                <td>Solo si entras en la clasificación de Woodpetanker's: el identificador y la clave al azar con que el servidor de la clasificación reconoce a este móvil (ver la política de privacidad).</td>
+                <td>Hasta que borres los datos del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_liga_yo</td>
+                <td>Tu apodo, tus puntos y tu división de la liga de Woodpetanker's, para enseñarlos sin esperar al servidor.</td>
+                <td>Hasta que borres tu perfil o los datos del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_cola</td>
+                <td>Los resultados de Woodpetanker's que no se pudieron enviar a la clasificación por falta de conexión, hasta que se envían.</td>
+                <td>Hasta que se envían</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_logros</td>
+                <td>Los logros de Woodpetanker's que has conseguido (no se envían a ningún servidor).</td>
+                <td>Hasta que borres los datos del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_reto</td>
+                <td>Los intentos y la mejor marca del reto del día de Woodpetanker's, para saber cuántos te quedan hoy.</td>
+                <td>Hasta el día siguiente (se reemplaza)</td>
               </tr>
               <tr>
                 <td>wpk_nieve</td>

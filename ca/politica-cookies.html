@@ -56,7 +56,7 @@
         <p>Els minijocs de la pàgina (arcade i petanca) utilitzen l'<strong>emmagatzematge local del navegador</strong> per recordar els teus rècords, els ajustos de so i saber si ja has vist el tutorial. Aquesta informació:</p>
         <ul>
           <li>Es desa únicament al <strong>teu dispositiu</strong>.</li>
-          <li><strong>No s'envia a cap servidor</strong> ni la llegeix ningú més que el teu propi navegador, llevat del nom opcional per jugar per internet a Woodpetanker's (<code>wpk_p3d_name</code>, vegeu la taula).</li>
+          <li><strong>No s'envia a cap servidor</strong> ni la llegeix ningú més que el teu propi navegador, llevat del nom opcional per jugar per internet a Woodpetanker's (<code>wpk_p3d_name</code>) i, només si entres a la classificació del joc, el teu identificador i els teus resultats (<code>wpk_p3d_liga</code> i <code>wpk_p3d_cola</code>; vegeu la taula).</li>
           <li>No conté dades personals identificatives (el nom per jugar per internet és opcional i pot ser un sobrenom).</li>
           <li>És estrictament necessària per a la funcionalitat sol·licitada, per la qual cosa està <strong>exempta de consentiment</strong> (art. 22.2 LSSI-CE).</li>
         </ul>
@@ -104,13 +104,38 @@
               </tr>
               <tr>
                 <td>wpk_p3d_name</td>
-                <td>Recorda el nom que escrius a «El teu nom» per jugar per internet a Woodpetanker's (opcional). Només surt del dispositiu si crees una partida visible per a tothom: llavors apareix a «Partides obertes» (vegeu la política de privacitat).</td>
+                <td>Recorda el nom que escrius a «El teu nom» per jugar per internet a Woodpetanker's (opcional). Només surt del dispositiu si crees una partida visible per a tothom: llavors apareix a «Partides obertes»; o si el deses com a àlies a «Perfil i fites»: llavors és el teu àlies de la classificació (vegeu la política de privacitat).</td>
                 <td>Fins que esborris les dades del navegador</td>
               </tr>
               <tr>
                 <td>wpk_p3d_public</td>
                 <td>Recorda si les teves partides per internet de Woodpetanker's són visibles per a tothom o només amb codi.</td>
                 <td>Fins que esborris les dades del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_liga</td>
+                <td>Només si entres a la classificació de Woodpetanker's: l'identificador i la clau a l'atzar amb què el servidor de la classificació reconeix aquest mòbil (vegeu la política de privacitat).</td>
+                <td>Fins que esborris les dades del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_liga_yo</td>
+                <td>El teu àlies, els teus punts i la teva divisió de la lliga de Woodpetanker's, per mostrar-los sense esperar el servidor.</td>
+                <td>Fins que esborris el teu perfil o les dades del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_cola</td>
+                <td>Els resultats de Woodpetanker's que no s'han pogut enviar a la classificació per manca de connexió, fins que s'envien.</td>
+                <td>Fins que s'envien</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_logros</td>
+                <td>Les fites de Woodpetanker's que has aconseguit (no s'envien a cap servidor).</td>
+                <td>Fins que esborris les dades del navegador</td>
+              </tr>
+              <tr>
+                <td>wpk_p3d_reto</td>
+                <td>Els intents i la millor marca del repte del dia de Woodpetanker's, per saber quants te'n queden avui.</td>
+                <td>Fins l'endemà (es reemplaça)</td>
               </tr>
               <tr>
                 <td>wpk_nieve</td>

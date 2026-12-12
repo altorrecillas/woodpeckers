@@ -7,8 +7,10 @@ import { CHARS, loadCharacter, makePortraits } from './characters.js?v=3';   // 
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
 import { T, BIO, LANG } from './i18n.js?v=8';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
-import { openOnline, netError } from './online.js?v=4';
+import { openOnline, netError } from './online.js?v=5';
 import { setupInstall } from './install.js?v=3';
+import * as Liga from './liga.js?v=2';   // liga online, clasificaciones, reto del día, logros y compartir
+const { L } = Liga;
 
 const $ = (s, r = document) => r.querySelector(s);
 const CREST = new URL('../../img/woodpetankers-escudo-320.webp', import.meta.url).href;
@@ -229,14 +231,23 @@ function screenTitle() {
         <div class="p3d-actions">
           <button class="btn btn-primary p3d-big" data-act="play">${T.play}</button>
           <button class="btn btn-clay p3d-big" data-act="two">${T.twoPlayers}</button>
-          <button class="btn btn-ghost" data-act="how">${T.howto}</button>
+          <button class="btn btn-ghost p3d-reto-btn" data-act="reto"><b>${L.retoTitleBtn}</b><small id="retoSub">${retoSubText(Liga.retoLocal())}</small></button>
+        </div>
+        <div class="p3d-title-links">
+          <button type="button" data-act="ranking"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h6v12H9zM3 13h6v7H3zM15 11h6v9h-6z"/></svg>${L.rankBtn}</button>
+          <button type="button" data-act="profile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/></svg>${L.achBtn}</button>
+          <button type="button" data-act="how"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1V14M12 17.2v.1"/></svg>${T.howto}</button>
         </div>
         ${(() => { const r = loadRec(); return r.played ? `<p class="p3d-rec">${T.record(r.won, r.played, r.bestCm)}${r.streak > 1 ? ' · ' + T.streak(r.streak) : ''}</p>` : ''; })()}
         <p class="p3d-install" id="p3dInstall" hidden><button class="btn btn-ghost p3d-install-btn" type="button" data-act="install"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>${T.install}</button><span>${T.installWhy}</span></p>
       </div>
     </section>`, 'is-title');
   install.paint();
+  // los intentos del reto de hoy (por si se ha jugado en otro móvil con el mismo perfil) y lo que quedó por enviar
+  Liga.retoEstado().then((r) => { const el = $('#retoSub'); if (el && G.phase === 'title') el.textContent = retoSubText(r); });
+  Liga.flush();
 }
+const retoSubText = (r) => L.retoTitleSub(Math.max(0, 3 - r.intentos), r.mejor);
 // «Dos jugadores»: en el mismo móvil (os lo pasáis), juntos cada uno con el suyo (uno lee el QR del otro) o cada uno
 // desde su casa, por internet (partidas abiertas o código)
 function screenTwo() {
@@ -294,7 +305,7 @@ function screenSelect() {
   if (!G[selKey()] || G[selKey()] === takenId()) G[selKey()] = CHARS.map((d) => d.id).find((id) => id !== takenId());
   const cards = CHARS.map(d => `<button class="p3d-card" data-id="${d.id}" aria-pressed="false">
       <img src="${PORTRAIT[d.id] || ''}" alt="" width="160" height="160"><span>${d.name}</span>${d.guest ? `<em class="p3d-card-guest">${T.guestTag}</em>` : ''}<i class="p3d-card-tag" hidden></i></button>`).join('');
-  const head = G.mode === 'local' ? T.chooseN(G.selFor === 'p' ? 1 : 2) : T.choose;
+  const head = G.mode === 'local' ? T.chooseN(G.selFor === 'p' ? 1 : 2) : G.mode === 'reto' ? L.retoPick : T.choose;
   // (dos pasos: aquí solo se elige jugador; los puntos y el rival, después, en «Prepara la partida»: screenSetup)
   show(`<section class="p3d-screen p3d-select">
       <div class="p3d-sel-head"><h2>${head}</h2>${G.mode === 'online' ? `<p class="p3d-sel-sub" id="selSub"></p>` : ''}</div>
@@ -374,6 +385,7 @@ function pickChar() {
   const id = G[selKey()];
   if (id === takenId()) { toast(G.mode === 'local' ? T.takenLocal : T.takenRival, '', 'info'); return; }
   if (G.mode === 'local' && G.selFor === 'p') { G.selFor = 'c'; screenSelect(); return; }
+  if (G.mode === 'reto') { retoIntro(); return; }
   if (G.mode === 'online') {
     if (ON.ok) return;
     ON.ok = true; netSend({ t: 'sel', id, ok: true });
@@ -421,10 +433,16 @@ function screenVS(cb) {
   const pd = P().def, cd = C().def;
   // quién es quién: tú y la máquina; jugador 1 y 2 (mismo móvil); tú y tu rival (en red, cada uno lo ve desde su lado)
   const tag = (team) => G.mode === 'cpu' ? (team === 'p' ? T.you : T.cpu) : G.mode === 'local' ? T.playerN(team === 'p' ? 1 : 2) : (team === G.me ? T.you : T.rivalTag);
+  // (en red) quién es cada uno en la liga: apodo, división y puntos
+  const liga = (team) => {
+    if (G.mode !== 'online') return '';
+    const o = team === G.me ? ligaMe() : ON.ligaRival;
+    return o && o.apodo ? `<em class="p3d-vs-liga">${o.division ? Liga.divBadge(o.division, 18) : ''}${escH(o.apodo)}${o.elo ? ' · ' + o.elo : ''}</em>` : '';
+  };
   show(`<section class="p3d-screen p3d-vs"${G.mode === 'online' ? '' : ' data-act="skipvs"'}>
-      <div class="p3d-vs-side p3d-vs-l"><img src="${PORTRAIT[pd.id]}" alt=""><div><small>${tag('p')}</small><b>${pd.name}</b><span>${bio(pd.id)[0]}${pd.guest ? ' · ' + T.guest : ''}</span></div></div>
+      <div class="p3d-vs-side p3d-vs-l"><img src="${PORTRAIT[pd.id]}" alt=""><div><small>${tag('p')}</small><b>${pd.name}</b><span>${bio(pd.id)[0]}${pd.guest ? ' · ' + T.guest : ''}</span>${liga('p')}</div></div>
       <div class="p3d-vs-mark">VS</div>
-      <div class="p3d-vs-side p3d-vs-r"><img src="${PORTRAIT[cd.id]}" alt=""><div><small>${tag('c')}</small><b>${cd.name}</b><span>${bio(cd.id)[0]}${cd.guest ? ' · ' + T.guest : ''}</span></div></div>
+      <div class="p3d-vs-side p3d-vs-r"><img src="${PORTRAIT[cd.id]}" alt=""><div><small>${tag('c')}</small><b>${cd.name}</b><span>${bio(cd.id)[0]}${cd.guest ? ' · ' + T.guest : ''}</span>${liga('c')}</div></div>
       <p class="p3d-vs-sub">${T.mene} ${G.mene + 1} · ${T.starts(nameOf(G.starter))}</p>
     </section>`, 'is-vs');
   Audio.sting();
@@ -440,7 +458,7 @@ function hud() {
   const you = (team) => G.mode === 'online' && team === G.me ? `<small class="p3d-you">${T.you}</small>` : '';
   show(`<div class="p3d-hud">
       <div class="p3d-score p3d-score-p"><img src="${PORTRAIT[pd.id]}" alt=""><div><span>${pd.name}${you('p')}</span><b id="scP">${G.score.p}</b><i id="pipsP"></i></div></div>
-      <div class="p3d-mene"><b id="meneN">${T.mene} ${G.mene}</b><span>${T.pointsTo} ${G.target}</span></div>
+      <div class="p3d-mene">${G.mode === 'reto' ? `<b id="meneN">${RETO.official ? L.retoOfficial(Liga.retoLocal().intentos + 1) : L.retoPracticeTag}</b><span>${L.retoTitle}</span>` : `<b id="meneN">${T.mene} ${G.mene}</b><span>${T.pointsTo} ${G.target}</span>`}</div>
       <div class="p3d-score p3d-score-c"><div><span>${you('c')}${cd.name}</span><b id="scC">${G.score.c}</b><i id="pipsC"></i></div><img src="${PORTRAIT[cd.id]}" alt=""></div>
     </div>
     <div class="p3d-turn" id="turn" aria-live="polite"></div>
@@ -458,14 +476,14 @@ function hud() {
       <button class="btn btn-primary p3d-throw" data-act="throw">${T.throwBtn}</button>
       <p class="p3d-hint" id="hint">${T.aimHint}</p>
     </div>
-    <div class="p3d-labels" id="labels"></div>`, 'is-hud');
+    <div class="p3d-labels" id="labels"></div>`, 'is-hud' + (G.mode === 'reto' ? ' is-reto' : ''));
   updatePips();
 }
 function updatePips() {
   const pip = (n, team) => Array.from({ length: 3 }, (_, i) => `<em class="${i < n ? 'on' : ''} ${team}"></em>`).join('');
   const a = $('#pipsP'), b = $('#pipsC'); if (a) a.innerHTML = pip(G.left.p, 'p'); if (b) b.innerHTML = pip(G.left.c, 'c');
   const sp = $('#scP'), sc = $('#scC'), mn = $('#meneN');
-  if (sp) sp.textContent = G.score.p; if (sc) sc.textContent = G.score.c; if (mn) mn.textContent = `${T.mene} ${G.mene}`;
+  if (sp) sp.textContent = G.score.p; if (sc) sc.textContent = G.score.c; if (mn && G.mode !== 'reto') mn.textContent = `${T.mene} ${G.mene}`;
 }
 function setTurn(txt, team) { const t = $('#turn'); if (!t) return; t.textContent = txt; t.className = 'p3d-turn show ' + (team || ''); }
 
@@ -492,6 +510,8 @@ function startMatch(opts) {
     G.cid = others[(Math.random() * others.length) | 0];
   }
   G.score = { p: 0, c: 0 }; G.mene = 0; G.stats = newStats(); G.throwN = 0; G.firstTurnHint = true;
+  G.maxDef = { p: 0, c: 0 }; G.noRank = false; G.ligaState = null;
+  if (G.mode === 'online' && G.me === 'p') G.ligaMatch = Liga.nuevaPartida();   // (la partida de la liga: el mismo id en los dos móviles)
   G.typeOf = { p: 'point', c: 'point' }; G.aim.type = 'point';
   G.starter = opts ? opts.starter : Math.random() < 0.5 ? 'p' : 'c';
   // el marcador de la noche (partidas seguidas de los mismos dos): vuelve a cero si cambia la pareja
@@ -499,7 +519,7 @@ function startMatch(opts) {
   if (opts && opts.series) G.series = opts.series;
   else if (G.seriesKey !== pair) G.series = { p: 0, c: 0 };
   G.seriesKey = pair;
-  if (G.mode === 'online' && G.me === 'p') netSend({ t: 'start', pid: G.pid, cid: G.cid, target: G.target, starter: G.starter, series: G.series });
+  if (G.mode === 'online' && G.me === 'p') netSend({ t: 'start', pid: G.pid, cid: G.cid, target: G.target, starter: G.starter, series: G.series, liga: G.ligaMatch });
   if (G.mode === 'online' && G.me === 'c') { screenVS(null); return; }
   screenVS(() => { hud(); setupSpectators(); startMene(); });
 }
@@ -549,7 +569,7 @@ function nextThrower() {
 // (en red solo lo llama el anfitrión, que avisa al otro móvil de a quién le toca)
 function nextTurn() {
   const team = nextThrower();
-  if (!team) return endMene();
+  if (!team) return G.mode === 'reto' ? retoEnd(false) : endMene();
   if (G.mode === 'online') netSend({ t: 'turn', team, left: G.left });
   beginTurn(team);
 }
@@ -764,6 +784,7 @@ function cpuTurn() {
 // azar de la grava y, en red, enviada al otro móvil, que la repite igual (onNet: 'throw')
 function launch(team, type, ang, power, isJackThrow = false) {
   const seed = (Math.random() * 4294967296) >>> 0;
+  if (G.mode === 'reto' && RETO.official && !RETO.started) { RETO.started = true; Liga.retoEmpieza(); }
   if (G.mode === 'online') netSend({ t: 'throw', n: G.throwN + 1, team, type, ang, power, jack: isJackThrow, seed });
   throwBall(team, type, ang, power, isJackThrow, seed);
 }
@@ -856,7 +877,7 @@ function afterSettle() {
   return out;
 }
 function present(out, f) {
-  if (out.includes('null')) { toast(T.nullMene, T.nullWhy, 'bad'); return; }
+  if (out.includes('null')) { if (G.mode === 'reto') toast(L.retoNoMark, L.retoJackOut, 'bad'); else toast(T.nullMene, T.nullWhy, 'bad'); return; }
   if (out.includes('carreau')) { toast(T.carreau, nameOf(f.team), 'gold'); buzz([30, 40, 60]); Audio.applause(0.8); chOf(f.team).rig.pose('cheer', 6); }
   else if (out.includes('hit')) toast(T.hit, '', 'info');
   const hold = updatePoint();
@@ -871,6 +892,13 @@ function present(out, f) {
 function updatePoint() {
   const el = $('#pointInfo'); G.holder = null;
   if (!G.jack) { if (el) el.className = 'p3d-pointinfo'; return null; }
+  if (G.mode === 'reto') {
+    const bp = bestOf('p');
+    if (!bp) { if (el) el.className = 'p3d-pointinfo'; return null; }
+    G.holder = bp.ball;
+    if (el) { el.textContent = L.retoNow(Math.max(0, bp.d * 100)); el.className = 'p3d-pointinfo show p'; }
+    return 'p';
+  }
   const bp = bestOf('p'), bc = bestOf('c');
   const w = bp && (!bc || bp.d < bc.d) ? 'p' : bc ? 'c' : null;
   if (!w) { if (el) el.className = 'p3d-pointinfo'; return null; }
@@ -916,6 +944,7 @@ function endMene(forced) {
       // mejor colocadas, 13 y no 14), y el aviso dice lo que sube el marcador
       const suma = Math.min(pts, G.target - G.score[win]);
       G.score[win] += suma; G.stats[win].menes++;
+      if (G.maxDef) for (const t of ['p', 'c']) G.maxDef[t] = Math.max(G.maxDef[t], G.score[other(t)] - G.score[t]);
       G.starter = win; updatePips();
       toast(T.meneWon(nameOf(win)), T.scores(nameOf(win), suma), goodFor(win) ? 'gold' : 'bad');
       chOf(win).rig.pose('cheer', 6); chOf(other(win)).rig.pose('sad', 5);
@@ -952,6 +981,8 @@ function screenEnd() {
   if (G.mode === 'cpu') {
     const rec = loadRec(); let isRecord = false;
     rec.played++; if (pw) { rec.won++; rec.streak++; if (rec.streak > rec.bestStreak) { rec.bestStreak = rec.streak; isRecord = rec.streak > 1; } } else rec.streak = 0;
+    // (la racha de cada dificultad, para su clasificación)
+    const sb = rec.streakBy = rec.streakBy || {}; sb[G.diff] = pw ? (sb[G.diff] || 0) + 1 : 0;
     const st = G.stats.p;
     rec.carreaux += st.carreaux;
     if (st.best !== null) { const c = Math.max(0, Math.round(st.best * 100)); if (rec.bestCm === null || c < rec.bestCm) { isRecord = isRecord || rec.bestCm !== null; rec.bestCm = c; } }
@@ -964,11 +995,14 @@ function screenEnd() {
           <div><b>${cm(st.best)}</b><span>${T.statBest}</span></div>
         </div>
         <p class="p3d-rec">${T.record(rec.won, rec.played, rec.bestCm)}${rec.streak > 1 ? ' · ' + T.streak(rec.streak) : ''}</p>
+        <div class="p3d-end-rank" id="endRank" aria-live="polite"></div>
         <div class="p3d-actions">
           <button class="btn btn-primary" data-act="rematch">${T.rematch}</button>
           <button class="btn btn-ghost" data-act="select">${T.change}</button>
+          <button class="btn btn-ghost p3d-share" type="button" data-act="share">${SHARE_ICO}${L.share}</button>
           <a class="p3d-link" href="index.html">${T.toBar}</a>
         </div>`;
+    endCpu = { pw, st, streak: sb[G.diff] };
   } else {
     // dos jugadores: las cuentas de los dos, una al lado de la otra, y el marcador de la noche (las partidas seguidas)
     G.series[wt]++;
@@ -979,9 +1013,11 @@ function screenEnd() {
         <table class="p3d-end-two"><thead><tr><th scope="col">${P().def.name}</th><td></td><th scope="col">${C().def.name}</th></tr></thead><tbody>
           ${row('menes', T.statMenes, n)}${row('carreaux', T.statCarreaux, n)}${row('best', T.statBest, cm)}</tbody></table>
         ${G.series.p + G.series.c > 1 ? `<p class="p3d-rec">${T.series(P().def.name, G.series.p, G.series.c, C().def.name)}</p>` : ''}
+        ${G.mode === 'online' ? '<div class="lg-result" id="ligaBox" aria-live="polite"></div>' : ''}
         <div class="p3d-actions">
           <button class="btn btn-primary" data-act="rematch">${T.rematch}</button>
           <button class="btn btn-ghost" data-act="select">${T.changeBoth}</button>
+          <button class="btn btn-ghost p3d-share" type="button" data-act="share">${SHARE_ICO}${L.share}</button>
           <button class="p3d-link" type="button" data-act="quit">${G.mode === 'online' ? T.leaveOnline : T.toTitle}</button>
         </div>
         ${G.mode === 'online' ? '<p class="p3d-ready-note" id="readyNote" aria-live="polite"></p>' : ''}`;
@@ -995,8 +1031,195 @@ function screenEnd() {
     </section>`, 'is-end');
   clearBalls();
   if (G.mode === 'online') paintReady(rematchKey());
+  endRanking(wt);
 }
 const rematchKey = () => 'rematch' + (G.series.p + G.series.c);
+const SHARE_ICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
+const escH = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let endCpu = null;
+// Después de pintar el final: la clasificación (contra la máquina), la liga (en red) y los logros
+function endRanking(wt) {
+  const run = G.run;
+  if (G.mode === 'cpu' && endCpu && !G.noRank) {
+    const { pw, st, streak } = endCpu; endCpu = null;
+    const best = st.best === null ? null : Math.max(0, st.best * 100);
+    Liga.logrosTras({ gano: pw, rivalPts: G.score.c, maxDeficit: G.maxDef ? G.maxDef.p : 0, char: G.pid, dif: G.diff, carreaux: st.carreaux, mejorCm: best, racha: streak });
+    const box = $('#endRank');
+    if (!Liga.apodo()) { if (box) box.innerHTML = `<button class="p3d-link" type="button" data-act="profile">${L.noName}</button>`; return; }
+    Liga.enviarCpu({ dif: G.diff, gano: pw, yo: G.score.p, maquina: G.score.c, mejorCm: best, carreaux: st.carreaux, racha: streak }).then((r) => {
+      const el = $('#endRank'); if (!el || G.run !== run || !r) return;
+      if (r.queued) { el.innerHTML = `<p>${L.queued}</p>`; return; }
+      const lines = [];
+      if (r.racha && r.racha.pos) lines.push(L.posLine(L.posRacha(L.diff[G.diff]), r.racha.pos, r.racha.total));
+      if (r.cerca && r.cerca.pos) lines.push(L.posLine(L.posCerca, r.cerca.pos, r.cerca.total));
+      el.innerHTML = lines.map((t) => `<button type="button" data-act="ranking-${t === lines[0] && r.racha && r.racha.pos ? 'racha' : 'cerca'}">${escH(t)}</button>`).join('');
+    });
+  } else if (G.mode === 'online') {
+    const won = wt === G.me, mine = G.stats[G.me];
+    if (!G.ligaState) Liga.logrosTras({ gano: won, rivalPts: G.score[other(G.me)], maxDeficit: G.maxDef ? G.maxDef[G.me] : 0, char: G.me === 'p' ? G.pid : G.cid, carreaux: mine.carreaux, mejorCm: mine.best === null ? null : Math.max(0, mine.best * 100) });
+    ligaEnd(won);
+  }
+}
+// El resultado, a la liga (los dos móviles lo mandan; cuenta cuando coinciden) y lo que pasa, en la pantalla final
+function ligaEnd(won) {
+  const rivalName = (ON.ligaRival && ON.ligaRival.apodo) || nameOf(other(G.me));
+  const paint = () => { const [e, r] = G.ligaState; Liga.pintarLiga($('#ligaBox'), e, r, rivalName, () => { Audio.applause(1.4); buzz([30, 40, 60]); }); };
+  if (G.ligaState) { paint(); return; }   // (la pantalla final otra vez, tras volver de un corte: lo que ya se sabía)
+  const match = G.ligaMatch;
+  if (!match) return;
+  if (!Liga.apodo()) { G.ligaState = ['sinapodo']; paint(); return; }
+  if (!ON.ligaRival || !ON.ligaRival.id) {
+    G.ligaState = ['sinapodo']; const box = $('#ligaBox');
+    if (box) { box.className = 'lg-result is-off'; box.innerHTML = `<p class="lg-result-h">${L.ligaTitle}</p><p class="lg-result-msg">${escH(L.ligaRivalNoName(rivalName))}</p>`; }
+    return;
+  }
+  const mine = G.stats[G.me];
+  Liga.ligaReportar({ partida: match, rival: ON.ligaRival.id, yo: G.score[G.me], el: G.score[other(G.me)], objetivo: G.target,
+    stats: { carreaux: mine.carreaux, mejorCm: mine.best === null ? null : Math.max(0, mine.best * 100) } }, (estado, r) => {
+    if (G.ligaMatch !== match) return;
+    G.ligaState = [estado, r];
+    if (G.phase === 'end') paint();
+    if (estado === 'confirmada') {
+      Liga.logrosTras({ liga: true, gano: won, elo: r.elo });
+      ON.ligaMe = { ...(ON.ligaMe || {}), elo: r.elo, division: r.division };
+      if (ON.ligaRival) { ON.ligaRival.elo = r.rival.elo; ON.ligaRival.division = Liga.divOf(r.rival.elo).k; }
+    }
+  });
+}
+// compartir el resultado: una imagen con el marcador (o la marca del reto)
+function shareEnd() {
+  if (G.mode === 'reto') {
+    const r = RETO.last || {};
+    const mark = r.cm === null || r.cm === undefined ? L.retoNoMark : Liga.fmtCm(r.cm);
+    Liga.compartir({ kicker: L.shareReto + ' · ' + retoFecha(RETO.dia), big: mark, sub: r.pos ? L.posLine(L.retoTitle, r.pos, r.total) : P().def.name,
+      lines: [P().def.name + ' vs ' + C().def.name], text: L.shareReto + ': ' + mark + '.', tone: 'gold' }, toast);
+    return;
+  }
+  const meT = G.mode === 'online' ? G.me : 'p', won = G.score[meT] >= G.target;
+  const lines = [nameOf(meT) + ' vs ' + nameOf(other(meT))];
+  const st = G.ligaState;
+  if (st && st[0] === 'confirmada') lines.push((st[1].delta >= 0 ? '+' : '') + st[1].delta + ' ' + L.pts + ' · ' + L.division(Liga.divName(st[1].division)));
+  const big = G.score[meT] + '–' + G.score[other(meT)];
+  Liga.compartir({ kicker: G.mode === 'online' ? L.shareLiga : "Woodpetanker's", big, sub: G.mode === 'local' ? T.wins(nameOf(won ? meT : other(meT))) : won ? L.shareWin : L.shareLose,
+    lines, text: big + '.', tone: won || G.mode === 'local' ? 'gold' : 'red' }, toast);
+}
+
+
+/* ============================================================
+   RETO DEL DÍA
+   El mismo escenario para todos, sacado de la fecha (Liga.semillaReto): el boliche ya en la pista y dos bolas del
+   «rival del día» por en medio (una en el camino y otra al lado o detrás). Tres bolas para dejar una lo más cerca
+   posible; se pueden tirar las suyas (o las propias). Tres intentos oficiales al día (cuenta el mejor, en el servidor);
+   después, a practicar. Un intento oficial cuenta desde la primera bola, aunque se deje a medias.
+============================================================ */
+const RETO = { official: false, started: false, throws: [], dia: '', last: null };
+function retoScene(dia) {
+  const rnd = seeded(Liga.semillaReto(dia));
+  const d = 6.6 + rnd() * 3.0, jx = (rnd() - 0.5) * 1.6, jz = COURT.circleZ - d;
+  const ids = CHARS.map((c) => c.id);
+  let rival = ids[(rnd() * ids.length) | 0];
+  if (rival === G.pid) rival = ids[(ids.indexOf(rival) + 1) % ids.length];
+  const lim = COURT.halfW - 0.2, at = (a, r) => ({ x: clamp(jx + Math.sin(a) * r, -lim, lim), z: jz + Math.cos(a) * r });
+  const obs = [at((rnd() - 0.5) * 0.9, 0.25 + rnd() * 0.45)];                    // en el camino (hacia el que lanza)
+  let o2; do { o2 = at(Math.PI * 0.35 + rnd() * Math.PI * 1.3, 0.15 + rnd() * 0.35); } while (Math.hypot(o2.x - obs[0].x, o2.z - obs[0].z) < R_B * 2 + 0.03);
+  obs.push(o2);                                                                   // al lado o detrás
+  return { jack: { x: jx, z: jz }, obs, rival, d };
+}
+function placeReto(sc) {
+  clearBalls();
+  const put = (team, x, z) => { const b = makeBall(team); b.pos.set(x, b.r, z); b.state = 'rest'; b.landed = b.hopped = true; G.balls.push(b); return b; };
+  G.jack = put('j', sc.jack.x, sc.jack.z);
+  for (const o of sc.obs) put('c', o.x, o.z);
+}
+const retoFecha = (dia) => { try { return new Date(dia + 'T12:00:00').toLocaleDateString(LANG === 'ca' ? 'ca-ES' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return dia; } };
+// la presentación del reto: el escenario ya en la pista, las reglas, los intentos y la mejor marca de hoy
+async function retoIntro() {
+  G.mode = 'reto'; G.me = 'p'; G.phase = 'retoIntro'; G.run++;
+  document.body.classList.remove('p3d-playing');
+  if (await Liga.retoPendiente()) toast(L.retoNoMark, L.retoAbandon, 'info');
+  RETO.dia = Liga.hoy();
+  const sc = retoScene(RETO.dia); G.cid = sc.rival;
+  for (const id in CH) CH[id].root.visible = false;
+  hud(); placeReto(sc); updatePoint();
+  G.left = { p: 3, c: 0 }; standBy('p'); setupSpectators();
+  // (en vertical, el panel tapa la mitad de abajo: el boliche y las bolas, arriba)
+  if (innerWidth / innerHeight < 0.85) camTo(V3(sc.jack.x + 0.5, 2.3, sc.jack.z + 2.9), V3(sc.jack.x, 0, sc.jack.z + 1.25), 1.6, 50);
+  else camTo(V3(sc.jack.x - 0.2, 1.7, sc.jack.z + 2.7), V3(sc.jack.x - 0.75, 0, sc.jack.z - 0.1), 1.6, 42);   // (el panel, a la izquierda)
+  const paint = (st) => {
+    const left = Math.max(0, 3 - st.intentos);
+    show(`<section class="p3d-screen p3d-reto">
+        <div class="p3d-panel p3d-reto-box">
+          <p class="p3d-kicker">${L.retoTitle} · ${escH(retoFecha(RETO.dia))}</p>
+          <h2>${L.retoTitle}</h2>
+          <p class="p3d-reto-rules">${L.retoRules(C().def.name)}</p>
+          <ul class="p3d-reto-facts"><li><b>${sc.d.toFixed(1).replace('.', ',')} m</b><span>${LANG === 'ca' ? 'fins al bolitx' : 'hasta el boliche'}</span></li><li><b>2</b><span>${LANG === 'ca' ? 'boles de ' : 'bolas de '}${C().def.name}</span></li><li><b>3</b><span>${LANG === 'ca' ? 'boles teves' : 'bolas tuyas'}</span></li></ul>
+          <p class="p3d-reto-tries">${L.retoTries(left)}</p>
+          ${st.mejor !== null ? `<p class="p3d-reto-best">${L.retoBest(st.mejor, st.pos, st.total)}</p>` : ''}
+          <div class="p3d-actions">
+            <button class="btn btn-primary p3d-big" data-act="retoGo">${left ? L.retoGo : L.retoPractice}</button>
+            <button class="btn btn-ghost" data-act="ranking-reto">${L.retoTable}</button>
+            <button class="p3d-link" type="button" data-act="select">${T.change}</button>
+          </div>
+        </div>
+      </section>`, 'is-reto');
+  };
+  paint(Liga.retoLocal());
+  const run = G.run;
+  Liga.retoEstado().then((st) => { if (G.run === run && G.phase === 'retoIntro') paint(st); });
+}
+function startReto() {
+  Audio.ensure(); keepAwake(true); G.run++;
+  document.body.classList.add('p3d-playing');
+  RETO.official = Liga.retoRestantes() > 0; RETO.started = false; RETO.throws = []; RETO.dia = Liga.hoy(); RETO.last = null;
+  const sc = retoScene(RETO.dia); G.cid = sc.rival;
+  G.score = { p: 0, c: 0 }; G.mene = 1; G.stats = newStats(); G.throwN = 0; G.firstTurnHint = true; G.target = 13;
+  G.typeOf = { p: 'point', c: 'point' }; G.aim.type = 'point'; G.starter = 'p'; G.thrower = null; G.current = null;
+  for (const id in CH) CH[id].root.visible = false;
+  hud(); setupSpectators(); placeReto(sc);
+  G.left = { p: 3, c: 0 }; updatePips();
+  beginTurn('p');
+}
+// fin del intento: la marca (la mejor bola, si el boliche sigue en la pista), al servidor si es oficial, y el panel
+async function retoEnd(jackOut) {
+  if (G.mode !== 'reto' || G.phase === 'end') return;
+  const run = G.run;
+  G.phase = 'end'; G.current = null; keepAwake(false); showAim(false);
+  document.body.classList.remove('p3d-playing'); $('#p3dToast').classList.remove('show');
+  const t = $('#turn'); if (t) t.className = 'p3d-turn';
+  const bp = jackOut ? null : bestOf('p'), cm = bp ? Math.max(0, Math.round(bp.d * 1000) / 10) : null;
+  // la medición: línea del boliche a la mejor bola, y la cámara encima
+  if (bp && G.jack) {
+    const j = G.jack.pos;
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(j.x, 0.03, j.z), V3(bp.ball.pos.x, 0.03, bp.ball.pos.z)]), new THREE.LineBasicMaterial({ color: TEAMCOL.p, depthTest: false, transparent: true }));
+    l.renderOrder = 11; scene.add(l); measureLines.push(l);
+    camTo(V3(j.x + 0.1, 0.9, j.z + 0.8), V3(j.x, 0, j.z - 0.05), 2.2, 42);
+  }
+  if (cm !== null) { P().rig.pose(cm < 10 ? 'cheer' : 'fist', 6); Audio.applause(cm < 5 ? 1.4 : 0.7); } else { P().rig.pose('sad', 5); Audio.ooh(); }
+  const official = RETO.official, idx = Liga.retoLocal().intentos + 1;
+  const panel = (res) => `<section class="p3d-screen p3d-end p3d-reto-end">
+      <div class="p3d-panel p3d-end-box">
+        <img src="${PORTRAIT[G.pid]}" alt="" width="120" height="120">
+        <p class="p3d-kicker">${official ? L.retoOfficial(Math.min(3, idx)) : L.retoPracticeTag}</p>
+        <h2>${L.retoDone}</h2>
+        <p class="p3d-reto-mark"><span>${L.retoResult}</span><b>${cm === null ? L.retoNoMark : Liga.fmtCm(cm)}</b></p>
+        <div class="p3d-end-rank" aria-live="polite">${res ? (res.queued ? `<p>${L.queued}</p>` : res.mejor !== null && res.mejor !== undefined ? `<button type="button" data-act="ranking-reto">${escH(L.retoBest(res.mejor, res.pos, res.total))}</button>` : '') : official ? `<p>${L.ligaSending.replace(/liga|lliga/, L.retoTitle.toLowerCase())}</p>` : ''}</div>
+        ${official && !Liga.apodo() ? `<button class="p3d-link" type="button" data-act="profile">${L.noName}</button>` : ''}
+        <p class="p3d-reto-tries">${L.retoTries(Liga.retoRestantes())}</p>
+        <div class="p3d-actions">
+          <button class="btn btn-primary" data-act="retoAgain">${Liga.retoRestantes() ? L.retoAgain : L.retoPracticeAgain}</button>
+          <button class="btn btn-ghost p3d-share" type="button" data-act="share">${SHARE_ICO}${L.share}</button>
+          <button class="p3d-link" type="button" data-act="title">${T.toTitle}</button>
+        </div>
+      </div>
+    </section>`;
+  RETO.last = { cm, pos: null, total: null };
+  show(panel(null), 'is-end');
+  if (!official) { Liga.logrosTras({ mejorCm: cm }); return; }
+  const res = await Liga.retoTermina(cm, RETO.throws.map((d) => (d === null ? null : Math.max(0, d * 100))));
+  RETO.last = { cm, pos: res.pos || null, total: res.total || null };
+  Liga.logrosTras({ reto: true, retoPos: res.pos, mejorCm: cm });
+  if (G.run === run && G.phase === 'end' && G.mode === 'reto') show(panel(res), 'is-end');
+}
 
 /* ---------- clics de la interfaz ---------- */
 // volver a elegir jugador: con dos en el mismo móvil, desde el jugador 1; en red, los dos móviles a la vez
@@ -1024,9 +1247,19 @@ ui.addEventListener('click', (e) => {
   }
   if (t.dataset.type) return setType(t.dataset.type);
   if (act === 'play') { Audio.ui(); G.mode = 'cpu'; G.me = 'p'; screenSelect(); }
+  else if (act === 'reto') { Audio.ui(); G.mode = 'reto'; G.me = 'p'; screenSelect(); }
+  else if (act === 'retoGo') { Audio.ui(); startReto(); }
+  else if (act === 'retoAgain') { Audio.ui(); retoIntro(); }
+  else if (act === 'ranking') { Audio.ui(); Liga.abrirClasificacion(); }
+  else if (act && act.startsWith('ranking-')) {   // (desde el final: la tabla en la que acabas de entrar)
+    const tab = act.slice(8);
+    Audio.ui(); Liga.abrirClasificacion(tab, null, tab === 'racha' ? { racha: G.diff, rachaP: 'siempre' } : tab === 'cerca' ? { cercaP: 'mes' } : tab === 'reto' ? { retoD: 'hoy' } : null);
+  }
+  else if (act === 'profile') { Audio.ui(); Liga.abrirPerfil(); }
+  else if (act === 'share') shareEnd();
   else if (act === 'two') { Audio.ui(); screenTwo(); }
   else if (act === 'install') install.ask();
-  else if (act === 'how') screenHow();
+  else if (act === 'how') { Audio.ui(); screenHow(); }
   else if (act === 'title') screenTitle();
   else if (act === 'pick') { Audio.ui(); pickChar(); }
   else if (act === 'go') { Audio.ui(); startMatch(); }
@@ -1113,7 +1346,8 @@ function tick(dt) {
             netSend({ t: 'settled', n: G.throwN, balls: rows, out, left: G.left, stats: G.stats,
               ft: f ? f.team : null, fi: f ? G.balls.indexOf(f.ball) : -1, fty: f ? f.type : null });
           }
-          if (out.includes('null')) later(1700, () => startMene(true));
+          if (G.mode === 'reto') { RETO.throws.push(out.includes('null') ? null : (bestOf('p') || { d: null }).d); }
+          if (out.includes('null')) later(1700, () => (G.mode === 'reto' ? retoEnd(true) : startMene(true)));
           else later(G.balls.length > 1 ? 1150 : 650, () => { if (G.phase === 'settled') nextTurn(); });
         }
       }
@@ -1179,7 +1413,17 @@ const install = setupInstall({ toast });
    tirada ha terminado (netPump). Si se corta la conexión y la partida es con código, vuelve solo a su sitio y el
    anfitrión le manda la partida tal como está ('sync').
 ============================================================ */
-const ON = { net: null, rival: { id: null, ok: false }, ok: false, ready: {}, q: [], notice: null, backT: 0, statT: 0, dev: [] };
+const ON = { net: null, rival: { id: null, ok: false }, ok: false, ready: {}, q: [], notice: null, backT: 0, statT: 0, dev: [], ligaRival: null, ligaMe: null };
+// quién soy en la liga (lo que se le manda al rival al conectar): id, apodo, puntos y división
+function ligaMe() {
+  const m = Liga.me();
+  return Liga.registrado() ? { id: Liga.ident().id, apodo: Liga.apodo(), elo: m && m.partidas ? m.elo : null, division: m && m.partidas ? m.division : null, ...(ON.ligaMe || {}) } : null;
+}
+function sendLiga(net) {
+  if (ON.net !== net) return;
+  const o = ligaMe();
+  netSend({ t: 'liga', id: o ? o.id : null, apodo: o ? o.apodo : '', elo: o ? o.elo : null, division: o ? o.division : null });
+}
 function netSend(m) { if (ON.net) ON.net.send(m); }
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 // lo que llega del otro móvil no se usa sin comprobarlo
@@ -1202,7 +1446,7 @@ function toOnline(kind = 'internet', join = '') {
 }
 // los dos móviles conectados: a elegir jugador (cada uno el suyo; el que ha elegido el otro sale marcado)
 function startOnline(net) {
-  ON.net = net; ON.rival = { id: null, ok: false }; ON.ok = false; ON.ready = {}; ON.q = []; ON.notice = null;
+  ON.net = net; ON.rival = { id: null, ok: false }; ON.ok = false; ON.ready = {}; ON.q = []; ON.notice = null; ON.ligaRival = null; ON.ligaMe = null;
   G.mode = 'online'; G.me = net.role === 'host' ? 'p' : 'c'; G.seriesKey = null; G.series = { p: 0, c: 0 };
   G.pid = G.me === 'p' ? G.pid : null; G.cid = null;
   document.body.classList.add('p3d-online');
@@ -1212,7 +1456,8 @@ function startOnline(net) {
   net.onlost = live(onLost);
   net.onrejoin = live(onRejoin);
   net.on('bye', live(onBye));
-  for (const t of ['sel', 'selno', 'opts', 'toselect', 'start', 'mene', 'turn', 'aim', 'throw', 'settled', 'measure', 'ready', 'sync', 'needsync']) net.on(t, live(onNet));
+  for (const t of ['sel', 'selno', 'opts', 'toselect', 'start', 'mene', 'turn', 'aim', 'throw', 'settled', 'measure', 'ready', 'sync', 'needsync', 'liga']) net.on(t, live(onNet));
+  sendLiga(net);
   if (net.role === 'host') { net.lock(); net.started = true; }   // (ya no entra nadie más; el que se corte, sí puede volver)
   try { history.pushState({ p3dOnline: 1 }, ''); } catch (e) {}
   Audio.ui(); toast(T.connected, T.connectedWhy, 'gold'); buzz([20, 40, 20]);
@@ -1261,8 +1506,10 @@ function handleNet(m) {
       if (host || !isChar(m.pid) || !isChar(m.cid) || m.pid === m.cid) return;
       G.pid = m.pid; G.cid = m.cid; G.target = m.target === 13 ? 13 : 7;
       ON.q = []; ON.ready = {};
+      const lm = typeof m.liga === 'string' && /^[0-9a-f]{20}$/.test(m.liga) ? m.liga : null;
       const sr = okScore(m.series);
       startMatch({ starter: isTeam(m.starter) ? m.starter : 'p', series: sr });
+      G.ligaMatch = lm;
       return;
     }
     case 'mene': {
@@ -1318,6 +1565,12 @@ function handleNet(m) {
       return;
     }
     case 'needsync': if (host) netSend(syncMsg()); return;
+    case 'liga': {   // el rival en la liga: su id (si tiene apodo y está dado de alta), apodo, puntos y división
+      const ok = typeof m.id === 'string' && /^[0-9a-f]{32}$/.test(m.id);
+      const ap = typeof m.apodo === 'string' ? m.apodo.replace(/[<>&"`|\u0000-\u001f]/g, '').trim().slice(0, 16) : '';
+      ON.ligaRival = { id: ok ? m.id : null, apodo: ap, elo: Number.isFinite(m.elo) ? clamp(m.elo | 0, 0, 5000) : null, division: Liga.DIVS.some((d) => d.k === m.division) ? m.division : null };
+      return;
+    }
     case 'sync': if (!host) applySync(m); return;
     default:
   }
@@ -1376,7 +1629,7 @@ function applySettled(m) {
 function syncMsg() {
   return { t: 'sync', phase: G.phase, playing: document.body.classList.contains('p3d-playing'), pid: G.pid, cid: G.cid, target: G.target,
     mine: { id: G.pid, ok: ON.ok }, theirs: ON.rival, score: G.score, mene: G.mene, starter: G.starter, left: G.left,
-    balls: snapBalls(), current: G.current, stats: G.stats, series: G.series, throwN: G.throwN, ready: Object.keys(ON.ready).filter((k) => ON.ready[k].me) };
+    balls: snapBalls(), current: G.current, stats: G.stats, series: G.series, throwN: G.throwN, ready: Object.keys(ON.ready).filter((k) => ON.ready[k].me), liga: G.ligaMatch };
 }
 function applySync(m) {
   ON.q = []; hideNotice();
@@ -1394,6 +1647,7 @@ function applySync(m) {
   G.score = okScore(m.score) || G.score; G.mene = clamp(m.mene | 0, 0, 99); G.starter = isTeam(m.starter) ? m.starter : 'p';
   G.left = okLeft(m.left) || G.left; G.stats = okStats(m.stats) || G.stats; G.series = okScore(m.series) || G.series;
   G.seriesKey = G.pid + '|' + G.cid; G.throwN = clamp(m.throwN | 0, 0, 1e6);
+  if (typeof m.liga === 'string' && /^[0-9a-f]{20}$/.test(m.liga)) G.ligaMatch = m.liga;
   document.body.classList.add('p3d-playing');
   if (m.phase === 'end') {
     const w = G.score.p >= G.target ? 'p' : 'c'; G.series[w] = Math.max(0, G.series[w] - 1);   // (screenEnd la vuelve a sumar)
@@ -1480,6 +1734,7 @@ async function guestLost() {
 }
 function onRejoin(p) {
   hideNotice(); netStatus(true);
+  sendLiga(ON.net);
   toast(T.rivalBack(G.cid ? nameOf('c') : T.rivalTag), '', 'gold');
   ON.net.sendTo(p, syncMsg());
 }
@@ -1497,7 +1752,7 @@ function vsMachine() {
   const net = ON.net; ON.net = null; ON.q = [];
   if (net) net.bye();
   hideNotice(); netStatus(true);
-  G.mode = 'cpu'; G.me = 'p'; G.diff = G.diff || 'normal';
+  G.mode = 'cpu'; G.me = 'p'; G.diff = G.diff || 'normal'; G.ligaMatch = null; G.noRank = true;
   document.body.classList.remove('p3d-online');
   const k = Object.keys(ON.ready).find((x) => ON.ready[x].me); ON.ready = {};
   if (G.phase === 'select' || G.phase === 'setup' || G.phase === 'lobby') { screenSelect(); return; }
@@ -1595,4 +1850,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, ON, camera, cam, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera) };
+window.__p3d = { G, CH, ON, camera, cam, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };

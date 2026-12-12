@@ -5,8 +5,8 @@
 // como antes (sin lista de partidas de internet, sin su relé ni el TURN de Cloudflare): la partida en red sigue
 // funcionando. Se mira una vez, antes de emparejar (y otra vez si no hubo respuesta de ningún tipo, ¿sin internet?).
 // Las pruebas (?sig=…) usan su propio servidor y no miran nada; ?servidor=peerjs fuerza la vuelta a PeerJS.
-import { SERVER } from './config.js?v=2';
-import { setCloud, PEERJS_CLOUD } from './signal.js?v=2';
+import { SERVER } from './config.js?v=3';
+import { setCloud, PEERJS_CLOUD } from './signal.js?v=3';
 
 export const serverState = { own: true, checked: false };
 let asking = null;
