@@ -1,0 +1,91 @@
+# Imágenes de trabajo que no se publican (pesan ~20 MB)
+img/_unused/
+img/old/
+
+# Archivos del sistema y de editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.dropbox
+.dropbox.attr
+
+# temporales del generador de jugadores
+tools/_mhtmp/
+
+# cara de Juan: fotos personales, depuración y dependencias (no se publican)
+tools/juanface/photos/
+tools/juanface/_debug/
+tools/juanface/node_modules/
+tools/juanface/*.task
+tools/juanface/_mh_render.*
+tools/juanface/juan_dump.npz
+tools/juanface/package*.json
+# cara de Juan: copias de trabajo y puntos faciales (datos derivados de sus fotos; se regeneran con lm.mjs)
+tools/juanface/photos*.json
+tools/juanface/juan_skin_*.jpg
+tools/juanface/juan_fit_*.npz
+
+# Python y Node
+__pycache__/
+*.pyc
+node_modules/
+
+# cara de Juan: textura y ajuste derivados de sus fotos. El juego usa models/juan.glb; estos dos archivos
+# solo hacen falta para regenerarlo y se quedan en local.
+tools/juanface/juan_skin.jpg
+tools/juanface/juan_fit.npz
+
+# cara de Ramón: fotos personales, depuración, enlaces a las herramientas de Juan y datos derivados de sus fotos (no se publican).
+# El juego usa models/ramon.glb; ramon_skin.jpg y ramon_fit.npz solo hacen falta para regenerarlo y se quedan en local.
+tools/ramonface/photos/
+tools/ramonface/_debug/
+tools/ramonface/node_modules
+tools/ramonface/*.task
+tools/ramonface/lm.html
+tools/ramonface/lm.mjs
+tools/ramonface/raster.py
+tools/ramonface/_mh_render.*
+tools/ramonface/ramon_dump.npz
+tools/ramonface/photos*.json
+tools/ramonface/ramon_skin*.jpg
+tools/ramonface/ramon_fit*.npz
+
+# cara de Germán: igual que la de Ramón (fotos personales y lo que sale de ellas no se publican; el juego usa models/german.glb)
+tools/germanface/photos/
+tools/germanface/_debug/
+tools/germanface/node_modules
+tools/germanface/*.task
+tools/germanface/lm.html
+tools/germanface/lm.mjs
+tools/germanface/raster.py
+tools/germanface/_mh_render.*
+tools/germanface/german_dump.npz
+tools/germanface/photos*.json
+tools/germanface/german_skin*.jpg
+tools/germanface/german_fit*.npz
+
+# patrocinador: la foto de la espalda (sale una persona) no se publica; sí el estampado extraído
+tools/patrocinador/fuente/
+
+# José: sus fotos y lo que sale de ellas no se publican
+tools/joseface/photos/
+tools/joseface/_debug/
+tools/joseface/node_modules
+tools/joseface/*.task
+tools/joseface/lm.html
+tools/joseface/lm.mjs
+tools/joseface/raster.py
+tools/joseface/_mh_render.*
+tools/joseface/jose_dump.npz
+tools/joseface/photos*.json
+tools/joseface/jose_skin*.jpg
+tools/joseface/jose_fit*.npz
+
+# Elio y Pilar: sus fotos y todo lo que sale de ellas se quedan en local (el juego usa models/elio.glb y models/pilar.glb).
+# De estas dos carpetas solo se publica el guion de ajuste.
+tools/elioface/*
+!tools/elioface/fit.py
+tools/pilarface/*
+!tools/pilarface/fit.py

@@ -1,0 +1,48 @@
+{
+  "name": "Woodpetanker's · Petanca 3D de Woodpecker's",
+  "short_name": "Woodpetanker's",
+  "description": "La petanca 3D de Woodpecker's Gavà: elige jugador del barrio y gana la melé contra la máquina o contra un amigo, en el mismo móvil o cada uno en el suyo.",
+  "lang": "es",
+  "id": "woodpetankers-juego.html",
+  "start_url": "woodpetankers-juego.html",
+  "scope": "woodpetankers",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#0e0a08",
+  "theme_color": "#0e0a08",
+  "icons": [
+    {
+      "src": "img/woodpetankers-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/woodpetankers-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/woodpetankers-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/woodpetankers-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "prefer_related_applications": false
+}

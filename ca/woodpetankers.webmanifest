@@ -1,0 +1,48 @@
+{
+  "name": "Woodpetanker's · Petanca 3D del Woodpecker's",
+  "short_name": "Woodpetanker's",
+  "description": "La petanca 3D del Woodpecker's Gavà: tria jugador del barri i guanya la melé contra la màquina o contra un amic, al mateix mòbil o cadascú al seu.",
+  "lang": "ca",
+  "id": "ca/woodpetankers-juego.html",
+  "start_url": "woodpetankers-juego.html",
+  "scope": "woodpetankers",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#0e0a08",
+  "theme_color": "#0e0a08",
+  "icons": [
+    {
+      "src": "../img/woodpetankers-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../img/woodpetankers-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../img/woodpetankers-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "../img/woodpetankers-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "prefer_related_applications": false
+}
