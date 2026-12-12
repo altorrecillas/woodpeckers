@@ -29,6 +29,53 @@ function speckle(g, w, h, base, cols, n, seed, size = 2) {
   for (let i = 0; i < n; i++) { g.fillStyle = cols[(r() * cols.length) | 0]; g.globalAlpha = 0.25 + r() * 0.6; const s = size * (0.5 + r()); g.fillRect(r() * w, r() * h, s, s); }
   g.globalAlpha = 1;
 }
+/* La grava, de cerca. La foto de la grava da 2 mm por punto y con la cámara baja (la tirada, vista desde detrás del
+   jugador) el suelo cercano se veía borroso. Encima va una capa de detalle: piedrecitas dibujadas, a 0,45 mm por punto,
+   que se repite cada 46 cm; aclara y oscurece el color de la foto y le añade relieve. Su media es gris neutro, así que
+   de lejos (donde el mipmap la promedia) no cambia nada ni hace aguas. */
+let _grains = null;
+function gravelGrains() {
+  if (_grains) return _grains;
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d', { willReadFrequently: true }), r = rng(4242);
+  g.fillStyle = '#585858'; g.fillRect(0, 0, S, S);                    // el hueco entre piedras, en sombra
+  // cada piedra: un polígono irregular, más claro por donde le da el sol, con su tono (de gris oscuro a casi blanco) y un filo de sombra
+  const stone = (x, y, a, b, rot, v, q) => {
+    const c = Math.cos(rot), s = Math.sin(rot), n = q.length;
+    g.beginPath();
+    for (let k = 0; k < n; k++) { const t = (k / n) * 6.2832, u = Math.cos(t) * a * q[k], w = Math.sin(t) * b * q[k]; g[k ? 'lineTo' : 'moveTo'](x + u * c - w * s, y + u * s + w * c); }
+    g.closePath();
+    const gr = g.createLinearGradient(x - a, y - a, x + a, y + a);
+    gr.addColorStop(0, `rgb(${v + 26},${v + 26},${v + 26})`); gr.addColorStop(1, `rgb(${v - 30},${v - 30},${v - 30})`);
+    g.fillStyle = gr; g.fill(); g.lineWidth = 1.1; g.strokeStyle = 'rgba(24,24,24,.6)'; g.stroke();
+  };
+  for (let i = 0; i < 15000; i++) {                                   // de gruesas a finas: de 8 a 2 mm
+    const k = i / 15000, a = (9 - 6.5 * k) * (0.6 + 0.8 * r()), b = a * (0.55 + 0.4 * r()), x = r() * S, y = r() * S, rot = r() * Math.PI, v = (70 + r() * 150) | 0;
+    const q = []; for (let j = 6 + ((r() * 3) | 0); j > 0; j--) q.push(0.75 + 0.35 * r());
+    for (const dx of x < 20 ? [0, S] : x > S - 20 ? [0, -S] : [0]) for (const dy of y < 20 ? [0, S] : y > S - 20 ? [0, -S] : [0]) stone(x + dx, y + dy, a, b, rot, v, q);   // (sin costura al repetirse)
+  }
+  const im = g.getImageData(0, 0, S, S), d = im.data; let m = 0;
+  for (let i = 0; i < d.length; i += 4) m += d[i];
+  m /= d.length / 4;
+  for (let i = 0; i < d.length; i += 4) { const v = 128 + (d[i] - m) * 1.1; d[i] = d[i + 1] = d[i + 2] = v; }   // media: gris neutro
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (_grains = t);
+}
+// (per: cuántas veces cabe el detalle en una repetición de la textura del material; amount: cuánto cambia el color; bump: cuánto relieve)
+function addGrains(m, per, amount, bump = 0) {
+  const tex = gravelGrains();
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.detailMap = { value: tex }; sh.uniforms.detailK = { value: new THREE.Vector3(per, amount, bump) };
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D detailMap;\nuniform vec3 detailK;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb *= 1.0 + ( texture2D( detailMap, vMapUv * detailK.x ).r * 2.0 - 1.0 ) * detailK.y;');
+    if (bump) sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>',
+      THREE.ShaderChunk.bumpmap_pars_fragment.replace(/texture2D\( bumpMap, ([^)]+) \)\.x/g, '( texture2D( bumpMap, $1 ).x + detailK.z * texture2D( detailMap, ( $1 ) * detailK.x ).r )'));
+  };
+  m.customProgramCacheKey = () => 'granos' + (bump ? 'R' : '');
+  return m;
+}
 const mat = (o) => new THREE.MeshStandardMaterial(o);
 function box(w, h, d, m, x, y, z, parent, shadow = true) {
   const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -178,6 +225,7 @@ function makeDust(parent) {
 }
 
 /* =================================================================== */
+const SHADE = { x: [-4.6, 8.8], y: [0, 3.6], z: [-10.8, 14.5] };     // el recinto que recibe sombra (m)
 export function buildWorld(renderer, quality) {
   const scene = new THREE.Scene();
   const r = rng(20261113);
@@ -199,25 +247,33 @@ export function buildWorld(renderer, quality) {
   const sun = new THREE.DirectionalLight('#fff0d8', 2.9);
   sun.position.copy(sunDir).multiplyScalar(30); sun.target.position.set(0, 0, -1);
   sun.castShadow = true;
-  const sm = quality === 'high' ? 4096 : quality === 'mid' ? 2048 : 1024;
-  sun.shadow.mapSize.set(sm, sm);
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 15, bottom: -15, near: 5, far: 70 });
-  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
+  /* El mapa de sombras cubre solo el recinto —la pista, el paseo y el banco, de la pared a la valla (SHADE)— y va alineado
+     con la pista: el «arriba» de su cámara es el fondo de la pista, no la vertical, que lo dejaba en diagonal y obligaba a
+     cubrir 26 × 30 m. Ahora son unos 12 × 27 m en un mapa el doble de alto que de ancho, y cada punto de sombra mide la
+     mitad (en el móvil, 1,3 cm en vez de 2,7). Lo de fuera —la calle, los árboles del fondo— no recibe sombra arrojada. */
+  const sc = sun.shadow.camera, inv = new THREE.Matrix4(), bb = new THREE.Box3(), p = new THREE.Vector3();
+  sc.up.set(0, 0, -1); sc.position.copy(sun.position); sc.lookAt(sun.target.position); sc.updateMatrixWorld();
+  inv.copy(sc.matrixWorld).invert();
+  for (const x of SHADE.x) for (const y of SHADE.y) for (const z of SHADE.z) bb.expandByPoint(p.set(x, y, z).applyMatrix4(inv));
+  Object.assign(sc, { left: bb.min.x, right: bb.max.x, bottom: bb.min.y, top: bb.max.y, near: 5, far: 70 });
+  const sm = Math.min(quality === 'low' ? 1024 : 2048, renderer.capabilities.maxTextureSize >> 1);   // (el alto es el doble: que quepa)
+  sun.shadow.mapSize.set(sm, sm * 2);
+  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
   scene.add(sun, sun.target);
 
   /* ---------- suelos ---------- */
   const W = COURT.halfW, L = COURT.halfL;
   const greyGravel = canvasTex(512, 512, (g, w, h) => speckle(g, w, h, '#9a958a', ['#6d685f', '#c8c3b7', '#857f73', '#b1ab9f'], 26000, 7, 2.2), { repeat: true });
   greyGravel.repeat.set(30, 30);
-  plane(80, 80, mat({ map: greyGravel, roughness: 1 }), 0, 0, -0.002, scene);
+  plane(80, 80, addGrains(mat({ map: greyGravel, roughness: 1 }), 80 / 30 / 0.46, 0.4), 0, 0, -0.002, scene);
 
   const courtTex = photoTex('grava.webp', (2 * W) / 1.15, (2 * L) / 1.15);
-  const court = plane(2 * W, 2 * L, mat({ map: courtTex, bumpMap: courtTex, bumpScale: 0.7, roughness: 1, color: '#f6eee2' }), 0, 0, 0.001, scene);
+  const court = plane(2 * W, 2 * L, addGrains(mat({ map: courtTex, bumpMap: courtTex, bumpScale: 0.7, roughness: 1, color: '#f6eee2' }), 2.5, 0.6, quality === 'low' ? 0 : 0.7), 0, 0, 0.001, scene);
   court.name = 'court';
 
   // franja de grava izquierda + bordillo + parterre
   const stripTex = photoTex('grava.webp', 1.1 / 1.15, 22 / 1.15);
-  plane(1.1, 22, mat({ map: stripTex, roughness: 1, color: '#f2ece0' }), -W - 0.62, 1.5, 0.001, scene);
+  plane(1.1, 22, addGrains(mat({ map: stripTex, roughness: 1, color: '#f2ece0' }), 2.5, 0.5), -W - 0.62, 1.5, 0.001, scene);
   const curbM = mat({ color: '#b9b8b2', roughness: 0.8 });
   box(0.14, 0.13, 22, curbM, -W - 1.25, 0.065, 1.5, scene);
   plane(0.55, 22, mat({ color: '#3a3226', roughness: 1 }), -W - 1.6, 1.5, 0.003, scene);
@@ -342,7 +398,7 @@ export function buildWorld(renderer, quality) {
   building(1.5, -21, 28, 6.5, 8, canvasTex(256, 128, (g, w, h) => {
     speckle(g, w, h, '#6a3a22', ['#4e2a18', '#8a4b2a', '#3a1e10'], 4000, 51, 2);
     for (let i = 0; i < w; i += 8) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(i, 0, 2, h); }
-  }), scene, 6, 1);
+  }), scene, 6, 1).receiveShadow = false;                            // (queda fuera del mapa de sombras: le llegaría solo un trozo de la del pino)
   building(17, -15, 10, 17, 10, facadeTex('#e7b8b8', '#46515e', 4, 6, 61, true), scene, 2, 2);
   building(24, -3, 10, 13, 12, facadeTex('#cfd8e6', '#3d4754', 4, 5, 71, true), scene, 2, 2);
   building(-20, 6, 10, 10, 18, facadeTex('#ead9b5', '#4f4436', 5, 4, 81, true), scene, 2, 2);

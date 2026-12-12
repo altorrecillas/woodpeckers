@@ -118,13 +118,15 @@ C = {
                 # las orejas hasta 0,4 por debajo de los ojos; arriba, canas claras, y más oscuro a los lados
                 # (color: gris cálido medido en la captura del juego, donde el cielo lo azulea: con (0.5, 0.5, 0.51) salía azulado
                 # (b* -6 a -8), con (0.6, 0.57, 0.53) malva a la sombra (b* -3 a -4) y con (0.6, 0.58, 0.5) verdoso; con este, b* +0,5 a +3,5)
-                fluff=dict(color=(0.6, 0.57, 0.495), dark=(0.1, 0.8), front_clip=0.004, part=0.045, front=0.056, volume=(0.036, 0.032, 0.026), length=(0.09, 0.065, 0.04),
+                # (12-12-2026: más corto y pegado, y algo revuelto: con volume=(0.036, 0.032, 0.026), length=(0.09, 0.065, 0.04) y mess=0.08
+                # —peinado liso y ahuecado— en el juego quedaba como un casco alto, más voluminoso que en sus fotos)
+                fluff=dict(color=(0.6, 0.57, 0.495), dark=(0.1, 0.8), front_clip=0.004, part=0.045, front=0.056, volume=(0.026, 0.023, 0.02), length=(0.065, 0.05, 0.034),
                            side_end=0.045, nape=0.012, width=0.024, wisps=0.0, spacing=0.0075, comb_over=True,
                            # suave y ahuecada, sin puntas: cada mechón hace un arco (el medio en la superficie del peinado y la punta
                            # metida debajo), con la tarjeta de canto estrecha y la raya hundida (si no, sale en abanico); part_back: a lo largo
                            # de la raya, hacia atrás (con 0, en la coronilla salía un remolino en flor); comb_up: lo peinado por encima no cae
                            part_back=1.2, comb_up=0.9, edge=0.014,
-                           mess=0.08, mid=(0.97, 1.03), tip=(0.55, 0.75), taper=0.85, fin=0.3, part_flat=0.6, edge_w=0.5, root_in=0.006),
+                           mess=0.22, mid=(0.97, 1.03), tip=(0.55, 0.75), taper=0.85, fin=0.3, part_flat=0.6, edge_w=0.5, root_in=0.006),
                 # sin pestañas de MakeHuman (en el juego parecían rímel; en sus fotos no se le ven). Ojos castaños: eye_node hace que
                 # se apliquen de verdad eyes y teeth_dark (img_of no encuentra la textura de los ojos ni la de los dientes, y se
                 # quedaba la de serie: la de los ojos, rojiza, en el juego salía morada)
@@ -2405,6 +2407,177 @@ def make_fluff(body, rig, spec):
              np.abs(V[h.in_body & ~h.in_ears & (V[:, 2] > eye_z)][:, 0]).max() * 200))
 
 
+# ---------------------------------------------------------------- gestos: parpadeo, sonrisa, boca, cejas
+# Las «unidades de expresión» de MakeHuman (las mueve cada músculo de la cara: vienen con MPFB, hechas a mano sobre su malla)
+# se añaden al .glb ya exportado como formas («morph targets») que el juego mezcla: parpadea, sonríe, abre la boca, sube o
+# frunce las cejas. La exportación no cambia (Blender no exporta formas si aplica modificadores, y aquí los aplica): las
+# formas se inyectan después, casando cada vértice del .glb con el de Blender por su posición. Lo que va pegado a la cara
+# (pestañas, cejas, barba por capas, dientes) lleva las mismas formas, tomadas de la piel que tiene más cerca.
+# Para no generarlas: NOGESTOS=1.
+EXPR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(sys.modules[HumanService.__module__].__file__))), 'data', 'targets', 'expression', 'units', 'caucasian')
+GESTOS = {                                            # forma del juego: unidades de MakeHuman que la componen
+    'blink': ('eye-left-closure', 'eye-right-closure'),       # (cada ojo se calibra: en 1, cerrado justo; ver _cierre)
+    'slit': ('eye-left-slit', 'eye-right-slit'), 'wide': ('eye-left-opened-up', 'eye-right-opened-up'),
+    'smile': ('mouth-corner-puller',), 'open': ('mouth-open',), 'down': ('mouth-depression',),
+    'upper': ('mouth-upward-retraction',),                    # (el labio de arriba sube: la sonrisa enseña los dientes de arriba)
+    'browUp': ('eyebrows-left-up', 'eyebrows-right-up'), 'browIn': ('eyebrows-left-inner-up', 'eyebrows-right-inner-up'),
+    'browDown': ('eyebrows-left-down', 'eyebrows-right-down'),
+}
+def _unidad(name, n, scale=0.1):                      # el .target: «vértice dx dy dz» en decímetros y con los ejes de MakeHuman
+    import gzip
+    d = np.zeros((n, 3), np.float32)
+    with gzip.open(os.path.join(EXPR, name + '.target.gz'), 'rt') as f:
+        for l in f:
+            q = l.split()
+            if len(q) == 4 and q[0].isdigit() and int(q[0]) < n: d[int(q[0])] = (float(q[1]) * scale, -float(q[3]) * scale, float(q[2]) * scale)
+    return d
+def _mezcla(obj):                                     # los vértices del objeto con sus formas ya mezcladas, en el mundo: lo que se exporta
+    me = obj.data; co = np.empty(len(me.vertices) * 3, np.float32)
+    if me.shape_keys:
+        sk = obj.shape_key_add(name='_mezcla', from_mix=True); sk.data.foreach_get('co', co); obj.shape_key_remove(sk)
+    else: me.vertices.foreach_get('co', co)
+    M = np.array(obj.matrix_world, np.float32)
+    return co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+def _cierre(P, base, d):
+    """Cuánto hay que aplicar el cierre de un ojo para que quede cerrado justo. La forma de MakeHuman cierra el ojo de su
+    malla de serie; con los ojos de cada uno (más abiertos o entornados, según sus fotos) se quedaría corta o se pasaría
+    (el párpado de arriba atravesando el de abajo). Se mide con los vértices que más bajan: cuánto les falta hasta el
+    vértice del párpado de abajo con el que se juntan en la malla de serie."""
+    mag = np.linalg.norm(d, axis=1); mv = np.where(mag > 1e-5)[0]; top = mag.max()
+    up = mv[d[mv, 2] < -0.35 * top]; lo = mv[d[mv, 2] > -0.05 * top]
+    if not len(up) or not len(lo): return 1.0
+    cerrado = base + d; w = []
+    for i in up[np.argsort(-mag[up])[:max(6, len(up) // 3)]]:
+        j = lo[np.argmin(np.linalg.norm(cerrado[lo] - cerrado[i], axis=1))]
+        if d[j, 2] - d[i, 2] > 1e-4: w.append((P[i, 2] - P[j, 2]) / (d[j, 2] - d[i, 2]))
+    return float(np.clip(np.median(w), 0.2, 1.6)) if w else 1.0
+def gestos_de(body):
+    """Las formas de GESTOS sobre la malla entera del cuerpo (con sus vértices de ayuda: dientes, pestañas…): {nombre: (n, 3)}."""
+    n = len(body.data.vertices); P = _mezcla(body)
+    base = np.empty(n * 3, np.float32); body.data.shape_keys.key_blocks[0].data.foreach_get('co', base); base = base.reshape(-1, 3)
+    R = np.array(body.matrix_world, np.float32)[:3, :3]
+    out = {}
+    for name, units in GESTOS.items():
+        tot = np.zeros((n, 3), np.float32)
+        for u in units:
+            du = _unidad(u, n)
+            k = _cierre(P, base, du) if name == 'blink' else 1.0
+            if name == 'blink': print('GESTOS: %s se cierra con %.2f' % (u, k))
+            tot += du * k
+        out[name] = tot @ R.T
+    return P, out
+def gestos_al_glb(path, body, P, G, pegados):
+    """Inyecta las formas en el .glb: en el cuerpo y en los objetos pegados a la cara (cada vértice toma el movimiento de
+    los 4 vértices del cuerpo que tiene más cerca)."""
+    import json, struct
+    from mathutils.kdtree import KDTree
+    def arbol(Q):
+        kd = KDTree(len(Q))
+        for i, q in enumerate(Q): kd.insert(q, i)
+        kd.balance(); return kd
+    # (la malla de MakeHuman: los 13380 primeros vértices son la piel; el resto, ayudas —dientes, pestañas, pelo, ropa—. Los
+    # dientes siguen a las ayudas (la mandíbula), no a los labios; la barba y las cejas, a la piel; las pestañas, a lo que toque)
+    PIEL = 13380; todos = np.arange(len(P))
+    items = [(body.name, P, G)]
+    for o in pegados:
+        nm = o.name.lower(); sel = todos[PIEL:] if 'teeth' in nm else todos if 'eyelash' in nm else todos[:PIEL]
+        kd_body = arbol(P[sel])
+        Q = _mezcla(o); idx = np.zeros((len(Q), 4), np.int64); w = np.zeros((len(Q), 4), np.float32)
+        for a, q in enumerate(Q):
+            for b_, (_, i, dist) in enumerate(kd_body.find_n(q, 4)): idx[a, b_] = sel[i]; w[a, b_] = 1.0 / (dist * dist + 1e-9)
+        w /= w.sum(1, keepdims=True)
+        items.append((o.name, Q, {k: (v[idx] * w[..., None]).sum(1) for k, v in G.items()}))
+    raw = open(path, 'rb').read(); jl = struct.unpack('<I', raw[12:16])[0]; j = json.loads(raw[20:20 + jl])
+    bl = struct.unpack('<I', raw[20 + jl:24 + jl])[0]; binb = bytearray(raw[28 + jl:28 + jl + bl])
+    for name, Q, D in items:
+        node = next((nd for nd in j['nodes'] if nd.get('name') == name and 'mesh' in nd), None)
+        if node is None: print('GESTOS: no está en el .glb:', name); continue
+        mesh = j['meshes'][node['mesh']]; kd = arbol(Q)
+        usados = [k for k in GESTOS if np.abs(D[k]).max() > 1e-4]      # (solo las formas que mueven algo de este objeto)
+        if not usados: continue
+        peor = 0.0
+        for prim in mesh['primitives']:
+            acc = j['accessors'][prim['attributes']['POSITION']]; bv = j['bufferViews'][acc['bufferView']]
+            assert bv.get('byteStride', 12) == 12 and acc['componentType'] == 5126
+            off = bv.get('byteOffset', 0) + acc.get('byteOffset', 0)
+            pos = np.frombuffer(bytes(binb[off:off + acc['count'] * 12]), '<f4').reshape(-1, 3)
+            idx = np.zeros(len(pos), np.int64)
+            for a, q in enumerate(pos):                               # glTF (x, y, z) = Blender (x, z, -y)
+                _, i, dist = kd.find((q[0], -q[2], q[1])); idx[a] = i; peor = max(peor, dist)
+            prim['targets'] = []
+            for k in usados:
+                dg = D[k][idx]; dg = np.ascontiguousarray(np.stack([dg[:, 0], dg[:, 2], -dg[:, 1]], 1), '<f4')
+                while len(binb) % 4: binb.append(0)
+                j['bufferViews'].append(dict(buffer=0, byteOffset=len(binb), byteLength=dg.nbytes, target=34962)); binb += dg.tobytes()
+                j['accessors'].append(dict(bufferView=len(j['bufferViews']) - 1, componentType=5126, count=len(dg), type='VEC3',
+                                           min=[float(x) for x in dg.min(0)], max=[float(x) for x in dg.max(0)]))
+                prim['targets'].append(dict(POSITION=len(j['accessors']) - 1))
+        mesh['weights'] = [0.0] * len(usados); mesh.setdefault('extras', {})['targetNames'] = usados
+        print('GESTOS: %s: %s (los vértices casan a %.4f mm)' % (name, ', '.join('%s %.1f mm' % (k, np.abs(D[k]).max() * 1000) for k in usados), peor * 1000))
+        assert peor < 2e-4, 'los vértices del .glb no casan con los de Blender'
+    while len(binb) % 4: binb.append(0)
+    j['buffers'][0]['byteLength'] = len(binb)
+    js = json.dumps(j, separators=(',', ':')).encode('utf-8'); js += b' ' * (-len(js) % 4)
+    with open(path, 'wb') as f:
+        f.write(b'glTF' + struct.pack('<II', 2, 12 + 8 + len(js) + 8 + len(binb)))
+        f.write(struct.pack('<I', len(js)) + b'JSON' + js); f.write(struct.pack('<I', len(binb)) + b'BIN\0' + bytes(binb))
+
+
+# ---------------------------------------------------------------- la cara, con más detalle
+# En la textura de la piel (2048 px) la cara ocupa un recuadro de 410 × 614: de cerca se veía blanda. El modelo lleva además
+# una textura solo de la cara al doble de resolución: el mismo recuadro ampliado (bicúbico), enfocado (el detalle fino y el
+# medio, realzados) y con un grano fino de piel. No añade nada que no esté en las fotos, salvo el grano. Va en el .glb como
+# textura «emisiva» de la piel (sin emisión: es solo el hueco donde guardarla); el juego la saca de ahí y la usa dentro del
+# recuadro (faceDetail en characters.js). Para no generarla: NOCARA=1.
+CARA = (0.78, 0.36, 0.2, 0.3)                         # x, y (desde arriba), ancho y alto del recuadro: igual que FACE en characters.js
+def _doble(a, axis):                                  # al doble, bicúbico (Catmull-Rom)
+    a = np.moveaxis(a, axis, 0); m = a.shape[0]
+    q = np.concatenate([a[:1], a[:1], a, a[-1:], a[-1:]], 0); w = (-0.0703125, 0.8671875, 0.2265625, -0.0234375)
+    out = np.empty((2 * m,) + a.shape[1:], np.float32)
+    out[0::2] = sum(w[3 - j] * q[j:j + m] for j in range(4)); out[1::2] = sum(w[j] * q[j + 1:j + 1 + m] for j in range(4))
+    return np.moveaxis(out, 0, axis)
+def _gauss(a, sig):
+    r = int(sig * 3 + 0.5); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sig) ** 2); k /= k.sum()
+    for ax in (0, 1):
+        q = np.pad(a, [(r, r) if i == ax else (0, 0) for i in range(a.ndim)], mode='edge'); m = a.shape[ax]
+        a = sum(float(w) * np.take(q, np.arange(j, j + m), axis=ax) for j, w in enumerate(k))
+    return a.astype(np.float32)
+def cara_detalle(body):
+    im = img_of(body)
+    if im is None: return None
+    a = pixels(im)[..., :3]; H, W = a.shape[:2]
+    x0 = int(round(CARA[0] * W)); x1 = x0 + int(round(CARA[2] * W)); y0 = int(round(CARA[1] * H)); y1 = y0 + int(round(CARA[3] * H))
+    f = _doble(_doble(a[H - y1:H - y0, x0:x1].astype(np.float32), 0), 1)     # (las filas de Blender van de abajo arriba)
+    b1 = _gauss(f, 1.4); b2 = _gauss(f, 5.0)
+    f = f + 0.85 * (f - b1) + 0.3 * (b1 - b2)
+    g = _gauss(np.random.default_rng(11).normal(0, 1, f.shape[:2]).astype(np.float32), 0.8); g /= g.std()
+    f = np.clip(f * (1 + 0.022 * g[..., None]), 0, 1)
+    out = bpy.data.images.new('cara_' + CUR, f.shape[1], f.shape[0], alpha=False); out.colorspace_settings.name = im.colorspace_settings.name
+    out.pixels.foreach_set(np.concatenate([f, np.ones(f.shape[:2] + (1,), np.float32)], -1).ravel())
+    path = os.path.join(TMP, 'cara_' + CUR + '.webp'); out.filepath_raw = path; out.file_format = 'WEBP'; out.save(quality=90)
+    print('CARA: %d × %d px, %d KB' % (f.shape[1], f.shape[0], os.path.getsize(path) // 1024))
+    return open(path, 'rb').read()
+def cara_al_glb(path, body, data):
+    import json, struct
+    raw = open(path, 'rb').read(); jl = struct.unpack('<I', raw[12:16])[0]; j = json.loads(raw[20:20 + jl])
+    bl = struct.unpack('<I', raw[20 + jl:24 + jl])[0]; binb = bytearray(raw[28 + jl:28 + jl + bl])
+    node = next(nd for nd in j['nodes'] if nd.get('name') == body.name and 'mesh' in nd)
+    mat = j['materials'][j['meshes'][node['mesh']]['primitives'][0]['material']]
+    while len(binb) % 4: binb.append(0)
+    j['bufferViews'].append(dict(buffer=0, byteOffset=len(binb), byteLength=len(data))); binb += data
+    j['images'].append(dict(bufferView=len(j['bufferViews']) - 1, mimeType='image/webp', name='cara_' + CUR))
+    t = json.loads(json.dumps(j['textures'][mat['pbrMetallicRoughness']['baseColorTexture']['index']]))   # (como la de la piel: mismo muestreo)
+    if 'EXT_texture_webp' in t.get('extensions', {}): t['extensions']['EXT_texture_webp']['source'] = len(j['images']) - 1
+    else: t['source'] = len(j['images']) - 1
+    j['textures'].append(t); mat['emissiveTexture'] = dict(index=len(j['textures']) - 1)
+    while len(binb) % 4: binb.append(0)
+    j['buffers'][0]['byteLength'] = len(binb)
+    js = json.dumps(j, separators=(',', ':')).encode('utf-8'); js += b' ' * (-len(js) % 4)
+    with open(path, 'wb') as f:
+        f.write(b'glTF' + struct.pack('<II', 2, 12 + 8 + len(js) + 8 + len(binb)))
+        f.write(struct.pack('<I', len(js)) + b'JSON' + js); f.write(struct.pack('<I', len(binb)) + b'BIN\0' + bytes(binb))
+
+
 for CUR in (WHICH or list(C)):
     d = C[CUR]
     clear()
@@ -2493,7 +2666,14 @@ for CUR in (WHICH or list(C)):
     if d.get('glasses'): make_glasses(body, rig, d['glasses'])
     if not os.environ.get('NOHOODIE'): make_hoodie(body, rig, dict(HOODIE, **d.get('hoodie', {})))      # hoodie: ajustes propios del jugador
     path = os.path.join(OUT, CUR + '.glb')
+    gestos = None if os.environ.get('NOGESTOS') else gestos_de(body)
+    cara = None if os.environ.get('NOCARA') else cara_detalle(body)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=False, export_apply=True, export_skins=True,
                               export_animations=False, export_morph=False, export_image_format='WEBP', export_image_quality=82,
                               export_yup=True, export_cameras=False, export_lights=False)
+    if gestos:
+        pegados = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body and
+                   (any(t in o.name.lower() for t in ('eyelash', 'eyebrow', 'teeth')) or o.name.startswith('barba'))]
+        gestos_al_glb(path, body, gestos[0], gestos[1], pegados)
+    if cara: cara_al_glb(path, body, cara)
     print('EXPORTADO', path, os.path.getsize(path) // 1024, 'KB')

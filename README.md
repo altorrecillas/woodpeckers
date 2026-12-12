@@ -761,6 +761,103 @@ LIGA=http://127.0.0.1:8787 SITE=http://127.0.0.1:8765 node tools/liga/prueba_jue
 tablas con `d1 execute --local --file schema.sql`) y la web servida en otro puerto; el juego admite `?liga=<dirección>`
 para usar otro servidor.
 
+### Movimiento de espera, cámara de la tirada, banco y sudadera (12-12-2026)
+
+Todo en `js/petanca3d/characters.js` (el animador, `Rig`, y los arreglos de malla al cargar) y `main.js` (cámara y banco).
+
+- **El «balanceo raro» de los jugadores parados era un fallo**: lo que se sumaba a la pose en cada fotograma (respiración,
+  mirada) se arrastraba al siguiente, y la respiración, pensada para 1°, mecía el pecho 10° a 60 Hz y 20° a 120 Hz. Ahora
+  la pose (`Rig.base`) va aparte de lo que se le suma, y sale igual a 30, 60 y 120 Hz.
+- **Movimiento de espera**, cada jugador a su ritmo: respiración (inspira más deprisa de lo que espira), el peso que pasa
+  de una pierna a otra cada 10–15 s con la cadera y los hombros compensando y **los pies clavados** (se mueven menos de
+  1,5 mm), un vistazo a los lados de vez en cuando, brazos que cuelgan. José carga siempre en la pierna buena.
+- **Manos**: los dedos venían rectos, de maniquí; `relaxHands` los recoge hacia la palma al cargar y `Rig.hands` los
+  abre al saludar o celebrar, los cierra en el puño de «¡buena!» y los curva alrededor de la bola (`rig.hold`).
+- **Al elegir jugador**, el elegido saluda con la mano (`rig.wave()`) y mira a la cámara.
+- **La tirada, en tercera persona** (`TCAM`, `throwCam`): al lanzar, la cámara se acerca por detrás del que lanza, por
+  encima del hombro de la bola (un encuadre para móvil en vertical y otro para pantalla ancha, y distintos para arrimar
+  —agachado— y tirar —de pie—). Al salir la bola se queda un instante a su espalda y luego va tras ella; mientras la
+  sigue, gira más deprisa de lo que se mueve (`cam.kLook`) para que la bola no se salga por arriba. Con «reducir
+  movimiento» activado en el sistema, la cámara no se acerca.
+- **El banco reacciona** (`shotGrade`, `benchReact`): con un carreau o una bola pegada al boliche levantan los brazos y
+  aplauden; si se saca una bola rival o se arrima bien llevándose el punto, aplauden; si la bola se va fuera o la melé es
+  nula, manos a la cabeza o niegan con ella; con un tiro que no da a nada, alguno niega. Cada uno a su aire y con su
+  retraso (`rig.react(pose, segundos, [otra, segundos])`, `rig.no()`); poses nuevas `sitClap` y `sitSad`.
+- **La sudadera por detrás** (`fixSeat`, al cargar cada modelo): el modelo la ceñía al cuerpo y se marcaba la raja del
+  culo, sobre todo al agacharse (cada lado del bajo seguía a su muslo). Ahora se rellena el hueco entre las nalgas, del
+  punto más salido hacia abajo la tela cae casi a plomo, la parte baja de la espalda va con la cadera de una pieza, y se
+  rehacen las normales. La tela tiene grosor y varias capas (dos mitades, elástico): para no montarlas, se mira la
+  espalda desde atrás como una foto de profundidad y todo lo que hay bajo cada milímetro se mueve lo mismo. El parche del
+  patrocinador se mueve con la tela que tiene debajo. No se tocan los `.glb`.
+
+Para las pruebas automáticas: `window.__p3d.pausa(fn)` para el juego, ya dibujado, en el fotograma en que `fn()` se
+cumple (`pausa(null)` lo reanuda), y `__p3d.benchReact('great' | 'good' | 'bad' | 'awful')`.
+
+### Retoques de los jugadores tras compararlos con las fotos, y más calidad de imagen (12-12-2026)
+
+**Jugadores** (`characters.js`; las fotos no salen del ordenador y los `.glb` no se tocan: son retoques al cargar, sobre
+una copia de la textura, y se configuran en `CHARS`):
+
+- **Ojos** (`darkEyes`, los seis): la textura los trae ámbar y al sol salían claros, casi verdes; se oscurece el iris a
+  castaño oscuro, como en las fotos, y se apaga un punto el blanco del ojo.
+- **José**: la barba salía gris clara y desvaída; ahora es oscura y cerrada en mejillas y bigote y gris en el mentón
+  (`toneBeard`, `beard` en `CHARS`). Las cejas (malla aparte) salían a trozos por encima de las gafas: ahora van fundidas
+  con la piel y con más cuerpo.
+- **Juan**: la barba (pelo por capas) era casi toda clara; se oscurece de la boca hacia arriba —patillas, mejillas,
+  bigote— y el mentón sigue blanco (`shadeBeard`, color por vértice; `beardTop`).
+- **Pilar**: la piel salía anaranjada y dura; ahora menos saturada y más clara (`toneSkin`, `skin`). El pelo, gris acero
+  en vez de gris beis (`hair`).
+- **Germán**: el pelo salía casi blanco; ahora gris plata (`hair`).
+- Sin tocar, a propósito: Ramón lleva gorra en el juego (en sus fotos va sin ella) y Pilar la sudadera roja (en las fotos,
+  rebeca morada). El peinado de Pilar es más voluminoso que en las fotos: cambiarlo es rehacer la malla del pelo.
+
+**Calidad de imagen** (`world.js`, `main.js`):
+
+- **Sombras el doble de nítidas**: el mapa de sombras del sol estaba en diagonal respecto a la pista y cubría 26 × 30 m.
+  Ahora va alineado con la pista y cubre solo el recinto (`SHADE` en `world.js`: de la pared a la valla, unos 12 × 27 m)
+  en un mapa el doble de alto que de ancho: 1024 × 2048 en móviles modestos y 2048 × 4096 en el resto. Cada punto de
+  sombra mide 1,3 cm en el móvil (antes 2,7) y 0,65 cm en ordenador (antes 0,7, con la mitad de memoria que antes). Lo
+  de fuera del recinto no recibe sombra arrojada (la pared de ladrillo del fondo ya no lleva la sombra del pino).
+- **Sombras de contacto** (`makeBlob`, `setBlob`, `feetBlobs` en `main.js`): una mancha oscura y difusa bajo cada bola,
+  bajo el boliche y bajo cada pie, para que «pisen» el suelo; se abre y se apaga al levantarse del suelo.
+- **Móviles potentes** (`strong`: 8 GB de memoria según el navegador o, si no lo dice, 6 núcleos; pantalla de densidad 2
+  o más): dibujan a 2 píxeles por punto en vez de 1,5 y con el mapa de sombras grande. Si no van sueltos,
+  `adaptQuality` baja la resolución (el doble de deprisa si va muy lento) y, con la resolución ya baja, las sombras a la
+  mitad.
+- Texturas de la ropa y del estampado con filtro anisótropo 8: el patrocinador de la espalda se lee de refilón.
+
+### Gestos y parpadeo, cara con más detalle, peinado de Pilar y grava de cerca (12-12-2026)
+
+Los seis modelos (`models/*.glb`) se han regenerado con `tools/mkchars.py` (Blender 4.5 + MPFB; el generador reproduce
+byte a byte los modelos anteriores, así que solo cambia lo que sigue). Pesan entre 1,6 y 2,4 MB (antes, 1,3–2,1).
+El service worker pasa a `wp-juego-v12` para que los juegos instalados se bajen los modelos nuevos.
+
+- **Gestos y parpadeo.** `mkchars.py` añade al `.glb` diez formas («morph targets») hechas con las unidades de expresión
+  de MakeHuman (vienen con MPFB): `blink`, `slit`, `wide`, `smile`, `open`, `down`, `upper`, `browUp`, `browIn` y
+  `browDown` (diccionario `GESTOS`). Blender no exporta formas si aplica modificadores, así que se inyectan después de
+  exportar (`gestos_al_glb`), casando cada vértice del `.glb` con el de Blender por su posición. Las llevan la piel y lo
+  que va pegado a la cara: pestañas, cejas de José, barba por capas de Juan y Germán (siguen a la piel) y dientes (siguen
+  a la mandíbula). El cierre de cada ojo se calibra por jugador (`_cierre`): con los ojos de cada uno, la forma de serie
+  se quedaba corta o se pasaba (Pilar, con los ojos entornados, cierra con 0,4; Ramón, con 0,75). `NOGESTOS=1` las omite.
+  En el juego (`Face` y `GESTO` en `characters.js`): parpadean cada 2–7 s, cada uno a su ritmo; sonríen al ser elegidos,
+  al aplaudir y al celebrar (con dientes: `joy`), ponen cara de pena con una bola mala y fruncen el ceño al apuntar. A
+  José, Pilar y Elio se les oscurecieron los dientes al generarlos (`teeth_dark`); al sonreír se aclaran (`teeth` en
+  `CHARS`). Un modelo sin formas sigue funcionando (sin gestos).
+- **Cara con más detalle.** En la textura de la piel (2048 px) la cara ocupa 410 × 614 px. El modelo lleva además la cara
+  sola a 820 × 1228 (`cara_detalle`): el mismo recuadro ampliado, enfocado y con grano fino de piel; va en el hueco de la
+  textura emisiva de la piel y el juego la usa dentro del recuadro (`faceDetail`, fundida en el borde). No añade detalle
+  que no esté en las fotos, salvo el grano: sacar más detalle real exigiría rehacer el ajuste de cada jugador con sus
+  fotos al doble de resolución (las pieles base de MakeHuman son de 2048 px). `NOCARA=1` la omite.
+- **Peinado de Pilar**: más corto, pegado y algo revuelto (`fluff` en `mkchars.py`: `volume`, `length`, `mess`); sube 2,4 cm
+  sobre la cabeza (antes 3,5) y mide 18,5 cm de ancho (antes 20,3).
+- **Grava de cerca** (`gravelGrains`, `addGrains` en `world.js`): sobre la foto de la grava (2 mm por punto) va una capa de
+  piedrecitas dibujadas, a 0,45 mm por punto, que cambia el color y añade relieve; su media es gris neutro, así que de
+  lejos no cambia nada. En la pista, la franja de grava y el suelo de alrededor.
+
+Para regenerar un jugador: `blender -b --python tools/mkchars.py -- models <nombre>` y `sh tools/compress-models.sh <nombre>`
+(el Blender 4.5 de este ordenador está en `~/.local/opt/blender-4.5.14-linux-x64/blender`). Para las pruebas,
+`CH[id].face.fixed = { smile: 1, … }` fija la cara de un jugador (`null` la suelta).
+
 ### Mover Woodpetankers a `woodpetankers.woodpeckers.es`
 
 GitHub Pages admite **un dominio por repositorio**, así que el subdominio necesita un repositorio propio (por ejemplo `woodpetankers`):

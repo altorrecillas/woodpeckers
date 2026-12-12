@@ -8,7 +8,7 @@
    - La primera visita aún no pasa por aquí: la página le manda la lista de lo que ya ha descargado ('guarda') y lo
      guarda entonces (js/petanca3d/main.js, al final). El lector de QR (jsqr.js, que en el iPhone hace falta justo
      cuando no hay internet) se guarda siempre. */
-const VERSION = 'wp-juego-v11';  // v11 (06-12-2026): el juego instalable y sin conexión, y el modo de dos jugadores
+const VERSION = 'wp-juego-v12';  // v12 (12-12-2026): modelos nuevos (gestos, cara con más detalle, peinado de Pilar); v11 (06-12-2026): instalable, sin conexión y dos jugadores
 const HEAVY = /\/(models\/[^/]+\.glb|js\/vendor\/.+\.js|img\/petanca3d\/.+|fonts\/.+\.woff2)$/;
 const FRESH = /\/((ca\/)?woodpetankers-juego\.html|(ca\/)?woodpetankers\.webmanifest|css\/(base|petanca3d)\.css|js\/petanca3d\/.+\.js|img\/woodpetankers-(escudo|icon)[^/]*\.(png|webp))$/;
 const ALWAYS = ['js/vendor/qr/jsqr.js'];

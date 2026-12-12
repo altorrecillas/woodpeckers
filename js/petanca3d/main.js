@@ -2,8 +2,8 @@
    PETANCA WOODPECKER'S 3D — juego principal
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld } from './world.js?v=2';
-import { CHARS, loadCharacter, makePortraits } from './characters.js?v=3';   // (?v=: como el de i18n.js, más abajo)
+import { buildWorld } from './world.js?v=3';
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=4';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
 import { T, BIO, LANG } from './i18n.js?v=8';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
@@ -31,8 +31,12 @@ try {
   throw e;
 }
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
-const quality = mobile ? 'low' : (devicePixelRatio > 1.5 ? 'mid' : 'high');
-let dprCap = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
+// Los móviles potentes (8 GB de memoria según el navegador; o, donde no lo dice —el iPhone—, 6 núcleos o más) dibujan como
+// un portátil: sombras al doble de detalle y hasta 2 píxeles por punto. Si luego no van sueltos, adaptQuality baja primero
+// la resolución y después las sombras, así que pasarse aquí solo cuesta unos segundos.
+const strong = mobile && devicePixelRatio >= 2 && (navigator.deviceMemory ? navigator.deviceMemory >= 8 : (navigator.hardwareConcurrency || 4) >= 6);
+const quality = mobile ? (strong ? 'mid' : 'low') : (devicePixelRatio > 1.5 ? 'mid' : 'high');
+let dprCap = Math.min(devicePixelRatio, mobile && !strong ? 1.5 : 2);
 renderer.setPixelRatio(dprCap);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -47,17 +51,18 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 
 /* ---------- cámara con suavizado ---------- */
-const cam = { pos: V3(14, 7, 16), look: V3(0, 0, 0), tPos: V3(14, 7, 16), tLook: V3(), k: 2, fov: 48, shake: 0, orbit: null,
+const cam = { pos: V3(14, 7, 16), look: V3(0, 0, 0), tPos: V3(14, 7, 16), tLook: V3(), k: 2, kLook: 0, fov: 48, shake: 0, orbit: null,
   shift: new THREE.Vector2(), tShift: new THREE.Vector2() };   // (centro de la imagen desplazado, en píxeles: solo en «Elige jugador», ver frameSel)
 const SIN_DESPLAZAR = new THREE.Vector2();
-function camTo(p, l, k = 2.2, fov) { cam.tPos.copy(p); cam.tLook.copy(l); cam.k = k; if (fov) cam.fov = fov; cam.orbit = null; cam.tShift.set(0, 0); }
+// (kLook: con qué viveza gira hacia donde mira; si no se da, la misma con la que se mueve. Siguiendo la bola en vuelo, más)
+function camTo(p, l, k = 2.2, fov, kLook = 0) { cam.tPos.copy(p); cam.tLook.copy(l); cam.k = k; cam.kLook = kLook; if (fov) cam.fov = fov; cam.orbit = null; cam.tShift.set(0, 0); }
 function camUpdate(dt, t) {
   if (cam.orbit) {
     const o = cam.orbit, a = o.a0 + Math.sin(t * o.speed) * o.amp;
     cam.tPos.set(o.c.x + Math.sin(a) * o.r, o.h, o.c.z + Math.cos(a) * o.r); cam.tLook.copy(o.look);
   }
   const f = 1 - Math.exp(-cam.k * dt);
-  cam.pos.lerp(cam.tPos, f); cam.look.lerp(cam.tLook, f);
+  cam.pos.lerp(cam.tPos, f); cam.look.lerp(cam.tLook, cam.kLook ? 1 - Math.exp(-cam.kLook * dt) : f);
   camera.fov += (cam.fov - camera.fov) * f;
   // proyección descentrada: el eje de la cámara cae en (centro de la pantalla + shift); el resto de la imagen, igual
   cam.shift.lerp(G.phase === 'select' || G.phase === 'setup' ? cam.tShift : SIN_DESPLAZAR, f);
@@ -104,6 +109,36 @@ const MATS = {
 const TEAMCOL = { p: '#fcbf49', c: '#ff5a5f' };
 const boulGeo = new THREE.SphereGeometry(R_B, 36, 24), jackGeo = new THREE.SphereGeometry(R_J, 24, 16);
 const ringGeo = new THREE.RingGeometry(0.066, 0.075, 40);
+/* Sombra de contacto: una mancha oscura y difusa en el suelo, bajo cada bola y bajo cada pie. La sombra del sol sale de un
+   mapa que cubre toda la pista y de cerca queda blanda y algo despegada de lo que la da; esta mancha es la que hace que
+   las bolas y los jugadores «pisen» el suelo. Cuanto más alto está el objeto, más grande y más tenue (a medio metro, nada). */
+const blobTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+function makeBlob() {
+  const m = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0 }));
+  m.renderOrder = 1; m.visible = false; scene.add(m); return m;
+}
+// (x, z: dónde; h: altura sobre el suelo; sx, sz: tamaño a ras de suelo; k: cuánto oscurece; rot: giro en planta)
+function setBlob(m, x, z, h, sx, sz, k, rot = 0) {
+  const f = Math.max(0, 1 - h / 0.5); m.visible = f > 0.02; if (!m.visible) return;
+  m.position.set(x, 0.006, z); m.scale.set(sx * (1 + h * 3), 1, sz * (1 + h * 3)); m.rotation.y = rot; m.material.opacity = k * f * f;
+}
+const _f1 = V3(), _f2 = V3();
+function feetBlobs() {
+  for (const id in CH) {
+    const c = CH[id]; if (!c.blobs) c.blobs = [makeBlob(), makeBlob()];
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 'r' : 'l', foot = c.bones['foot_' + s], toe = c.bones['ball_' + s], m = c.blobs[i];
+      if (!c.root.visible || !foot || !toe) { m.visible = false; continue; }
+      foot.getWorldPosition(_f1); toe.getWorldPosition(_f2);
+      setBlob(m, (_f1.x + _f2.x) / 2, (_f1.z + _f2.z) / 2, Math.max(0, _f2.y - 0.045), 0.17, 0.34, 0.42, Math.atan2(_f2.x - _f1.x, _f2.z - _f1.z));
+    }
+  }
+}
 function makeBall(team) {
   const isJack = team === 'j';
   const m = new THREE.Mesh(isJack ? jackGeo : boulGeo, MATS[team]);
@@ -114,9 +149,9 @@ function makeBall(team) {
     ring.renderOrder = 2;
     ring.rotation.x = -Math.PI / 2; scene.add(ring);
   }
-  return { mesh: m, ring, team, isJack, r: isJack ? R_J : R_B, m: isJack ? 0.03 : 0.7, pos: m.position, vel: V3(), state: 'hand', spin: 0, landed: false, hopped: false, sink: 0 };
+  return { mesh: m, ring, blob: makeBlob(), team, isJack, r: isJack ? R_J : R_B, m: isJack ? 0.03 : 0.7, pos: m.position, vel: V3(), state: 'hand', spin: 0, landed: false, hopped: false, sink: 0 };
 }
-function removeBall(b) { scene.remove(b.mesh); if (b.ring) scene.remove(b.ring); }
+function removeBall(b) { scene.remove(b.mesh); if (b.ring) scene.remove(b.ring); if (b.blob) { scene.remove(b.blob); b.blob.material.dispose(); } }
 // (en red) la bola, exactamente donde la tiene el anfitrión: la física sigue desde esos números, no desde el deslizamiento
 function endFix(b) { if (!b.fix) return; b.pos.x = b.fix.x; b.pos.z = b.fix.z; if (b.state !== 'dead') b.pos.y = b.fix.y; b.fix = null; }
 
@@ -374,6 +409,7 @@ function selectChar(id) {
   paintCards();
   CHARS.forEach((dd) => {
     const c = CH[dd.id], sel = dd.id === id;
+    if (sel && c.rig.name !== 'hero') c.rig.wave();   // (el elegido saluda con la mano)
     c.root.position.z = sel ? 4.4 : 3.6; c.rig.pose(sel ? 'hero' : 'idle', 6);
     c.root.rotation.y = sel ? -0.25 : 0;
   });
@@ -788,9 +824,24 @@ function launch(team, type, ang, power, isJackThrow = false) {
   if (G.mode === 'online') netSend({ t: 'throw', n: G.throwN + 1, team, type, ang, power, jack: isJackThrow, seed });
   throwBall(team, type, ang, power, isJackThrow, seed);
 }
+/* La tirada, en tercera persona: la cámara se acerca por detrás del que lanza, por encima del hombro de la bola, y se le
+   ve de cerca mientras lleva el brazo atrás y suelta. Al salir la bola, la cámara sigue un momento a su espalda y luego
+   va tras ella (tick). Medidas desde el que lanza: x a su derecha, z hacia atrás; para tirar se lanza de pie y para
+   arrimar, agachado; en un móvil en vertical la imagen es estrecha y la cámara va más centrada y más alta. */
+const TCAM = {
+  tall: { point: { x: 0.34, y: 1.42, z: 1.55, lx: 0.1, ly: 0.55, lz: -3.2, fov: 58 }, shoot: { x: 0.36, y: 2.0, z: 1.75, lx: 0.1, ly: 0.95, lz: -3.4, fov: 58 } },
+  wide: { point: { x: 0.72, y: 1.2, z: 1.5, lx: 0.28, ly: 0.5, lz: -3.2, fov: 46 }, shoot: { x: 0.8, y: 1.74, z: 1.65, lx: 0.32, ly: 1.0, lz: -3.4, fov: 46 } },
+};
+function throwCam(ch, type) {
+  const c = TCAM[innerWidth / innerHeight < 0.85 ? 'tall' : 'wide'][type === 'shoot' ? 'shoot' : 'point'], p = ch.root.position, k = ch.rig.k;
+  return { pos: V3(p.x + c.x, c.y * k, p.z + c.z), look: V3(p.x + c.lx, c.ly, p.z + c.lz), fov: c.fov };
+}
+const smooth01 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 function throwBall(team, type, ang, power, isJackThrow, seed = (Math.random() * 4294967296) >>> 0) {
   G.phase = 'throw'; G.throwN++;
   const ch = chOf(team), run = G.run;
+  const tc = reduceMotion ? null : throwCam(ch, type);
+  if (tc) camTo(tc.pos, tc.look, 3.4, tc.fov);
   const ball = makeBall(isJackThrow ? 'j' : team);
   ball.thrownBy = team; ball.type = type;
   G.balls.push(ball); if (isJackThrow) G.jack = ball; else { G.left[team]--; G.thrower = team; }
@@ -808,7 +859,7 @@ function throwBall(team, type, ang, power, isJackThrow, seed = (Math.random() * 
     ball.pos.set(pr.origin.x, pr.origin.y, pr.origin.z);
     ball.vel.set(pr.vel.x, pr.vel.y, pr.vel.z);
     ball.spin = spin; ball.state = 'flying'; G.hand = null;
-    G.flight = { ball, type, team, t: 0, slowDone: false };
+    G.flight = { ball, type, team, t: 0, slowDone: false, cam: tc };
     G.hitInfo = null;
     G.rng = seeded(seed); G.acc = 0;                 // (el mismo azar y los mismos pasos en los dos móviles: simulate)
     Audio.whoosh();
@@ -876,11 +927,41 @@ function afterSettle() {
   present(out, f);
   return out;
 }
+/* Los del banco reaccionan a la tirada: si ha sido buena aplauden o levantan los brazos, y si ha sido muy mala se llevan
+   las manos a la cabeza o niegan con ella. Cada uno a su aire: ni todos hacen lo mismo ni a la vez, y alguno ni se inmuta.
+   grade: 'great' (carreau, o una bola pegada al boliche), 'good' (saca una bola rival, o arrima bien y se lleva el punto),
+   'bad' (tira a sacar y no da a nada, o arrima muy lejos), 'awful' (la bola fuera de la pista, o melé nula). */
+function shotGrade(out, f, hold) {
+  if (out.includes('null')) return 'awful';
+  if (!f || !f.ball || f.ball.isJack || !G.jack) return null;
+  if (out.includes('carreau')) return 'great';
+  if (f.ball.state === 'dead') return 'awful';
+  if (out.includes('hit')) return 'good';
+  if (f.type !== 'point') return 'bad';
+  const d = Math.hypot(f.ball.pos.x - G.jack.pos.x, f.ball.pos.z - G.jack.pos.z) - R_B - R_J;
+  return d < 0.08 ? 'great' : d < 0.3 && hold === f.team ? 'good' : d > 2.2 ? 'bad' : null;
+}
+function benchReact(grade) {
+  if (!grade) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (const id in CH) {
+    const c = CH[id]; if (!c.seated || !c.root.visible) continue;
+    const r = Math.random();
+    later(rnd(0, 500), () => {
+      if (!c.seated) return;
+      if (grade === 'great') { if (r < 0.55) c.rig.react('sitCheer', rnd(1.2, 1.8), ['sitClap', rnd(1.4, 2.2)]); else c.rig.react('sitClap', rnd(2.4, 3.4)); }
+      else if (grade === 'good') { if (r < 0.65) c.rig.react('sitClap', rnd(1.5, 2.4)); else if (r < 0.8) c.rig.react('sitCheer', rnd(1, 1.5)); }
+      else if (grade === 'awful') { if (r < 0.55) c.rig.react('sitSad', rnd(1.8, 2.6)); else if (r < 0.85) c.rig.no(rnd(1.2, 1.6)); }
+      else if (r < 0.3) c.rig.react('sitSad', rnd(1.2, 1.8)); else if (r < 0.7) c.rig.no(rnd(1, 1.4));
+    });
+  }
+}
 function present(out, f) {
-  if (out.includes('null')) { if (G.mode === 'reto') toast(L.retoNoMark, L.retoJackOut, 'bad'); else toast(T.nullMene, T.nullWhy, 'bad'); return; }
+  if (out.includes('null')) { if (G.mode === 'reto') toast(L.retoNoMark, L.retoJackOut, 'bad'); else toast(T.nullMene, T.nullWhy, 'bad'); benchReact('awful'); return; }
   if (out.includes('carreau')) { toast(T.carreau, nameOf(f.team), 'gold'); buzz([30, 40, 60]); Audio.applause(0.8); chOf(f.team).rig.pose('cheer', 6); }
   else if (out.includes('hit')) toast(T.hit, '', 'info');
   const hold = updatePoint();
+  { const g = shotGrade(out, f, hold); benchReact(g); if (g === 'good') Audio.applause(0.4); else if (g === 'great' && !out.includes('carreau')) Audio.applause(0.8); }
   if (f && f.ball && !f.ball.isJack && !out.includes('carreau')) {
     const ch = chOf(f.team), oth = chOf(other(f.team));
     if (f.ball.state === 'dead') ch.rig.pose('sad', 5);
@@ -948,7 +1029,7 @@ function endMene(forced) {
       G.starter = win; updatePips();
       toast(T.meneWon(nameOf(win)), T.scores(nameOf(win), suma), goodFor(win) ? 'gold' : 'bad');
       chOf(win).rig.pose('cheer', 6); chOf(other(win)).rig.pose('sad', 5);
-      for (const id in CH) if (CH[id].seated) CH[id].rig.pose(Math.random() < 0.6 ? 'sitCheer' : 'sit', 5);
+      for (const id in CH) if (CH[id].seated) { const r = Math.random(); CH[id].rig.pose(r < 0.45 ? 'sitCheer' : r < 0.85 ? 'sitClap' : 'sit', 5); }   // (fin de la melé: el banco, brazos arriba o aplaudiendo)
       Audio.applause(goodFor(win) ? 1 : 0.4);
     }
     later(1600, () => {
@@ -1300,8 +1381,12 @@ function adaptQuality(ms) {
   if (perf.n < 90) return;
   const avg = perf.sum / perf.n; perf.n = 0; perf.sum = 0;
   if (perf.cool > 0) { perf.cool--; return; }       // los primeros segundos (compilación de shaders) no cuentan
-  if (avg > 25 && dprCap > 0.75) {
-    dprCap = Math.max(0.75, +(dprCap - 0.25).toFixed(2));
+  if (avg <= 25) return;
+  const sh = world.sun.shadow;
+  if (dprCap <= 1.25 && !perf.cut && sh.mapSize.y > 1024) {         // con poca resolución y aún lento: las sombras, a la mitad (una vez)
+    perf.cut = true; sh.mapSize.multiplyScalar(0.5); if (sh.map) { sh.map.dispose(); sh.map = null; } perf.cool = 1;
+  } else if (dprCap > 0.75) {                                       // (muy lento: baja el doble de una vez)
+    dprCap = Math.max(0.75, +(dprCap - (avg > 40 ? 0.5 : 0.25)).toFixed(2));
     renderer.setPixelRatio(dprCap); resize(); perf.cool = 1;
   }
 }
@@ -1309,8 +1394,10 @@ function adaptQuality(ms) {
 // un ordenador; ?rapido=N pasa el tiempo N veces más deprisa. La física va a pasos fijos: sale igual)
 const TEST = new URLSearchParams(location.search);
 const NORENDER = TEST.has('norender'), RAPIDO = clamp(+TEST.get('rapido') || 1, 1, 8);
+let pausa = null;   // (pruebas: __p3d.pausa(fn) para el juego, dibujado, en el fotograma en que fn() se cumple; __p3d.pausa(null) lo reanuda)
 function frame(now) {
   requestAnimationFrame(frame);
+  if (pausa) { if (pausa === true) { last = now; return; } if (pausa()) { pausa = true; renderer.render(scene, camera); last = now; return; } }
   const ms = now - last;
   const dt = Math.min(0.05, ms / 1000) * RAPIDO; last = now;
   tick(dt);
@@ -1324,6 +1411,7 @@ function tick(dt) {
   const sdt = dt * timeScale;
 
   for (const id in CH) if (CH[id].root.visible) CH[id].rig.update(sdt);
+  feetBlobs();
   if (G.hand) { G.hand.ch.root.updateMatrixWorld(true); G.hand.ch.j.gripR.getWorldPosition(_v); G.hand.ball.pos.copy(_v); }
 
   if (G.phase === 'sim') {
@@ -1331,8 +1419,14 @@ function tick(dt) {
     const f = G.flight;
     if (f) {
       const b = f.ball;
-      if (b.state === 'flying') camTo(V3(b.pos.x + 0.9, b.pos.y + 0.75, b.pos.z + 2.3), V3(b.pos.x, b.pos.y * 0.5, b.pos.z - 1.4), 4.5, 48);
-      else if (b.state === 'rolling') camTo(V3(b.pos.x + 0.7, 0.85, b.pos.z + 1.55), V3(b.pos.x, 0.05, b.pos.z - 0.3), 3, 44);
+      if (b.state === 'flying') {
+        f.t += sdt;
+        const fp = V3(b.pos.x + 0.9, b.pos.y + 0.75, b.pos.z + 2.3), fl = V3(b.pos.x, b.pos.y * 0.5, b.pos.z - 1.4);
+        // (el primer instante, aún a la espalda del que lanza: se le ve acompañar el gesto mientras la bola sale)
+        const s = f.cam ? smooth01((f.t - 0.22) / 0.5) : 1;
+        if (s < 1) { fp.lerpVectors(f.cam.pos, fp, s); fl.lerpVectors(_v.copy(f.cam.look).lerp(b.pos, 0.6), fl, s); }
+        camTo(fp, fl, 4.5, f.cam ? f.cam.fov + (48 - f.cam.fov) * s : 48, 9);
+      } else if (b.state === 'rolling') camTo(V3(b.pos.x + 0.7, 0.85, b.pos.z + 1.55), V3(b.pos.x, 0.05, b.pos.z - 0.3), 3, 44);
     }
     if (!isMoving(G.balls)) {
       G.settleT += dt;
@@ -1372,6 +1466,7 @@ function tick(dt) {
       if (!b.deadMat) { b.mesh.material = b.mesh.material.clone(); b.deadMat = true; }
       b.sink = Math.min(1, b.sink + dt * 0.8); b.mesh.position.y = b.r - b.sink * b.r * 0.4; b.mesh.material.color.lerp(DEAD_COL, Math.min(1, dt * 3));
     }
+    setBlob(b.blob, b.pos.x, b.pos.z, Math.max(0, b.mesh.position.y - b.r), b.r * 3.3, b.r * 3.3, b.state === 'dead' ? 0.25 : 0.5);
     if (b.ring) {
       b.ring.position.set(b.pos.x, 0.008, b.pos.z);
       const holds = b === G.holder;
@@ -1387,7 +1482,13 @@ function tick(dt) {
   // todos siguen la bola con la mirada; si no hay ninguna en movimiento, miran al boliche
   const fb = G.flight && G.flight.ball, watching = fb && (fb.state === 'flying' || fb.state === 'rolling') ? fb.pos
     : (G.jack && ['aim', 'touch', 'cpu', 'remote', 'throw', 'settled', 'measure'].includes(G.phase) ? G.jack.pos : null);
-  for (const id in CH) CH[id].rig.look = CH[id].root.visible ? watching : null;
+  // (eligiendo jugador, el elegido mira a quien juega; los demás, a lo suyo)
+  const choosing = G.phase === 'select' || G.phase === 'setup';
+  const chosen = G.phase === 'select' ? G[selKey()] : G.phase === 'setup' ? (G.mode === 'online' ? G[selKey(G.me)] : G.pid) : null;
+  for (const id in CH) {
+    CH[id].rig.look = !CH[id].root.visible ? null : choosing ? (id === chosen ? camera.position : null) : watching;
+    CH[id].rig.hold = !!(G.hand && G.hand.ch === CH[id]);   // (con la bola en la mano, los dedos la rodean)
+  }
   // etiquetas de medición
   const labels = $('#labels');
   if (labels && labels.children.length) for (const el of labels.children) {
@@ -1850,4 +1951,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, ON, camera, cam, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };
+window.__p3d = { G, CH, ON, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };

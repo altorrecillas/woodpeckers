@@ -182,10 +182,10 @@ try {
     // lo guarda todo (la página se lo pasa al registrarlo)
     await waitFor(p, async () => {
       if (!navigator.serviceWorker.controller) return false;
-      const c = await caches.open('wp-juego-v11'); const k = (await c.keys()).map((r) => r.url);
+      const c = await caches.open('wp-juego-v12'); const k = (await c.keys()).map((r) => r.url);
       return k.filter((u) => u.endsWith('.glb')).length >= 6 && k.some((u) => /jsqr\.js$/.test(u)) && k.some((u) => /woodpetankers-juego\.html$/.test(u));
     }, null, 60000, 'el juego guardado');
-    const keys = await p.evaluate(async () => (await (await caches.open('wp-juego-v11')).keys()).map((r) => new URL(r.url).pathname));
+    const keys = await p.evaluate(async () => (await (await caches.open('wp-juego-v12')).keys()).map((r) => new URL(r.url).pathname));
     check(true, `guardados ${keys.length} ficheros (${keys.filter((u) => u.endsWith('.glb')).length} jugadores 3D)`);
     check(!keys.some((u) => /index\.html|carta|politica/.test(u)), 'solo el juego: nada del resto de la web');
     await ctx.setOffline(true);
