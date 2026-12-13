@@ -223,6 +223,14 @@ el I (sábado 02-05-2026, mismo sitio; `img/torneo-interbarrio-2026-i-cartel-{36
 como torneos pasados (el año sale del día de la semana de los carteles: en 2026, el 2-5 y el 13-6 caen en sábado). Para añadir otro: otro `<li class="wp-torneo">` en la lista, en castellano y en catalán, con sus datos
 tal como vienen en el cartel (sin inventar nada).
 
+**Patrocinadores de un torneo** (13-12-2026): la ficha de la Melé de Petanca solidaria lleva la lámina con los logotipos de
+sus patrocinadores (`.wp-torneo-patros`, dentro del cuerpo de la ficha, antes de «Organiza…»), que el usuario mandó el día
+del torneo: `img/torneo-marato-2026-patrocinadores-{640,1280}.webp`. Se abre en grande (`#torneoPatros`, `.wp-patros-dialog`);
+en un móvil la lámina en grande no cabe a un tamaño que se lea, así que se enseña a 760 px de ancho y se desliza de lado
+(`.wp-patros-vista`). Sigue en color cuando la ficha pasa a «Torneos celebrados». El texto alternativo nombra los
+patrocinadores que se leen con seguridad en la lámina (los logotipos sin nombre legible quedan en «entre otros»): si falta
+o sobra alguno, se corrige en el `alt` de las dos imágenes, en las dos páginas.
+
 **Patrocinadores** (`#patrocinador`, entre la plantilla y la liga): desde el 04-12-2026 son dos, la Peluquería de
 Caballeros Guillermo y Transportes Osete, S.L., con el título «Nuestros patrocinadores» y una tarjeta cada uno, lado a lado
 (uno debajo del otro en menos de 900 px). Guillermo: su estampado sobre un trozo de «sudadera» granate con pespunte (CSS),
@@ -857,6 +865,40 @@ El service worker pasa a `wp-juego-v12` para que los juegos instalados se bajen 
 Para regenerar un jugador: `blender -b --python tools/mkchars.py -- models <nombre>` y `sh tools/compress-models.sh <nombre>`
 (el Blender 4.5 de este ordenador está en `~/.local/opt/blender-4.5.14-linux-x64/blender`). Para las pruebas,
 `CH[id].face.fixed = { smile: 1, … }` fija la cara de un jugador (`null` la suelta).
+
+### El banco, en primer plano en el móvil en vertical (13-12-2026)
+
+Con el móvil en vertical la imagen solo abarca unos 28° de ancho y el banco, a un lado de la pista, queda fuera: no se
+veía a los sentados aplaudir ni lamentarse. Ahora, cuando reaccionan, la cámara corta un momento al banco, como en una
+retransmisión, y vuelve a donde estaba (`benchCut`, `frameSeated`, `BS` y `BCAM` en `main.js`):
+
+- **Tras una tirada**: 1,65 s (2 s si es muy buena). Con una tirada muy buena o muy mala sale siempre; con una buena o una
+  mala, no siempre (8 de cada 10 si la tirada es de quien juega en ese móvil, algo menos de la mitad si no) ni dos veces
+  seguidas; con la última bola de la melé no sale, porque sale enseguida al medir.
+- **Al acabar la melé**, cuando el banco celebra: 1,3 s, y vuelve a la medición (las medidas se esconden mientras).
+- **Tres planos**: cada banco de cerca (dos personas: se les ve la cara) o los dos a la vez; se elige el banco donde más
+  se mueven. El encuadre se calcula con los que están sentados y el ancho de la pantalla.
+- El juego espera a que acabe el plano antes del turno siguiente (`BS.hold`). En red, cada móvil decide por su cuenta si
+  lo enseña: el anfitrión retrasa el turno y el que se une aguanta mientras lo que le llega (`BS.until`, en `netPump`).
+- En horizontal no cambia nada: ahí el banco ya se ve al fondo al apuntar.
+
+Probado con un móvil de 412 × 860 en una partida de verdad (corta, espera y vuelve; los mandos, ocultos; la medición,
+intacta) y con una partida entera en red con los dos móviles en vertical.
+
+### Sentarse a la medida (13-12-2026)
+
+Con el banco en primer plano se vio que Pilar no estaba bien sentada: la postura de sentado bajaba la cadera lo mismo a
+todos, en proporción a la estatura, y ella tiene las piernas proporcionalmente más cortas. La cadera le quedaba a 38 cm
+del suelo (el asiento está a 47): los listones le pasaban por encima de los muslos y tenía los pies hundidos en el suelo.
+A Germán se le hundían los pies 4 cm y a José, el talón de la pierna estirada, 14.
+
+Ahora cada uno se sienta a su medida (`seatFit` y `seatUnder` en `characters.js`). La primera vez que alguien se sienta
+se mide, con el modelo ya sentado, cuánto hay de la articulación de la cadera a la parte de abajo del muslo (1–6 ms), y
+con eso y el largo de sus piernas (`ch.leg`, medido al cargar) se calcula la altura de la cadera, la inclinación del
+muslo para que la planta llegue justo al suelo y, para la pierna que José no dobla, la inclinación con la que apoya el
+talón. Pilar queda con la cadera a 55 cm, los muslos cayendo 15° hacia la rodilla y las puntas de los pies apoyadas,
+como se sienta en un banco quien no llega bien al suelo. A los otros cinco apenas les cambia: las suelas, a ras de suelo.
+No hay números por jugador: si se regenera un modelo, se vuelve a medir solo.
 
 ### Mover Woodpetankers a `woodpetankers.woodpeckers.es`
 

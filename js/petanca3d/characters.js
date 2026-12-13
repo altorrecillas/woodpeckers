@@ -428,7 +428,14 @@ export async function loadCharacter(d, onProgress) {
   const j = buildProxy(proxyRoot); j.gripR = grip;
   const faces = [], teeth = [];
   model.traverse((o) => { if (!o.isMesh) return; if (o.morphTargetDictionary && o.morphTargetInfluences) faces.push(o); if (d.teeth && /teeth/i.test(o.material.name)) teeth.push(o.material); });
-  const ch = { def: d, root, body, j, bones, rest, order, topParentQ, model, proxyRoot, fingers, face: faces.length ? new Face(faces, teeth, d.teeth) : null, rig: null };
+  // las medidas de las piernas, de pie como viene el modelo: para sentarse a la medida (seatFit)
+  let leg = null;
+  if (bones.thigh_l && bones.calf_l && bones.foot_l && bones.ball_l) {
+    model.updateMatrixWorld(true);
+    const wp = (n) => bones[n].getWorldPosition(new THREE.Vector3()), h = wp('thigh_l'), kn = wp('calf_l'), an = wp('foot_l'), bl = wp('ball_l');
+    leg = { hip: h.y, lt: h.distanceTo(kn), ls: kn.distanceTo(an), ank: an.y, lf: Math.hypot(bl.x - an.x, bl.z - an.z) };
+  }
+  const ch = { def: d, root, body, j, bones, rest, order, topParentQ, model, proxyRoot, fingers, leg, face: faces.length ? new Face(faces, teeth, d.teeth) : null, rig: null };
   ch.rig = new Rig(ch);
   return ch;
 }
@@ -544,12 +551,73 @@ function limpJoints(j, name, side) {
 const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'wrL', 'shR', 'elR', 'wrR', 'hipL', 'kneeL', 'ankL', 'hipR', 'kneeR', 'ankR'];
 const QCACHE = {};
 const _e = new THREE.Euler();
-function poseQ(name, limp) {
-  const key = limp ? name + '|' + limp : name;
+// (fit: el ajuste de sentado de ese jugador, seatFit; solo cuenta en las posturas de sentado)
+function poseQ(name, limp, fit) {
+  if (fit && !/^sit/.test(name)) fit = null;
+  const key = (limp ? name + '|' + limp : name) + (fit ? '|' + fit.id : '');
   if (QCACHE[key]) return QCACHE[key];
-  const p = P[name], q = {}, j = limp ? limpJoints(p.j, name, limp) : p.j;
+  const p = P[name], q = {};
+  let j = limp ? limpJoints(p.j, name, limp) : p.j;
+  if (fit) {
+    j = { ...j };
+    for (const s of ['L', 'R']) {
+      const f = limp === s ? fit.lame : fit.leg;
+      for (const [n, v] of [['hip', f.hip], ['knee', f.knee], ['ank', f.ank]]) { const a = j[n + s] || [0, 0, 0]; j[n + s] = [v, a[1], a[2]]; }
+    }
+  }
   for (const n of JOINTS) { const a = j[n] || [0, 0, 0]; q[n] = new THREE.Quaternion().setFromEuler(_e.set(a[0], a[1], a[2])); }
-  return (QCACHE[key] = { y: p.y, q });
+  return (QCACHE[key] = { y: fit ? fit.y : p.y, q });
+}
+/* Sentarse a la medida. La postura de sentado (P.sit) bajaba la cadera lo mismo a todos, en proporción a la estatura, con
+   los muslos casi horizontales y las espinillas a plomo. Pero no todos tienen las piernas igual de largas: a Pilar, que
+   las tiene cortas, la cadera le quedaba 17 cm por debajo del asiento (los listones le pasaban por encima de los muslos)
+   y los pies, hundidos en el suelo; a Germán se le hundían los pies 4 cm y a José, el talón de la pierna estirada, 14.
+   Ahora, la primera vez que uno se sienta, se mide (con el modelo ya sentado) cuánto hay de la articulación de la cadera
+   a la parte de abajo del muslo, y con eso y el largo de sus piernas se calcula:
+   - la altura de la cadera: la parte de abajo del muslo, a SEAT_Y (3 cm hundida en los listones, como si cedieran);
+   - la inclinación del muslo (a) para que la planta llegue justo al suelo con la espinilla a plomo: con las piernas
+     largas, las rodillas quedan algo por encima de la cadera (hasta A_MIN) y, si aún sobra pierna, los pies se
+     adelantan (b); con las piernas cortas, el muslo cae hacia la rodilla (hasta A_MAX) y, si aún no llega, apoya las
+     puntas (t): es como se sienta en un banco quien no llega bien al suelo;
+   - la pierna que no se dobla (cojera): con la rodilla a su ángulo, la inclinación del muslo con la que el talón llega al
+     suelo, y la punta del pie hacia arriba.
+   Los ángulos son los de P: cadera −π/2 + a, rodilla π/2 − a − b; el pie queda plano si cadera + rodilla + tobillo = 0. */
+const SEAT_Y = 0.435, A_MIN = -0.14, A_MAX = 0.26, TOE_UP = 0.27;
+const _sv = new THREE.Vector3();
+// de la articulación de la cadera a la parte de abajo del muslo (el de la pierna buena), con el modelo sentado
+function seatUnder(ch, side) {
+  ch.root.updateMatrixWorld(true);
+  const bone = ch.bones['thigh_' + side], hip = ch.root.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+  let min = Infinity;
+  ch.model.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    const bi = o.skeleton.bones.indexOf(bone), si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+    if (bi < 0 || !si || !sw) return;
+    for (let i = 0, n = si.count; i < n; i++) {
+      let w = 0; for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === bi) w += sw.getComponent(i, c);
+      if (w < 0.5) continue;
+      ch.root.worldToLocal(o.getVertexPosition(i, _sv).applyMatrix4(o.matrixWorld));
+      const f = _sv.z - hip.z;                                          // (hacia delante de la cadera)
+      if (f > 0.03 && f < 0.15 && _sv.y < min) min = _sv.y;
+    }
+  });
+  return min < Infinity ? hip.y - min : 0.095 * ch.rig.k;
+}
+function seatFit(ch) {
+  const L = ch.leg, limp = ch.def.limp, under = seatUnder(ch, limp === 'L' ? 'r' : 'l');
+  const hh = SEAT_Y + under, D = hh - L.ank;                          // la cadera, y de ahí al tobillo con el pie plano en el suelo
+  let a = Math.asin(Math.max(-1, Math.min(1, (D - L.ls) / L.lt))), b = 0, t = 0;
+  if (a < A_MIN) { a = A_MIN; b = Math.acos(Math.max(0, Math.min(1, (D - L.lt * Math.sin(a)) / L.ls))); }
+  else if (a > A_MAX) { a = A_MAX; t = Math.min(0.6, Math.asin(Math.max(0, Math.min(1, (D - L.lt * Math.sin(a) - L.ls) / L.lf)))); }
+  const fit = { id: ch.def.id, under, a, b, t, y: (hh - L.hip) / ch.rig.k, leg: { hip: -Math.PI / 2 + a, knee: Math.PI / 2 - a - b, ank: b + t }, lame: null };
+  if (limp) {
+    // (por bisección: cuanto más cae el muslo, más baja el talón)
+    const K = LIMP.sit.kneeR[0], h = (x) => hh - L.lt * Math.sin(x) - L.ls * Math.cos(Math.PI / 2 - x - K) - (L.ank + 0.01);
+    let lo = -0.2, hi = 0.7; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (h(m) > 0) lo = m; else hi = m; }
+    const x = (lo + hi) / 2;
+    fit.lame = { hip: -Math.PI / 2 + x, knee: K, ank: Math.PI / 2 - x - K - TOE_UP };
+  }
+  return fit;
 }
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
@@ -608,6 +676,7 @@ const preZ = (o, a) => o.quaternion.premultiply(_qa.setFromAxisAngle(AXZ, a));  
 class Rig {
   constructor(ch) {
     this.ch = ch; this.k = (ch.def.height || 1.75) / 1.75; this.limp = ch.def.limp;
+    this.fit = null;                                                // (el ajuste de sentado: se calcula la primera vez que se sienta, snap)
     this.name = 'idle'; this.target = poseQ('idle', this.limp); this.y = 0; this.speed = 7; this.seq = null;
     this.base = {}; for (const n of JOINTS) this.base[n] = this.target.q[n].clone();
     this.time = Math.random() * 60; this.breath = 1; this.look = null; this.lk = { yaw: 0, pitch: 0 };
@@ -619,16 +688,21 @@ class Rig {
     this.back = null; this.clapT = 0; this.noT = 9;
     this.gl = { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 1.5 + r() * 5 };
   }
-  pose(name, speed = 7) { this.seq = null; this.back = null; this.name = name; this.target = poseQ(name, this.limp); this.speed = speed; }
+  pose(name, speed = 7) { this.seq = null; this.back = null; this.name = name; this.target = poseQ(name, this.limp, this.fit); this.speed = speed; }
   // un gesto de un rato y vuelta a la postura en que estaba (los del banco: brazos arriba, aplaudir, manos a la cabeza);
   // then: [otro gesto, segundos] para encadenar uno más antes de volver
   react(name, secs, then) { const home = this.back ? this.back.to : this.name; this.pose(name, 6); this.back = { t: secs, to: home, then }; this.clapT = Math.random(); }
   no(secs = 1.3) { this.noT = -secs; }   // negar con la cabeza
   // (la pose tal cual, sin nada sumado: para los retratos y para sentarlos en el banco)
   snap(name) {
-    this.pose(name); const t = this.target;
-    for (const n of JOINTS) { this.base[n].copy(t.q[n]); this.ch.j[n].quaternion.copy(t.q[n]); }
-    this.y = t.y; this.ch.body.position.set(0, this.y * this.k, 0); retarget(this.ch);
+    const put = () => {
+      this.pose(name); const t = this.target;
+      for (const n of JOINTS) { this.base[n].copy(t.q[n]); this.ch.j[n].quaternion.copy(t.q[n]); }
+      this.y = t.y; this.ch.body.position.set(0, this.y * this.k, 0); retarget(this.ch);
+    };
+    put();
+    // (la primera vez que se sienta: con la postura de serie puesta, se mide y se le ajusta: seatFit)
+    if (!this.fit && this.ch.leg && /^sit/.test(name)) { this.fit = seatFit(this.ch); put(); }
   }
   /* keys: [{t: segundos, p: 'pose', ev?: 'nombre'}] */
   play(keys, onEvent, onEnd) { this.seq = { keys, t: 0, fired: new Set(), onEvent, onEnd, from: this.capture() }; }
@@ -655,14 +729,14 @@ class Rig {
       const k = s.keys; let i = 0;
       while (i < k.length - 1 && s.t >= k[i + 1].t) i++;
       for (const key of k) if (key.ev && s.t >= key.t && !s.fired.has(key)) { s.fired.add(key); s.onEvent && s.onEvent(key.ev); }
-      const P0 = i === 0 && s.t < k[0].t ? s.from : poseQ(k[i].p, this.limp);
+      const P0 = i === 0 && s.t < k[0].t ? s.from : poseQ(k[i].p, this.limp, this.fit);
       const nxt = k[Math.min(i + 1, k.length - 1)];
-      const P1 = poseQ(s.t < k[0].t ? k[0].p : nxt.p, this.limp);
+      const P1 = poseQ(s.t < k[0].t ? k[0].p : nxt.p, this.limp, this.fit);
       const t0 = s.t < k[0].t ? 0 : k[i].t, t1 = s.t < k[0].t ? k[0].t : nxt.t;
       const a = t1 > t0 ? ease(Math.min(1, (s.t - t0) / (t1 - t0))) : 1;
       for (const n of JOINTS) B[n].slerpQuaternions(P0.q[n], P1.q[n], a);
       this.y = P0.y + (P1.y - P0.y) * a;
-      if (s.t >= k[k.length - 1].t) { const end = s.onEnd; this.name = k[k.length - 1].p; this.target = poseQ(this.name, this.limp); this.seq = null; end && end(); }
+      if (s.t >= k[k.length - 1].t) { const end = s.onEnd; this.name = k[k.length - 1].p; this.target = poseQ(this.name, this.limp, this.fit); this.seq = null; end && end(); }
     } else {
       const f = 1 - Math.exp(-this.speed * dt);
       for (const n of JOINTS) B[n].slerp(this.target.q[n], f);

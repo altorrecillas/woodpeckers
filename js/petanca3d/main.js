@@ -3,7 +3,7 @@
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld } from './world.js?v=3';
-import { CHARS, loadCharacter, makePortraits } from './characters.js?v=4';   // (?v=: como el de i18n.js, más abajo)
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=5';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
 import { T, BIO, LANG } from './i18n.js?v=8';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
@@ -56,6 +56,8 @@ const cam = { pos: V3(14, 7, 16), look: V3(0, 0, 0), tPos: V3(14, 7, 16), tLook:
 const SIN_DESPLAZAR = new THREE.Vector2();
 // (kLook: con qué viveza gira hacia donde mira; si no se da, la misma con la que se mueve. Siguiendo la bola en vuelo, más)
 function camTo(p, l, k = 2.2, fov, kLook = 0) { cam.tPos.copy(p); cam.tLook.copy(l); cam.k = k; cam.kLook = kLook; if (fov) cam.fov = fov; cam.orbit = null; cam.tShift.set(0, 0); }
+// (un corte: la cámara aparece ya en su sitio, sin viaje)
+function camCut(p, l, fov) { camTo(p, l, 2.2, fov); cam.pos.copy(p); cam.look.copy(l); camera.fov = fov; }
 function camUpdate(dt, t) {
   if (cam.orbit) {
     const o = cam.orbit, a = o.a0 + Math.sin(t * o.speed) * o.amp;
@@ -89,7 +91,7 @@ function seat(c, s) {
   const ax = Math.cos(s.r), az = -Math.sin(s.r);   // eje largo del banco
   const fx = Math.sin(s.r), fz = Math.cos(s.r);    // hacia delante del banco
   placeChar(c, s.x + ax * s.o + fx * 0.06, s.z + az * s.o + fz * 0.06, s.r);
-  c.rig.snap('sit'); c.seated = true;
+  c.rig.snap('sit'); c.seated = true; c.bench = BENCH_SEATS.indexOf(s) >> 1;   // (bench: 0, el banco del fondo; 1, el de delante)
 }
 
 /* ---------- bolas ---------- */
@@ -941,27 +943,77 @@ function shotGrade(out, f, hold) {
   const d = Math.hypot(f.ball.pos.x - G.jack.pos.x, f.ball.pos.z - G.jack.pos.z) - R_B - R_J;
   return d < 0.08 ? 'great' : d < 0.3 && hold === f.team ? 'good' : d > 2.2 ? 'bad' : null;
 }
-function benchReact(grade) {
+function benchReact(grade, mine = false) {
   if (!grade) return;
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rnd = (a, b) => a + Math.random() * (b - a), plan = [];
   for (const id in CH) {
     const c = CH[id]; if (!c.seated || !c.root.visible) continue;
     const r = Math.random();
-    later(rnd(0, 500), () => {
-      if (!c.seated) return;
-      if (grade === 'great') { if (r < 0.55) c.rig.react('sitCheer', rnd(1.2, 1.8), ['sitClap', rnd(1.4, 2.2)]); else c.rig.react('sitClap', rnd(2.4, 3.4)); }
-      else if (grade === 'good') { if (r < 0.65) c.rig.react('sitClap', rnd(1.5, 2.4)); else if (r < 0.8) c.rig.react('sitCheer', rnd(1, 1.5)); }
-      else if (grade === 'awful') { if (r < 0.55) c.rig.react('sitSad', rnd(1.8, 2.6)); else if (r < 0.85) c.rig.no(rnd(1.2, 1.6)); }
-      else if (r < 0.3) c.rig.react('sitSad', rnd(1.2, 1.8)); else if (r < 0.7) c.rig.no(rnd(1, 1.4));
-    });
+    // (lo que hará cada uno se decide ya, para saber a quién enfocar: [cuánto se nota, el gesto])
+    const act = grade === 'great' ? (r < 0.55 ? [3, () => c.rig.react('sitCheer', rnd(1.2, 1.8), ['sitClap', rnd(1.4, 2.2)])] : [2, () => c.rig.react('sitClap', rnd(2.4, 3.4))])
+      : grade === 'good' ? (r < 0.65 ? [2, () => c.rig.react('sitClap', rnd(1.5, 2.4))] : r < 0.8 ? [3, () => c.rig.react('sitCheer', rnd(1, 1.5))] : null)
+      : grade === 'awful' ? (r < 0.55 ? [3, () => c.rig.react('sitSad', rnd(1.8, 2.6))] : r < 0.85 ? [2, () => c.rig.no(rnd(1.2, 1.6))] : null)
+      : r < 0.3 ? [3, () => c.rig.react('sitSad', rnd(1.2, 1.8))] : r < 0.7 ? [2, () => c.rig.no(rnd(1, 1.4))] : null;
+    if (!act) continue;
+    plan.push({ c, w: act[0] });
+    later(rnd(0, 500), () => { if (c.seated) act[1](); });
   }
+  if (!portrait() || !plan.length) return;
+  if (G.mode !== 'reto' && G.left.p + G.left.c === 0) return;   // (la última bola de la melé: el banco sale enseguida, al medir)
+  const big = grade === 'great' || grade === 'awful';
+  if (!big && (BS.last === G.throwN - 1 || Math.random() > (mine ? 0.8 : 0.45))) return;
+  BS.last = G.throwN;
+  const w = [0, 0]; for (const q of plan) if (q.c.bench >= 0) w[q.c.bench] += q.w;
+  benchCut(w[0] && w[1] ? (Math.random() < (grade === 'great' ? 0.6 : 0.4) ? 2 : w[0] > w[1] ? 0 : w[1] > w[0] ? 1 : +(Math.random() < 0.5)) : w[0] ? 0 : 1, grade === 'great' ? 2000 : 1650);
+}
+/* El banco, en primer plano. Con el móvil en vertical la imagen es estrecha y el banco, a un lado de la pista, queda fuera:
+   no se les veía reaccionar. Cuando una tirada les hace reaccionar, la cámara corta un momento al banco, como en una
+   retransmisión, y vuelve a donde estaba. Tres planos: cada banco de cerca (dos personas: se les ve la cara) o los dos a
+   la vez; se elige el banco donde más se mueven. Con una tirada muy buena o muy mala sale siempre; con una buena o una
+   mala, no siempre ni dos veces seguidas, y más si la tirada es de quien juega en este móvil. El juego espera a que acabe
+   el plano (BS.hold) y, en red, el otro móvil aguanta mientras lo que le llega (BS.until, en netPump). También sale al
+   acabar la melé, cuando el banco celebra (endMene). */
+const BS = { hold: 0, until: 0, last: -9, back: null };
+const BCAM = [V3(0.6, 1.15, -0.9), V3(0.9, 1.15, 1.2), V3(1.2, 1.25, 3.0)];   // desde dónde se mira: al banco del fondo, al de delante, a los dos
+const portrait = () => innerWidth < innerHeight;
+// (el encuadre: mira al centro del grupo, visto desde p, y abre lo justo para que quepan a lo ancho, brazos en alto incluidos;
+//  se apunta por encima de las cabezas, para que queden bajo los avisos del centro de la pantalla)
+function frameSeated(who, p) {
+  let a0 = Infinity, a1 = -Infinity, dm = 0;
+  for (const c of who) {
+    const dx = c.root.position.x - p.x, dz = c.root.position.z - p.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, -dz), w = Math.atan(0.46 / d);
+    a0 = Math.min(a0, a - w); a1 = Math.max(a1, a + w); dm += d / who.length;
+  }
+  const mid = (a0 + a1) / 2, fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan((a1 - a0) / 2) / (innerWidth / innerHeight))), 34, 60);
+  return { pos: p.clone(), look: V3(p.x + Math.sin(mid) * dm, 1.4, p.z - Math.cos(mid) * dm), fov };
+}
+// pick: 0 o 1, ese banco; 2, los dos. ms: lo que dura el plano; at: cuánto tarda en cortar. Devuelve lo que hay que esperar
+function benchCut(pick, ms, at = 150) {
+  const who = Object.values(CH).filter((c) => c.seated && c.root.visible && (pick === 2 || c.bench === pick));
+  if (!who.length) return 0;
+  const run = G.run, end = performance.now() + at + ms;
+  BS.hold = at + ms; BS.until = end + 80;
+  later(at, () => {
+    const fr = frameSeated(who, BCAM[pick]);
+    const me = BS.back = { pos: cam.tPos.clone(), look: cam.tLook.clone(), fov: cam.fov };
+    camCut(fr.pos, fr.look, fr.fov);
+    if (!reduceMotion) camTo(fr.pos.clone().lerp(fr.look, 0.07), fr.look, 0.4);   // (se acerca un poco, despacio)
+    // el plano acaba a su hora, pase lo que pase; la cámara vuelve solo si la partida sigue y nadie la ha movido entretanto
+    setTimeout(() => {
+      if (BS.back !== me) return;
+      BS.back = null;
+      if (G.run === run && cam.tLook.equals(fr.look)) camCut(me.pos, me.look, me.fov);
+    }, Math.max(0, end - performance.now()));
+  });
+  return BS.hold;
 }
 function present(out, f) {
+  BS.hold = 0;
   if (out.includes('null')) { if (G.mode === 'reto') toast(L.retoNoMark, L.retoJackOut, 'bad'); else toast(T.nullMene, T.nullWhy, 'bad'); benchReact('awful'); return; }
   if (out.includes('carreau')) { toast(T.carreau, nameOf(f.team), 'gold'); buzz([30, 40, 60]); Audio.applause(0.8); chOf(f.team).rig.pose('cheer', 6); }
   else if (out.includes('hit')) toast(T.hit, '', 'info');
   const hold = updatePoint();
-  { const g = shotGrade(out, f, hold); benchReact(g); if (g === 'good') Audio.applause(0.4); else if (g === 'great' && !out.includes('carreau')) Audio.applause(0.8); }
+  { const g = shotGrade(out, f, hold); benchReact(g, !!f && humanHere(f.team)); if (g === 'good') Audio.applause(0.4); else if (g === 'great' && !out.includes('carreau')) Audio.applause(0.8); }
   if (f && f.ball && !f.ball.isJack && !out.includes('carreau')) {
     const ch = chOf(f.team), oth = chOf(other(f.team));
     if (f.ball.state === 'dead') ch.rig.pose('sad', 5);
@@ -1031,6 +1083,7 @@ function endMene(forced) {
       chOf(win).rig.pose('cheer', 6); chOf(other(win)).rig.pose('sad', 5);
       for (const id in CH) if (CH[id].seated) { const r = Math.random(); CH[id].rig.pose(r < 0.45 ? 'sitCheer' : r < 0.85 ? 'sitClap' : 'sit', 5); }   // (fin de la melé: el banco, brazos arriba o aplaudiendo)
       Audio.applause(goodFor(win) ? 1 : 0.4);
+      if (portrait()) benchCut(Math.random() < 0.5 ? 2 : +(Math.random() < 0.5), 1300, 200);   // (en vertical no se les veía: un momento en primer plano y vuelta a la medición)
     }
     later(1600, () => {
       for (const id in CH) if (CH[id].seated) CH[id].rig.pose('sit', 3);
@@ -1441,8 +1494,9 @@ function tick(dt) {
               ft: f ? f.team : null, fi: f ? G.balls.indexOf(f.ball) : -1, fty: f ? f.type : null });
           }
           if (G.mode === 'reto') { RETO.throws.push(out.includes('null') ? null : (bestOf('p') || { d: null }).d); }
-          if (out.includes('null')) later(1700, () => (G.mode === 'reto' ? retoEnd(true) : startMene(true)));
-          else later(G.balls.length > 1 ? 1150 : 650, () => { if (G.phase === 'settled') nextTurn(); });
+          // (si el banco sale en primer plano, hasta que acabe el plano: BS.hold)
+          if (out.includes('null')) later(Math.max(1700, BS.hold + 60), () => (G.mode === 'reto' ? retoEnd(true) : startMene(true)));
+          else later(Math.max(G.balls.length > 1 ? 1150 : 650, BS.hold + 60), () => { if (G.phase === 'settled') nextTurn(); });
         }
       }
     } else G.settleT = 0;
@@ -1491,6 +1545,7 @@ function tick(dt) {
   }
   // etiquetas de medición
   const labels = $('#labels');
+  if (labels) labels.style.visibility = BS.back ? 'hidden' : '';   // (con el banco en primer plano, las medidas no pintan nada)
   if (labels && labels.children.length) for (const el of labels.children) {
     _v.copy(el._pos).project(camera);
     el.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px, ${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -140%)`;
@@ -1574,6 +1629,7 @@ function onNet(m) {
 }
 function netPump() {
   while (ON.q.length && ON.net) {
+    if (performance.now() < BS.until) return;   // (el banco, en primer plano: lo siguiente espera a que acabe)
     const m = ON.q[0], busy = G.phase === 'throw' || G.phase === 'sim';
     // (el resultado de una tirada espera a que acabe nuestra copia, como mucho 2,5 s; lo demás, a que no haya tirada)
     if (m.t === 'settled' ? G.phase === 'throw' || (G.phase === 'sim' && performance.now() - m.at < 2500) : busy) return;
@@ -1951,4 +2007,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, ON, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };
+window.__p3d = { G, CH, ON, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, benchCut, BS, sienta: (id, i) => seat(CH[id], BENCH_SEATS[i]), pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };

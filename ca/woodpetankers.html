@@ -29,7 +29,7 @@
 <link rel="preload" href="../fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="../img/woodpetankers-mascota-1100.webp" imagesrcset="../img/woodpetankers-mascota-600.webp 600w, ../img/woodpetankers-mascota-1100.webp 1100w" imagesizes="(max-width: 1000px) min(92vw, 540px), 42vw" fetchpriority="high" />
 <link rel="stylesheet" href="../css/base.css?v=7">
-<link rel="stylesheet" href="../css/equipo.css?v=11">
+<link rel="stylesheet" href="../css/equipo.css?v=12">
 <link rel="stylesheet" href="../css/liga.css?v=8">
 <script src="../js/analytics.js?v=6" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"Melé de Petanca solidària per La Marató","sport":"Petanca","startDate":"2026-12-13T08:30:00+01:00","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","inLanguage":"ca","location":{"@type":"Place","name":"Passeig Maragall","address":{"@type":"PostalAddress","streetAddress":"Passeig Maragall","postalCode":"08850","addressLocality":"Gavà","addressCountry":"ES"}},"organizer":{"@type":"SportsTeam","name":"Woodpetanker's","url":"https://woodpeckers.es/woodpetankers.html"},"offers":{"@type":"Offer","price":"10","priceCurrency":"EUR","availability":"https://schema.org/LimitedAvailability","url":"https://woodpeckers.es/ca/woodpetankers.html#torneos"},"image":"https://woodpeckers.es/img/torneo-marato-2026-cartel-853.webp","description":"Melé de petanca amb tripletes per sorteig, oberta a tothom i amb places limitades. Inscripció: 10 € (Bizum al 690 213 012). Tot el que es recapti, per a La Marató."}</script>
@@ -172,6 +172,12 @@
                 <a class="btn btn-ghost" href="../img/torneo-marato-2026-cartel-853.webp" data-dialogo="torneoCarteles" data-umami-event="torneo-cartel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4"/></svg>Veure el cartell</a>
               </div>
             </div>
+            <div class="wp-torneo-patros">
+              <h4>Patrocinadors del torneig</h4>
+              <a href="../img/torneo-marato-2026-patrocinadores-1280.webp" data-dialogo="torneoPatros" data-umami-event="torneo-patrocinadores">
+                <img src="../img/torneo-marato-2026-patrocinadores-640.webp" srcset="../img/torneo-marato-2026-patrocinadores-640.webp 640w, ../img/torneo-marato-2026-patrocinadores-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 4.5rem), (max-width: 900px) calc(100vw - 15rem), 640px" alt="Làmina amb els logotips dels patrocinadors de la Melé de Petanca solidària per La Marató: Cafè Teatre, El Arapey, Fujifilm, La Salchicha Peleona, Big's Bar, Bals, Paris Café Bar, Tyche Iberia, Raventós i Blanc, Fundació Blai, Maelca, GavaOptic, Rostisseria La Extremeña, Glamour by Vero, Coctelería Ohana, Aroma y Momentos, Sunset Café, STP Projects, Perruqueria Centre, El Tast del Cafè, Nikté, Woodpecker's Hamburguesería, Olympos, Team Alba Mellado, J. Salvador, Les Massotes, Rous Mery, La Vinya, La Llar, Pilates10, Vila Training, Espai Mil·leni, 36Raons i Quiromasaje Reiki, entre d'altres" width="1280" height="720" loading="lazy" decoding="async">
+              </a>
+            </div>
             <p class="wp-torneo-org">Organitza Woodpetanker's.</p>
           </div>
           <a class="wp-torneo-cartel" href="../img/torneo-marato-2026-cartel-853.webp" data-dialogo="torneoCarteles" tabindex="-1" aria-hidden="true">
@@ -240,6 +246,10 @@
       <button type="button" class="lg-dialog-x" data-cerrar aria-label="Tanca">×</button>
       <img src="../img/torneo-marato-2026-cartel-853.webp" alt="Cartell de la Melé de Petanca del 13 de desembre a les 8:30 al passeig Maragall de Gavà: tripletes per sorteig, inscripcions obertes a tothom amb places limitades, 10 € amb regal per inscripció, premis per als primers, rifa solidària i tot el que es recapti per a La Marató. Organitza Woodpetanker's" width="853" height="1280" loading="lazy" decoding="async">
       <img src="../img/torneo-marato-2026-como-853.webp" alt="Cartell «¿Cómo participar?»: Bizum al 690 213 012 indicant «Inscripción» i el nom complet; sense Bizum, per WhatsApp; per col·laborar sense assistir-hi, un donatiu indicant «Fila Cero» i el nom complet; si no tens boles, te les deixen; el dia de l'esdeveniment, rifa solidària i caixa de donatius" width="853" height="1280" loading="lazy" decoding="async">
+    </dialog>
+    <dialog class="lg-dialog wp-patros-dialog" id="torneoPatros" aria-label="Patrocinadors de la Melé de Petanca del 13 de desembre">
+      <button type="button" class="lg-dialog-x" data-cerrar aria-label="Tanca">×</button>
+      <div class="wp-patros-vista" tabindex="0"><img src="../img/torneo-marato-2026-patrocinadores-1280.webp" alt="Làmina amb els logotips dels patrocinadors de la Melé de Petanca solidària per La Marató: Cafè Teatre, El Arapey, Fujifilm, La Salchicha Peleona, Big's Bar, Bals, Paris Café Bar, Tyche Iberia, Raventós i Blanc, Fundació Blai, Maelca, GavaOptic, Rostisseria La Extremeña, Glamour by Vero, Coctelería Ohana, Aroma y Momentos, Sunset Café, STP Projects, Perruqueria Centre, El Tast del Cafè, Nikté, Woodpecker's Hamburguesería, Olympos, Team Alba Mellado, J. Salvador, Les Massotes, Rous Mery, La Vinya, La Llar, Pilates10, Vila Training, Espai Mil·leni, 36Raons i Quiromasaje Reiki, entre d'altres" width="1280" height="720" loading="lazy" decoding="async"></div>
     </dialog>
     <dialog class="lg-dialog wp-torneo-dialog" id="torneoInterbarrio" aria-label="Cartell del II Torneo Melé Interbarrio de Petanca a Gavà">
       <button type="button" class="lg-dialog-x" data-cerrar aria-label="Tanca">×</button>

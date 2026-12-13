@@ -277,6 +277,20 @@
 }
 .wp-torneo--pasado .wp-torneo-sello { display: block; }
 .lg-dialog.wp-torneo-dialog img + img { border-top: 6px solid #f1e3c9; }
+/* Los patrocinadores de un torneo: la lámina con sus logotipos (sobre blanco), dentro de la ficha, y se abre en grande al
+   tocarla. Sigue en color cuando el torneo ya se ha celebrado. En un móvil la lámina en grande no cabe a un tamaño que
+   se lea: se enseña más ancha que la pantalla y se desliza de lado. */
+.wp-torneo-patros { margin-top: 1.15rem; }
+.wp-torneo-patros h4 { font-size: 1.15rem; font-weight: 800; font-stretch: 85%; margin-bottom: .5rem; }
+.wp-torneo-patros a { display: block; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid rgba(35,22,15,.18); box-shadow: 0 10px 20px -12px rgba(35,22,15,.5); transition: transform .2s var(--ease-out, ease), box-shadow .2s; }
+.wp-torneo-patros a:hover { transform: translateY(-2px); box-shadow: 0 16px 26px -12px rgba(35,22,15,.55); }
+.wp-torneo-patros img { display: block; width: 100%; height: auto; }
+.lg-dialog.wp-patros-dialog { max-width: min(94vw, 160vh, 1280px); background: #fff; overflow: hidden; }
+.wp-patros-vista { overflow-x: auto; overscroll-behavior-x: contain; }
+.wp-patros-vista img { min-width: 760px; }
+@media (max-width: 800px) { .wp-patros-vista { padding-top: 3.2rem; } }   /* (la × queda en una franja blanca, sin tapar logotipos) */
+.wp-patros-vista:focus-visible { outline: 2px solid var(--matriz, #6e1428); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .wp-torneo-patros a, .wp-torneo-patros a:hover { transform: none; transition: none; } }
 @media (max-width: 900px) {
   .wp-torneo { grid-template-columns: minmax(130px, 160px) minmax(0, 1fr); --troquel: 160px; }
   .wp-torneo-cartel { display: none; }
@@ -297,7 +311,7 @@
   .wp-torneo-cta .btn { flex: 1 1 100%; white-space: normal; line-height: 1.2; }
   .wp-torneo-sello { top: calc(118px + 1rem); right: .9rem; font-size: .9rem; }   /* (en el cuerpo: en la matriz tapaba el día) */
   .wp-torneo--pasado h3 { padding-right: 0; }
-  .wp-torneo--pasado .wp-torneo-cuerpo > :nth-child(2) { padding-right: 6.4rem; }
+  .wp-torneo--pasado .wp-torneo-cuerpo > :nth-child(2) { padding-right: 8.3rem; }   /* (el hueco del sello «Celebrado») */
   .wp-torneo-apuntarse { padding-inline: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .wp-torneo-cartel, .wp-torneo-cartel:hover { transform: none; transition: none; } }
