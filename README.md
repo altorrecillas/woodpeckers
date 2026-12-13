@@ -207,7 +207,7 @@ emborrone. Al pulsarla se abre en grande en un `<dialog>`, entera en la pantalla
 sin más. El diálogo reutiliza los estilos del cartel de la liga (`lg-dialog` en `css/liga.css`) y ajusta su tamaño en
 `css/equipo.css` (`.wp-humor-dialog`).
 
-**Próximos torneos** (`#torneos`, justo después de la portada de la página del equipo; solo ahí: el usuario no quiere
+**Próximos torneos** (`#torneos`, arriba en la página del equipo, tras la portada, el Instagram y la foto de Navidad; solo ahí: el usuario no quiere
 avisos de torneos en la portada de la web del bar): cada torneo es una «entrada» con el día en grande, los datos
 del cartel, cómo apuntarse (el número de Bizum con un botón para copiarlo, y WhatsApp con el mensaje ya escrito) y su
 cartel, que se abre en grande (`#torneoCarteles`). Desde el 05-12-2026 está la Melé de Petanca solidaria del domingo 13 de
@@ -243,7 +243,7 @@ tenemos teléfono ni web: si llegan, se añaden en su tarjeta (en `woodpetankers
 figuran como `sponsor` en los datos estructurados de la página. En las sudaderas del juego solo va el estampado de Guillermo,
 como en la sudadera de verdad.
 
-**Instagram del equipo** (`#instagram`, justo debajo del héroe): un banner que enlaza a <https://www.instagram.com/woodpetankers/>
+**Instagram del equipo** (`#instagram`, justo debajo del héroe; el 13-12-2026 el usuario pidió subirlo: había quedado por debajo de la foto de Navidad y de los torneos): un banner que enlaza a <https://www.instagram.com/woodpetankers/>
 (el perfil del equipo; el del bar, `@barwoodpeckers`, sigue en el pie de todas las páginas). Lleva el degradado de Instagram, el
 escudo dentro de un «círculo de historias» que late (`wp-insta-late`; parado con `prefers-reduced-motion`), el título, el usuario
 y una píldora «Abrir Instagram». Todo el banner es un solo enlace: el del título, estirado con `::after`; la píldora es un adorno
