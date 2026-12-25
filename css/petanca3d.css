@@ -890,3 +890,6 @@ body.p3d-online .p3d-top .lang-switch, body.p3d-online .p3d-exit { display: none
 .p3d-version { position: fixed; z-index: 25; right: calc(1.6rem + env(safe-area-inset-right, 0px)); bottom: calc(.4rem + env(safe-area-inset-bottom, 0px)); margin: 0;
   font-size: .72rem; line-height: 1; color: var(--cream); opacity: .6; text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; font-variant-numeric: tabular-nums; }
 .p3d-top .p3d-tag { cursor: pointer; }
+
+/* portada en móviles bajos: el rótulo de arriba quedaba debajo del escudo de la cabecera */
+@media (max-width: 520px) and (max-height: 820px) { .p3d-title .p3d-kicker { display: none; } }

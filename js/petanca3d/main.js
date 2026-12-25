@@ -2,7 +2,7 @@
    PETANCA WOODPECKER'S 3D — juego principal
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld } from './world.js?v=4';
+import { buildWorld } from './world.js?v=5';
 import { CHARS, loadCharacter, makePortraits } from './characters.js?v=7';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
@@ -2041,7 +2041,7 @@ function leaveOnline() {
 }
 /* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
    también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
-const VERSION = '0.33';
+const VERSION = '0.34';
 ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
@@ -2123,7 +2123,7 @@ async function init() {
   }
   requestAnimationFrame(frame);
 }
-init();
+const cargado = init();
 
 // El juego guardado en el móvil (ver /sw.js): la segunda vez carga al instante y se puede jugar sin conexión (también
 // instalado como app). Al registrarse, se le pasa la lista de lo que ya se ha descargado para que lo guarde (la primera
@@ -2134,6 +2134,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
       const sw = reg.active || reg.waiting || reg.installing;
       if (!sw) return;
       if (sw.state !== 'activated') await new Promise((ok) => { const f = () => { if (sw.state === 'activated' || sw.state === 'redundant') ok(); }; sw.addEventListener('statechange', f); f(); });
+      await Promise.resolve(cargado).catch(() => {});   // (con todo descargado: lo que aún venía de camino se quedaba fuera de la lista)
       const urls = [location.href, ...performance.getEntriesByType('resource').map((e) => e.name)];
       (reg.active || sw).postMessage({ guarda: urls });
     }).catch(() => {});

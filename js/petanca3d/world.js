@@ -16,13 +16,20 @@ function canvasTex(w, h, draw, { repeat = false, srgb = true } = {}) {
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
+// (cada imagen se descarga y se sube a la gráfica una sola vez, aunque la usen varios materiales con repeticiones distintas)
+const _fotos = {};
 function photoTex(name, rx, ry, mirrored = true) {
-  const t = loader.load(IMG + name);
+  const f = _fotos[name] || (_fotos[name] = { hijas: [], lista: false });
+  if (!f.base) f.base = loader.load(IMG + name, () => { f.lista = true; for (const h of f.hijas) h.needsUpdate = true; });
+  const t = f.base.clone(); f.hijas.push(t); if (f.lista) t.needsUpdate = true;
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   t.wrapS = t.wrapT = mirrored ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
   t.repeat.set(rx, ry);
   return t;
 }
+// textura que no es de color (relieve, manchas)
+function dataTex(name, rx = 1, ry = 1) { const t = photoTex(name, rx, ry, false); t.colorSpace = THREE.NoColorSpace; return t; }
+const DORADA = new THREE.Color(1.16, 1.0, 0.75);   // (la foto de la grava salió gris: así tiene el tono de la pista al sol)
 function speckle(g, w, h, base, cols, n, seed, size = 2) {
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   const r = rng(seed);
@@ -75,17 +82,22 @@ function gravelGrains() {
   return (_grains = t);
 }
 // (per: cuántas veces cabe el detalle en una repetición de la textura del material; amount: cuánto cambia el color; bump: cuánto relieve)
-function addGrains(m, per, amount, bump = 0) {
+// (macro: { map, rep }: una segunda textura, a lo largo y ancho de todo el suelo, con las manchas de la pista de verdad; gris medio = nada)
+function addGrains(m, per, amount, bump = 0, macro = null) {
   const tex = gravelGrains();
   m.onBeforeCompile = (sh) => {
     sh.uniforms.detailMap = { value: tex }; sh.uniforms.detailK = { value: new THREE.Vector3(per, amount, bump) };
+    if (macro) { sh.uniforms.macroMap = { value: macro.map }; sh.uniforms.macroRep = { value: macro.rep }; }
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D detailMap;\nuniform vec3 detailK;')
       .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb *= 1.0 + ( texture2D( detailMap, vMapUv * detailK.x ).r * 2.0 - 1.0 ) * detailK.y;');
+    if (macro) sh.fragmentShader = sh.fragmentShader
+      .replace('uniform vec3 detailK;', 'uniform vec3 detailK;\nuniform sampler2D macroMap;\nuniform vec2 macroRep;')
+      .replace('#include <roughnessmap_fragment>', '\tdiffuseColor.rgb *= texture2D( macroMap, vMapUv / macroRep ).rgb * 1.99;\n#include <roughnessmap_fragment>');
     if (bump) sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>',
       THREE.ShaderChunk.bumpmap_pars_fragment.replace(/texture2D\( bumpMap, ([^)]+) \)\.x/g, '( texture2D( bumpMap, $1 ).x + detailK.z * texture2D( detailMap, ( $1 ) * detailK.x ).r )'));
   };
-  m.customProgramCacheKey = () => 'granos' + (bump ? 'R' : '');
+  m.customProgramCacheKey = () => 'granos' + (bump ? 'R' : '') + (macro ? 'M' : '');
   return m;
 }
 const mat = (o) => new THREE.MeshStandardMaterial(o);
@@ -99,11 +111,11 @@ function plane(w, d, m, x, z, y = 0, parent) {
 }
 
 /* ---------- cielo ---------- */
-function makeSky(sunDir, radius = 400) {
+function makeSky(sunDir, radius = 400, light = false) {
   const g = new THREE.SphereGeometry(radius, 48, 24);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDir: { value: sunDir }, zen: { value: new THREE.Color('#2f6fd0') }, hor: { value: new THREE.Color('#b9d6f3') }, gnd: { value: new THREE.Color('#8a7f6c') } },
+    uniforms: { sunDir: { value: sunDir }, zen: { value: light ? new THREE.Color('#2f6fd0') : new THREE.Color(0.36, 0.6, 0.89) }, hor: { value: light ? new THREE.Color('#b9d6f3') : new THREE.Color(0.7, 0.85, 0.98) }, gnd: { value: new THREE.Color('#8a7f6c') } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform vec3 sunDir, zen, hor, gnd; varying vec3 vD;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -116,7 +128,7 @@ function makeSky(sunDir, radius = 400) {
           vec2 q = vD.xz / (h + .22) * 1.3;
           float cl = smoothstep(.5, .8, fbm(q + vec2(3.1, 1.7))) * smoothstep(.01, .16, h);
           float sh = fbm(q * 2.1 + 5.);
-          c = mix(c, mix(vec3(.80,.84,.90), vec3(1.,.985,.96), clamp(sh * 1.25 + s * .3, 0., 1.)), cl * .82);
+          c = mix(c, mix(vec3(.80,.84,.90), vec3(1.,.985,.96), clamp(sh * 1.25 + s * .3, 0., 1.)), cl * .3);
         }
         c = mix(c, gnd, smoothstep(0., -.08, h));
         c += vec3(1.,.86,.62) * (pow(s, 600.) * 4. + pow(s, 12.) * .18);
@@ -154,7 +166,15 @@ function veg() {
     g.globalAlpha = 1;
   }, { repeat: true });
   bark.repeat.set(2, 5);
+  const tuft = canvasTex(128, 128, (g, w, h) => {                       // un ramillete de acículas, en abanico, con el fondo transparente
+    const rr = rng(515), cols = ['#8a9d66', '#a9b981', '#6f854f', '#c0cb98'];
+    for (let i = 0; i < 230; i++) {
+      const a = rr() * 6.283, l = 24 + rr() * 36, x = w / 2 + (rr() - 0.5) * 26, y = h / 2 + (rr() - 0.5) * 26;
+      g.strokeStyle = cols[(rr() * cols.length) | 0]; g.lineWidth = 1.6 + rr(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  });
   return (_veg = {
+    tuft: mat({ map: tuft, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.95 }),
     leaf: mat({ map: needles, bumpMap: needles, bumpScale: 1.2, roughness: 0.92, vertexColors: true }),
     trunk: mat({ map: bark, bumpMap: bark, bumpScale: 1.5, roughness: 0.95 }),
   });
@@ -184,14 +204,22 @@ function pine(x, z, s, parent, r) {
   const g = new THREE.Group(), V = veg();
   const h = 7.5 * s, lean = (r() - 0.5) * 0.9 * s, top = new THREE.Vector3(lean, h, (r() - 0.5) * 0.5 * s);
   limb(new THREE.Vector3(0, 0, 0), top, 0.33 * s, 0.17 * s, V.trunk, g, 12);
-  const fork = top.clone().multiplyScalar(0.8);
+  const fork = top.clone().multiplyScalar(0.8), NT = 70, im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), V.tuft, 9 * NT), o = new THREE.Object3D(), tc = new THREE.Color(), n = new THREE.Vector3(), q = new THREE.Vector3();
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + r() * 0.6, d = i ? (0.9 + r() * 1.7) * s : 0, rad = 1.5 * s * (0.75 + r() * 0.5);
     const c = new THREE.Mesh(canopyBlob(rad, 0.5 + r() * 0.12, r), V.leaf);
     c.position.set(top.x + Math.cos(a) * d, h + (r() - 0.25) * 0.9 * s + (i ? 0 : 0.5 * s), top.z + Math.sin(a) * d);
-    c.rotation.y = r() * 6.28; c.castShadow = true; g.add(c);
+    c.rotation.y = r() * 6.28; c.castShadow = true; g.add(c); c.updateMatrix();
+    const P = c.geometry.attributes.position, Q = c.geometry.attributes.normal;
+    for (let k = 0; k < NT; k++) {
+      const v = (r() * P.count) | 0; q.fromBufferAttribute(P, v); n.fromBufferAttribute(Q, v).applyEuler(c.rotation);
+      o.position.copy(q.applyMatrix4(c.matrix)); o.lookAt(q.x + n.x + (r() - 0.5) * 1.6, q.y + n.y + 0.4, q.z + n.z + (r() - 0.5) * 1.6); o.rotateZ(r() * 6.28);
+      o.scale.setScalar((0.55 + r() * 0.5) * s); o.updateMatrix(); im.setMatrixAt(i * NT + k, o.matrix);
+      const sh = 0.5 + 0.5 * Math.max(0, Math.min(1, n.y * 0.8 + 0.45)); im.setColorAt(i * NT + k, tc.setRGB(0.62 * sh * (0.85 + r() * 0.3), 0.72 * sh, 0.5 * sh));
+    }
     if (i && i % 2) limb(fork, c.position.clone().add(new THREE.Vector3(0, -0.25 * s, 0)), 0.1 * s, 0.045 * s, V.trunk, g, 6);
   }
+  im.receiveShadow = true; g.add(im);
   g.position.set(x, 0, z); parent.add(g); return g;
 }
 function smallTree(x, z, parent, r) {
@@ -220,8 +248,8 @@ function smallTree(x, z, parent, r) {
 /* ---------- mobiliario ---------- */
 function bench(x, z, rotY, parent) {
   const g = new THREE.Group();
-  const wood = mat({ color: '#a8673b', roughness: 0.7 });
-  const iron = mat({ color: '#3a3c40', roughness: 0.45, metalness: 0.7 });
+  const wt = photoTex('tablon.webp', 0.8, 0.6), wood = mat({ map: wt, color: '#ffc08a', roughness: 0.7 });
+  const iron = mat({ color: '#70757a', roughness: 0.45, metalness: 0.6 });
   for (let i = 0; i < 3; i++) box(1.8, 0.035, 0.11, wood, 0, 0.45, -0.14 + i * 0.13, g);
   for (let i = 0; i < 2; i++) { const b = box(1.8, 0.11, 0.035, wood, 0, 0.62 + i * 0.15, -0.26 - i * 0.02, g); b.rotation.x = -0.18; }
   for (const sx of [-0.75, 0.75]) {
@@ -287,38 +315,6 @@ function facadeTex(base, win, cols, rows, seed, balcony) {
     }
   });
 }
-// ladrillo visto: hiladas con su llaga de mortero y ladrillos de tono desigual
-function brickTex(seed) {
-  return canvasTex(512, 512, (g, w, h) => {
-    const rr = rng(seed), bh = 16, bw = 64, cols = ['#8a4a2c', '#7a3f26', '#96532f', '#6d3620', '#a05a35', '#844427'];
-    g.fillStyle = '#b3a591'; g.fillRect(0, 0, w, h);
-    for (let j = 0; j < h / bh; j++) for (let i = -1; i < w / bw; i++) {
-      g.fillStyle = cols[(rr() * cols.length) | 0]; g.fillRect(i * bw + (j % 2 ? bw / 2 : 0) + 1.5, j * bh + 1.5, bw - 3, bh - 3);
-    }
-    mottle(g, w, h, rr, 60, 60, 0.06); grain(g, w, h, rr, 5000, 0.06);
-  });
-}
-// mampostería: piedras irregulares por hiladas, con mortero hundido y luz desde arriba
-function masonryTex(seed) {
-  return canvasTex(1024, 512, (g, w, h) => {
-    const rr = rng(seed), cols = ['#8f887c', '#a39a8a', '#7c766c', '#b3a78f', '#6f6a62', '#9c8f78', '#857a68', '#aaa294'];
-    g.fillStyle = '#4f4a42'; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h;) {
-      const rh = 44 + rr() * 40;
-      for (let x = -rr() * 60; x < w;) {
-        const sw = 60 + rr() * 110, j = () => (rr() - 0.5) * 9;
-        const P = [[x + 4 + j(), y + 4 + j()], [x + sw * 0.5, y + 3 + j()], [x + sw - 4 + j(), y + 4 + j()], [x + sw - 3 + j(), y + rh * 0.5], [x + sw - 4 + j(), y + rh - 4 + j()], [x + sw * 0.5, y + rh - 3 + j()], [x + 4 + j(), y + rh - 4 + j()], [x + 3 + j(), y + rh * 0.5]];
-        g.beginPath(); P.forEach((q, k) => { const n = P[(k + 1) % 8]; if (!k) g.moveTo((q[0] + n[0]) / 2, (q[1] + n[1]) / 2); g.quadraticCurveTo(n[0], n[1], (n[0] + P[(k + 2) % 8][0]) / 2, (n[1] + P[(k + 2) % 8][1]) / 2); }); g.closePath();
-        g.fillStyle = cols[(rr() * cols.length) | 0]; g.fill();
-        const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.3)');
-        g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(30,26,22,.55)'; g.lineWidth = 2; g.stroke();
-        x += sw;
-      }
-      y += rh;
-    }
-    mottle(g, w, h, rr, 220, 26, 0.07); grain(g, w, h, rr, 16000, 0.07);
-  }, { repeat: true });
-}
 function building(x, z, w, h, d, tex, parent, rx = 1, ry = 1) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, ry);
   const b = box(w, h, d, mat({ map: tex, roughness: 0.85 }), x, h / 2, z, parent, false);
@@ -376,7 +372,7 @@ export function buildWorld(renderer, quality) {
 
   // entorno para los reflejos de las bolas metálicas
   const pm = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene(); envScene.add(makeSky(sunDir, 60));   // dentro del alcance (far = 100) de la cámara del PMREM
+  const envScene = new THREE.Scene(); envScene.add(makeSky(sunDir, 60, true));   // dentro del alcance (far = 100) de la cámara del PMREM
   const gnd = new THREE.Mesh(new THREE.CircleGeometry(50, 32), new THREE.MeshBasicMaterial({ color: '#9b8b6c' }));
   gnd.rotation.x = -Math.PI / 2; gnd.position.y = -1; envScene.add(gnd);
   scene.environment = pm.fromScene(envScene, 0.02).texture;
@@ -404,17 +400,17 @@ export function buildWorld(renderer, quality) {
 
   /* ---------- suelos ---------- */
   const W = COURT.halfW, L = COURT.halfL;
-  const greyGravel = canvasTex(512, 512, (g, w, h) => speckle(g, w, h, '#9a958a', ['#6d685f', '#c8c3b7', '#857f73', '#b1ab9f'], 26000, 7, 2.2), { repeat: true });
-  greyGravel.repeat.set(30, 30);
-  plane(80, 80, addGrains(mat({ map: greyGravel, roughness: 1 }), 80 / 30 / 0.46, 0.4), 0, 0, -0.002, scene);
+  // (los colores y las manchas, medidos en dos fotos de la pista de verdad, del 13-11-2026)
+  const around = photoTex('grava.webp', 80 / 1.15, 80 / 1.15);
+  plane(80, 80, addGrains(mat({ map: around, roughness: 1, color: DORADA }), 2.5, 0.5), 0, 0, -0.002, scene);
 
   const courtTex = photoTex('grava.webp', (2 * W) / 1.15, (2 * L) / 1.15);
-  const court = plane(2 * W, 2 * L, addGrains(mat({ map: courtTex, bumpMap: courtTex, bumpScale: 0.7, roughness: 1, color: '#f6eee2' }), 2.5, 0.6, quality === 'low' ? 0 : 0.7), 0, 0, 0.001, scene);
+  const court = plane(2 * W, 2 * L, addGrains(mat({ map: courtTex, bumpMap: courtTex, bumpScale: 0.7, roughness: 1, color: DORADA }), 2.5, 0.6, quality === 'low' ? 0 : 0.7, { map: dataTex('manchas.webp'), rep: courtTex.repeat }), 0, 0, 0.001, scene);
   court.name = 'court';
 
   // franja de grava izquierda + bordillo + parterre
   const stripTex = photoTex('grava.webp', 1.1 / 1.15, 22 / 1.15);
-  plane(1.1, 22, addGrains(mat({ map: stripTex, roughness: 1, color: '#f2ece0' }), 2.5, 0.5), -W - 0.62, 1.5, 0.001, scene);
+  plane(1.1, 22, addGrains(mat({ map: stripTex, roughness: 1, color: DORADA }), 2.5, 0.5), -W - 0.62, 1.5, 0.001, scene);
   const curbM = mat({ color: '#b9b8b2', roughness: 0.8 });
   box(0.14, 0.13, 22, curbM, -W - 1.25, 0.065, 1.5, scene);
   plane(0.55, 22, mat({ color: '#3a3226', roughness: 1 }), -W - 1.6, 1.5, 0.003, scene);
@@ -446,25 +442,21 @@ export function buildWorld(renderer, quality) {
   plane(2.6, 30, mat({ map: concrete, roughness: 0.9 }), 7.3, 0, 0.004, scene);
 
   /* ---------- bordes de la pista ---------- */
-  const woodSide = photoTex('madera.webp', (2 * L) / 3.2, 1, false);
-  const woodEnd = photoTex('madera.webp', (2 * W) / 3.2, 1, false);
-  const sideM = mat({ map: woodSide, roughness: 0.85, color: '#d9cfd2' });
-  const endM = mat({ map: woodEnd, roughness: 0.85, color: '#d9cfd2' });
+  // (la viga de la foto, vista de frente: una repetición son 3 m × 15 cm)
+  const woodSide = photoTex('tablon.webp', (2 * L) / 3, 2.4), woodEnd = photoTex('tablon.webp', (2 * W) / 3, 2.4);
+  const sideM = mat({ map: woodSide, bumpMap: woodSide, bumpScale: 1.5, roughness: 0.85 });
+  const endM = mat({ map: woodEnd, bumpMap: woodEnd, bumpScale: 1.5, roughness: 0.85 });
   const BH = COURT.boardH, BT = 0.11;
   box(BT, BH + 0.1, 2 * L + 2 * BT, sideM, -W - BT / 2, (BH - 0.1) / 2, 0, scene);
   box(BT, BH + 0.1, 2 * L + 2 * BT, sideM, W + BT / 2, (BH - 0.1) / 2, 0, scene);
   box(2 * W, BH + 0.1, BT, endM, 0, (BH - 0.1) / 2, L + BT / 2, scene);
-  // tabla del fondo: acero corten
-  const rust = canvasTex(512, 128, (g, w, h) => {
-    speckle(g, w, h, '#7b3d20', ['#5a2a15', '#9a5228', '#3f1e10', '#b0632f'], 9000, 21, 2.5);
-    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(40,18,8,.18)'; g.fillRect(r() * w, 0, 1 + r() * 3, h); }
-  }, { repeat: true });
-  rust.repeat.set(2, 1);
-  box(2 * W + 2 * BT, BH + 0.16, 0.05, mat({ map: rust, roughness: 0.8, metalness: 0.35 }), 0, (BH + 0.06) / 2, -L - 0.03, scene);
+  // tope del fondo: dos tablones del mismo burdeos que los bordes
+  for (const [h, y] of [[0.2, 0.06], [0.2, 0.265]]) box(2 * W + 2 * BT, h, 0.13, endM, 0, y, -L - 0.065, scene);
   // pletinas metálicas
   const galv = mat({ color: '#bfc4c8', roughness: 0.45, metalness: 0.75 });
   for (let z = -L + 1.5; z < L; z += 2.5) {
     for (const sx of [-1, 1]) box(0.012, 0.22, 0.12, galv, sx * (W - 0.006), 0.13, z, scene);
+    for (const sx of [-1, 1]) box(BT + 0.03, 0.01, 0.12, galv, sx * (W + BT / 2), BH + 0.005, z, scene);   // (y la que abraza el canto por arriba)
   }
   // círculo de tiro
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.235, 0.255, 48), mat({ color: '#c8322e', roughness: 0.6 }));
@@ -476,7 +468,11 @@ export function buildWorld(renderer, quality) {
     g.fillStyle = 'rgba(80,70,60,.18)'; g.fillRect(0, 0, 2, h); g.fillRect(w / 2, 0, 2, h);
     const grd = g.createLinearGradient(0, h * 0.7, 0, h); grd.addColorStop(0, 'rgba(90,80,60,0)'); grd.addColorStop(1, 'rgba(90,80,60,.22)');
     g.fillStyle = grd; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 25; i++) { g.fillStyle = 'rgba(60,50,40,.06)'; g.fillRect(r() * w, r() * h * 0.6, 1.5, 20 + r() * 120); }
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(55,52,48,${0.03 + rr() * 0.07})`; g.fillRect(rr() * w, 0, 1 + rr() * 3, 12 + rr() * rr() * 170); }
+    for (let i = 0; i < 26; i++) {
+      const x = rr() * w, y = h - rr() * rr() * 70, n = 9, R = 4 + rr() * 13; g.fillStyle = `rgba(${rr() < 0.5 ? '120,112,98' : '96,104,78'},${0.18 + rr() * 0.3})`; g.beginPath();
+      for (let k = 0; k < n; k++) { const t = (k / n) * 6.283, q = R * (0.5 + rr() * 0.8); g[k ? 'lineTo' : 'moveTo'](x + Math.cos(t) * q * 1.5, y + Math.sin(t) * q); } g.fill();
+    }
   }, { repeat: true });
   wallTex.repeat.set(7, 1);
   box(0.35, 3.4, 24, mat({ map: wallTex, roughness: 0.92 }), -W - 2.1, 1.7, 1.5, scene);
@@ -495,28 +491,28 @@ export function buildWorld(renderer, quality) {
       g.restore();
     };
     for (let v = 0; v < 7; v++) {
-      let x = w * (0.15 + rr() * 0.7), y = h; const top = h * (0.04 + rr() * 0.3);
+      let x = w * (0.3 + rr() * 0.4), y = h; const tira = (rr() - 0.5) * 26;   // (cada rama se abre hacia un lado)
+       const top = h * (0.04 + rr() * 0.3);
       for (let s = 0; s < 90 && y > top; s++) {
-        const nx = Math.min(w - 30, Math.max(30, x + (rr() - 0.5) * 44)), ny = y - 10 - rr() * 10, k = 1 - 0.5 * (h - y) / h;
+        const nx = Math.min(w - 30, Math.max(30, x + tira * (1 - (h - y) / h) + (rr() - 0.5) * 50)), ny = y - 10 - rr() * 10, k = 1 - 0.5 * (h - y) / h;
         g.strokeStyle = '#3a3320'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
-        for (let l = 0; l < 5; l++) leaf(nx + (rr() - 0.5) * 60 * k, ny + (rr() - 0.5) * 26, (8 + rr() * 9) * k, (rr() - 0.5) * 2.4);
+        for (let l = 0; l < 6; l++) leaf(nx + (rr() - 0.5) * 84 * k, ny + (rr() - 0.5) * 26, (9 + rr() * 15) * k, (rr() - 0.5) * 2.4);
         x = nx; y = ny;
       }
     }
   });
   const ivyM = new THREE.MeshStandardMaterial({ map: ivyTex, transparent: true, alphaTest: 0.35, roughness: 0.85, side: THREE.DoubleSide });
   for (let i = 0; i < 9; i++) {
-    const hgt = 1.4 + r() * 1.6;
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9 + r() * 0.6, hgt), ivyM);
+    const hgt = 1.1 + r() * r() * 1.9;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(hgt * (0.55 + r() * 0.25), hgt), ivyM);
     p.position.set(-W - 1.92, hgt / 2 + 0.05, -9 + i * 2.4 + r()); p.rotation.y = Math.PI / 2; p.castShadow = true; scene.add(p);
   }
 
   /* ---------- fondo: muro de piedra, corten, farolas ---------- */
-  // (la foto de piedra, repetida en espejo, hacía dibujos simétricos: ahora es mampostería dibujada, a su escala)
-  const stone = masonryTex(91); stone.repeat.set(1.25, 1);
-  const stoneM = mat({ map: stone, roughness: 0.95, bumpMap: stone, bumpScale: 2.5 });
-  box(6.4, 2.4, 0.55, stoneM, -0.9, 1.2, -L - 1.1, scene);
-  const pillarTex = masonryTex(92); pillarTex.repeat.set(0.2, 1.2); const pillarM = mat({ map: pillarTex, roughness: 0.95, bumpMap: pillarTex, bumpScale: 2.5 });
+  // (piedra fotografiada, CC0 de Poly Haven, con los colores del muro de verdad; una repetición son 1,85 m)
+  const stone = (w, h) => mat({ map: photoTex('muro.webp', w / 1.85, h / 1.85, false), normalMap: dataTex('muro_n.webp', w / 1.85, h / 1.85), normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.95 });
+  box(6.4, 2.4, 0.55, stone(6.4, 2.4), -0.9, 1.2, -L - 1.1, scene);
+  const pillarM = stone(1.0, 2.9);
   box(1.0, 2.9, 0.9, pillarM, 3.4, 1.45, -L - 1.0, scene);
   box(1.0, 2.9, 0.9, pillarM, 6.0, 1.45, -L - 1.0, scene);
   lamp(2.6, -L - 0.6, 5.2, scene);
@@ -527,6 +523,11 @@ export function buildWorld(renderer, quality) {
   bench(3.9, -0.8, -Math.PI / 2 + 0.25, scene);
   bin(4.7, 0.9, scene);
   smallTree(2.95, -6.2, scene, r);
+  { // la jardinera de acero, al pie del arbolito
+    const cm = mat({ map: photoTex('corten.webp', 0.6, 0.2, false), color: '#c9a39a', roughness: 0.8 });
+    for (const [w, d, x, z] of [[1.1, 0.03, 0, 0.55], [1.1, 0.03, 0, -0.55], [0.03, 1.1, 0.55, 0], [0.03, 1.1, -0.55, 0]]) box(w, 0.24, d, cm, 2.95 + x, 0.12, -6.2 + z, scene);
+    plane(1.08, 1.08, mat({ color: '#3a3226', roughness: 1 }), 2.95, -6.2, 0.19, scene);
+  }
   const fenceM = mat({ color: '#1f4b37', roughness: 0.5, metalness: 0.4 });
   const meshTex = canvasTex(256, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h); g.strokeStyle = '#24503b'; g.lineWidth = 3.4;
@@ -547,13 +548,14 @@ export function buildWorld(renderer, quality) {
   }
 
   /* ---------- edificios y pinos del fondo ---------- */
-  const yellow = facadeTex('#e8c584', '#5d4636', 4, 3, 41, false);
-  building(-11, -9, 11, 8, 9, yellow, scene, 2, 1);
-  const roofM = mat({ color: '#b5562f', roughness: 0.8 });
+  const yellow = facadeTex('#dcbf86', '#4a3226', 3, 3, 41, false);
+  building(-11, -9, 11, 8, 9, yellow, scene, 1, 1);
+  const roofM = mat({ map: photoTex('tejas.webp', 5.5, 2.6, false), color: '#f0d2b4', roughness: 0.85 });
   for (const s of [-1, 1]) { const rf = box(11.6, 0.18, 5.4, roofM, -11, 8.9, -9 + s * 2.3, scene, false); rf.rotation.x = s * 0.42; }
-  building(1.5, -21, 28, 6.5, 8, brickTex(51), scene, 12, 3).receiveShadow = false;   // (queda fuera del mapa de sombras: le llegaría solo un trozo de la del pino)
-  building(17, -15, 10, 17, 10, facadeTex('#e7b8b8', '#46515e', 4, 6, 61, true), scene, 2, 2);
-  building(24, -3, 10, 13, 12, facadeTex('#cfd8e6', '#3d4754', 4, 5, 71, true), scene, 2, 2);
+  const corten = photoTex('corten.webp', 9, 1.6, false);
+  const steel = box(28, 4.9, 8, mat({ map: corten, color: '#a87b78', roughness: 0.75, metalness: 0.2 }), 1.5, 2.45, -21, scene, false); steel.receiveShadow = false;   // (queda fuera del mapa de sombras: le llegaría solo un trozo de la del pino)
+  building(25, -34, 14, 13, 10, facadeTex('#e7b8b8', '#46515e', 4, 6, 61, true), scene, 2, 2);
+  building(40, -30, 14, 14, 10, facadeTex('#b9c6de', '#3d4754', 4, 5, 71, true), scene, 2, 2);
   building(-20, 6, 10, 10, 18, facadeTex('#ead9b5', '#4f4436', 5, 4, 81, true), scene, 2, 2);
   pine(-5.5, -14, 1.1, scene, r); pine(4.5, -13, 1.25, scene, r); pine(12, -7, 0.95, scene, r);
   pine(-14, -2, 1.0, scene, r); pine(16, 15, 0.9, scene, r); pine(-2, -30, 1.4, scene, r);

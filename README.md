@@ -290,7 +290,7 @@ El código está en `js/petanca3d/`:
 | Archivo | Qué hace |
 |---|---|
 | `main.js` | Pantallas (portada, selección, VS, marcador, resultados), turnos, cámara, puntería y CPU |
-| `world.js` | La pista y su entorno (grava y madera con textura de foto en `img/petanca3d/`; el resto, dibujado por código) |
+| `world.js` | La pista y su entorno (texturas de foto en `img/petanca3d/`; el resto, dibujado por código) |
 | `retos.js` | Los siete retos del día: calendario, escenas, puntos, medallas, racha y textos (sin nada de 3D) |
 | `characters.js` | Carga de los nueve jugadores (Juan, Germán, José, Pilar, Ramón, Elio, Rafa, Juanma y Miguel), poses, retargeting y retratos |
 | `physics.js` | Vuelo, caída en la grava, rodadura, choques, tablas y predicción de tiro |
@@ -997,3 +997,15 @@ GitHub Pages admite **un dominio por repositorio**, así que el subdominio neces
   distintas no pueden jugar entre sí; se les pide que actualicen (cerrar y volver a abrir el juego).
 - El escudo de arriba vuelve a la pantalla principal del juego. Con una partida a medias pregunta antes («¿Dejar la partida?»).
   En la pantalla principal lleva a la página del equipo (en el móvil no hay otro enlace a la web).
+
+## La pista, como la de verdad (0.34, 25-12-2026)
+
+Rehecha con dos fotos de la pista del 13-11-2026 (sin personas; solo se publican las texturas sacadas de ellas):
+
+- `tablon.webp`: la viga burdeos de los bordes, enderezada. `manchas.webp`: las manchas de tierra de la grava, en su sitio, vistas
+  desde arriba (se multiplican sobre `grava.webp`; `macro` en `addGrains`). El tono dorado de la grava es `DORADA`.
+- `muro.webp` y `muro_n.webp` (relieve), `corten.webp` y `tejas.webp`: materiales fotografiados de Poly Haven, de licencia CC0
+  (`rock_wall_15`, `rust_coarse_01`, `clay_roof_tiles_02`); el muro lleva los colores medidos en el de verdad.
+- El tope del fondo es de tablones (no de acero), detrás del muro hay un edificio de acero oscuro (no de ladrillo), el cielo está
+  limpio, los bloques quedan más lejos, y la hiedra, los pinos, los bancos y la jardinera se han rehecho.
+- `photoTex` descarga cada imagen una sola vez, aunque la usen varios materiales.
