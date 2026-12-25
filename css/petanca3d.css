@@ -884,3 +884,8 @@ body.p3d-online .p3d-top .lang-switch, body.p3d-online .p3d-exit { display: none
 }
 .p3d-manana em { white-space: nowrap; }
 @media (max-width: 520px) { .p3d-manana p { flex-wrap: wrap; gap: 0 1rem; } #meneN { font-size: .85rem; white-space: normal; } }
+
+/* versión del juego, abajo a la derecha (VERSION, en main.js); el escudo de arriba lleva al inicio */
+.p3d-version { position: fixed; z-index: 25; right: max(.6rem, env(safe-area-inset-right, 0px)); bottom: calc(.25rem + env(safe-area-inset-bottom, 0px)); margin: 0;
+  font-size: .72rem; line-height: 1; color: var(--cream); opacity: .6; text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; font-variant-numeric: tabular-nums; }
+.p3d-top .p3d-tag { cursor: pointer; }

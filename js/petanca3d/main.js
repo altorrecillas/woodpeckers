@@ -2038,6 +2038,24 @@ function leaveOnline() {
   if (history.state && history.state.p3dOnline) { try { history.back(); } catch (e) {} }
   screenTitle();
 }
+/* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.32 → 0.33…). */
+const VERSION = '0.32';
+{ const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
+// el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
+// que un toque sin querer no la corte. En la pantalla principal sigue siendo el enlace a la página del equipo.
+const SALIR = LANG === 'ca' ? { t: 'Vols deixar la partida?', p: 'Es perdrà el que portes jugat.', no: 'Continua jugant', alt: 'Woodpetanker’s, torna a l’inici del joc' }
+  : { t: '¿Dejar la partida?', p: 'Se perderá lo que llevas jugado.', no: 'Seguir jugando', alt: 'Woodpetanker’s, volver al inicio del juego' };
+const brand = $('.p3d-brand'), brandTag = $('.p3d-top .p3d-tag');
+function logoInicio(e) {
+  if (!$('#p3dLoading') && G.phase === 'title') { if (e.currentTarget === brandTag) brand.click(); return; }
+  e.preventDefault();
+  if ($('#p3dLoading')) return;
+  Audio.ui();
+  if (!['end', 'lobby'].includes(G.phase) && (ON.net || document.body.classList.contains('p3d-playing'))) notice(SALIR.t, SALIR.p, [['wait', SALIR.no], ['quit', T.toTitle]]);
+  else leaveOnline();
+}
+if (brand) { brand.setAttribute('aria-label', SALIR.alt); brand.addEventListener('click', logoInicio); }
+if (brandTag) brandTag.addEventListener('click', logoInicio);
 // el gesto «atrás» del móvil: dos veces seguidas para salir (una sola, sin querer, cortaría la partida)
 addEventListener('popstate', () => {
   if (!ON.net) return;

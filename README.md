@@ -988,3 +988,10 @@ GitHub Pages admite **un dominio por repositorio**, así que el subdominio neces
   montura de las gafas marcada a mano para borrarla de la piel (`gafas.trazos`) y, como la foto es borrosa de cerca, poros y
   pelos de barba nítidos encima (`detalle`). Pelo en arco, castaño con los lados canos, y gafas más finas (`forma`, en
   `make_glasses`). La boca sigue siendo la de MakeHuman, con las comisuras hacia arriba.
+
+## Versión del juego y escudo al inicio (25-12-2026)
+
+- La versión se ve abajo a la derecha (`VERSION`, en `js/petanca3d/main.js`). Empieza en la 0.32 y **se sube con cada mejora
+  del juego que se publica** (0.33, 0.34…), junto con el `?v=` de `main.js` en los dos HTML.
+- El escudo de arriba vuelve a la pantalla principal del juego. Con una partida a medias pregunta antes («¿Dejar la partida?»).
+  En la pantalla principal lleva a la página del equipo (en el móvil no hay otro enlace a la web).
