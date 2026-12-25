@@ -993,5 +993,7 @@ GitHub Pages admite **un dominio por repositorio**, así que el subdominio neces
 
 - La versión se ve abajo a la derecha (`VERSION`, en `js/petanca3d/main.js`). Empieza en la 0.32 y **se sube con cada mejora
   del juego que se publica** (0.33, 0.34…), junto con el `?v=` de `main.js` en los dos HTML.
+- Es la única versión: el modo en red usa la misma (`ponVersion`, en `js/petanca3d/net/config.js`). Dos móviles con versiones
+  distintas no pueden jugar entre sí; se les pide que actualicen (cerrar y volver a abrir el juego).
 - El escudo de arriba vuelve a la pantalla principal del juego. Con una partida a medias pregunta antes («¿Dejar la partida?»).
   En la pantalla principal lleva a la página del equipo (en el móvil no hay otro enlace a la web).

@@ -7,7 +7,8 @@ import { CHARS, loadCharacter, makePortraits } from './characters.js?v=7';   // 
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
 import { T, BIO, LANG } from './i18n.js?v=9';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
-import { openOnline, netError } from './online.js?v=6';
+import { openOnline, netError } from './online.js?v=7';
+import { ponVersion } from './net/config.js?v=5';
 import { setupInstall } from './install.js?v=4';
 import * as Retos from './retos.js?v=1';   // los siete retos del día: cuál toca, su pista y sus puntos (el mismo ?v= en liga.js)
 import * as Liga from './liga.js?v=4';   // liga online, clasificaciones, reto del día, logros y compartir
@@ -2038,8 +2039,10 @@ function leaveOnline() {
   if (history.state && history.state.p3dOnline) { try { history.back(); } catch (e) {} }
   screenTitle();
 }
-/* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.32 → 0.33…). */
-const VERSION = '0.32';
+/* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
+   también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
+const VERSION = '0.33';
+ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
 // que un toque sin querer no la corte. En la pantalla principal sigue siendo el enlace a la página del equipo.

@@ -12,11 +12,11 @@
    (relay.js). Si el servidor no atiende a esta web, net/servidor.js vuelve al servidor público de PeerJS.
    Cuando los dos están conectados, la partida sigue en main.js («PARTIDA EN RED») con la conexión que se le da.
 ============================================================ */
-import { NetPlay } from './net/netplay.js?v=3';
-import { lanKey, LanFinder, OnlineFinder } from './net/lan.js?v=3';
+import { NetPlay } from './net/netplay.js?v=5';
+import { lanKey, LanFinder, OnlineFinder } from './net/lan.js?v=5';
 import { QRScanner, qrCanvas } from './net/qr.js?v=2';
-import { chooseServer, serverState } from './net/servidor.js?v=3';
-import { VERSION } from './net/config.js?v=3';
+import { chooseServer, serverState } from './net/servidor.js?v=5';
+import { VERSION } from './net/config.js?v=5';
 import { T } from './i18n.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -85,7 +85,7 @@ function screen(html, cls = '') {
   S.el = r.querySelector('.p3d-lobby-box');
   return S.el;
 }
-const foot = (label = T.back) => `<div class="p3d-lobby-foot"><button class="p3d-link" type="button" data-a="back">${label}</button><small>v${esc(VERSION)}</small></div>`;
+const foot = (label = T.back) => `<div class="p3d-lobby-foot"><button class="p3d-link" type="button" data-a="back">${label}</button></div>`;
 function newNet(role) {
   if (S.net) S.net.close();
   const net = (S.net = new NetPlay(role));

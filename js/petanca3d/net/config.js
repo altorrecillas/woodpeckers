@@ -14,7 +14,10 @@ export const APP_ID = 'woodpetankers';
 // Los dos móviles simulan cada tirada con el mismo código (physics.js), así que tienen que llevar la misma versión del
 // juego: un móvil con otra versión recibe un aviso para recargar. SÚBELA al cambiar la física, las reglas o los mensajes
 // de la partida en red (js/petanca3d/main.js, «PARTIDA EN RED»).
-export const VERSION = '1.2';   // 1.2 (12-12-2026): la liga online (mensaje «liga» e id de la partida en «start»). 1.1 (11-12-2026): el servidor del juego en Cloudflare, con su relé
+// La versión del juego: la pone main.js al arrancar (VERSION, allí), una sola para todo. Para jugar en red, los dos móviles tienen que
+// llevar la misma; si no, se les pide que actualicen. (Hasta el 25-12-2026 el modo en red llevaba la suya: 1.0, 1.1 y 1.2.)
+export let VERSION = '';
+export const ponVersion = (v) => { VERSION = v; };
 // el texto de un QR de este juego empieza así (y el de otro juego se rechaza con un aviso); sin '|'
 export const QR_TAG = 'WPT';
 // la petanca en red es un mano a mano: el anfitrión y un invitado

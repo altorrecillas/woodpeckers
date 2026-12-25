@@ -9,13 +9,13 @@
 // next one replaces it).
 // From Super Off Road v0.71 (js/net/netplay.js), without its race.
 
-import { CloudSignal, ROOM_PREFIX, CLOUD } from './signal.js?v=3';
-import { Link, ICE_ONLINE, refreshIce } from './link.js?v=2';
-import { RelayLink } from './relay.js?v=2';
-import { serverState, chooseServer } from './servidor.js?v=3';
-import { packSDP, unpackSDP } from './sdp.js?v=3';
-import { lanKey, LanBeacon } from './lan.js?v=3';
-import { APP_ID, VERSION, MAX_PLAYERS } from './config.js?v=3';
+import { CloudSignal, ROOM_PREFIX, CLOUD } from './signal.js?v=5';
+import { Link, ICE_ONLINE, refreshIce } from './link.js?v=5';
+import { RelayLink } from './relay.js?v=5';
+import { serverState, chooseServer } from './servidor.js?v=5';
+import { packSDP, unpackSDP } from './sdp.js?v=5';
+import { lanKey, LanBeacon } from './lan.js?v=5';
+import { APP_ID, VERSION, MAX_PLAYERS } from './config.js?v=5';
 
 export const NET_PROTO = 1;
 const params = new URLSearchParams(location.search);
