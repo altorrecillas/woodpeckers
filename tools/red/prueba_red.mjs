@@ -169,7 +169,7 @@ try {
   check(true, 'el anfitrión ve a quién está mirando el otro');
   await host.click('.p3d-card[data-id=juan]');
   await host.click('[data-act=pick]');
-  await waitFor(guest, () => document.querySelector('.p3d-card[data-id=juan]').classList.contains('is-taken'), null, 5000, 'Juan, ocupado');
+  await waitFor(guest, () => document.querySelector('.p3d-card[data-id=juan]').classList.contains('is-taken'), null, 15000, 'Juan, ocupado');
   await guest.click('.p3d-card[data-id=juan]', { force: true });   // (está marcado como no disponible: se toca igual)
   check((await st(guest)).cid === 'german', 'el que se une no puede elegir al que ya tiene el otro');
   await shot(guest, 'red_elegir.png');

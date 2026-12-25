@@ -13,6 +13,7 @@
    Los textos (castellano / catalán), en L, al principio.
 ============================================================ */
 import { LANG } from './i18n.js?v=9';
+import * as Retos from './retos.js?v=1';   // (el mismo ?v= que en main.js)
 
 const Q = new URLSearchParams(location.search);
 // (para las pruebas: ?liga=http://127.0.0.1:8787 usa otro servidor)
@@ -81,13 +82,13 @@ const ES = {
   retoTitle: 'Reto del día', retoDate: (d) => d,
   retoRules: (riv) => 'El boliche ya está en la pista y ' + riv + ' ha dejado dos bolas por en medio. Tienes tres bolas: deja una lo más cerca que puedas. Puedes tirar para sacar las suyas (o la tuya).',
   retoTries: (n) => n === 0 ? 'Ya has hecho tus tres intentos de hoy: puedes seguir practicando (no cuenta).' : 'Te ' + (n === 1 ? 'queda 1 intento' : 'quedan ' + n + ' intentos') + ' de hoy (cuenta el mejor).',
-  retoBest: (cm, p, t) => 'Tu mejor marca de hoy: ' + fmtCm(cm) + (p ? ' · ' + p + 'º de ' + t : ''),
+  retoBest: (cm, p, t) => 'Tu mejor marca de hoy: ' + fmtReto(cm) + (p ? ' · ' + p + 'º de ' + t : ''),
   retoGo: 'Empezar intento', retoPractice: 'Practicar', retoPick: 'Elige con quién lo intentas',
   retoBall: (n) => 'Bola ' + n + ' de 3', retoNow: (cm) => 'Tu mejor bola: ' + fmtCm(cm),
   retoDone: 'Reto terminado', retoResult: 'Tu marca', retoNoMark: 'Sin marca', retoJackOut: 'El boliche ha salido: intento sin marca.',
   retoAgain: 'Otro intento', retoPracticeAgain: 'Practicar otra vez', retoTable: 'Ver la clasificación',
   retoOfficial: (i) => 'Intento oficial ' + i + ' de 3', retoPracticeTag: 'Práctica (no cuenta)',
-  retoTitleBtn: 'Reto del día', retoTitleSub: (n, best) => best !== null ? 'Hoy: ' + fmtCm(best) + (n ? ' · ' + n + (n === 1 ? ' intento' : ' intentos') : ' · hecho') : (n === 3 ? '3 intentos' : n + (n === 1 ? ' intento' : ' intentos')),
+  retoTitleBtn: 'Reto del día', retoTitleSub: (n, best) => best !== null ? 'Hoy: ' + fmtReto(best) + (n ? ' · ' + n + (n === 1 ? ' intento' : ' intentos') : ' · hecho') : (n === 3 ? '3 intentos' : n + (n === 1 ? ' intento' : ' intentos')),
   retoAbandon: 'El intento que dejaste a medias cuenta como sin marca.',
   // compartir
   share: 'Compartir', shareText: (t) => t + ' ¿Me superas? Juega gratis a Woodpetanker\'s:', shareSaved: 'Imagen guardada',
@@ -152,13 +153,13 @@ const CA = {
   retoTitle: 'Repte del dia', retoDate: (d) => d,
   retoRules: (riv) => 'El bolitx ja és a la pista i ' + riv + ' hi ha deixat dues boles pel mig. Tens tres boles: deixa’n una tan a prop com puguis. Pots tirar per treure les seves (o la teva).',
   retoTries: (n) => n === 0 ? 'Ja has fet els tres intents d’avui: pots continuar practicant (no compta).' : 'Et ' + (n === 1 ? 'queda 1 intent' : 'queden ' + n + ' intents') + ' d’avui (compta el millor).',
-  retoBest: (cm, p, t) => 'La teva millor marca d’avui: ' + fmtCm(cm) + (p ? ' · ' + p + 'è de ' + t : ''),
+  retoBest: (cm, p, t) => 'La teva millor marca d’avui: ' + fmtReto(cm) + (p ? ' · ' + p + 'è de ' + t : ''),
   retoGo: 'Comença l’intent', retoPractice: 'Practica', retoPick: 'Tria amb qui ho intentes',
   retoBall: (n) => 'Bola ' + n + ' de 3', retoNow: (cm) => 'La teva millor bola: ' + fmtCm(cm),
   retoDone: 'Repte acabat', retoResult: 'La teva marca', retoNoMark: 'Sense marca', retoJackOut: 'El bolitx ha sortit: intent sense marca.',
   retoAgain: 'Un altre intent', retoPracticeAgain: 'Torna a practicar', retoTable: 'Mira la classificació',
   retoOfficial: (i) => 'Intent oficial ' + i + ' de 3', retoPracticeTag: 'Pràctica (no compta)',
-  retoTitleBtn: 'Repte del dia', retoTitleSub: (n, best) => best !== null ? 'Avui: ' + fmtCm(best) + (n ? ' · ' + n + (n === 1 ? ' intent' : ' intents') : ' · fet') : (n === 3 ? '3 intents' : n + (n === 1 ? ' intent' : ' intents')),
+  retoTitleBtn: 'Repte del dia', retoTitleSub: (n, best) => best !== null ? 'Avui: ' + fmtReto(best) + (n ? ' · ' + n + (n === 1 ? ' intent' : ' intents') : ' · fet') : (n === 3 ? '3 intents' : n + (n === 1 ? ' intent' : ' intents')),
   retoAbandon: 'L’intent que vas deixar a mitges compta com a sense marca.',
   share: 'Comparteix', shareText: (t) => t + ' Em superes? Juga gratis a Woodpetanker\'s:', shareSaved: 'Imatge desada',
   shareWin: 'He guanyat!', shareLose: 'Revenja pendent', shareReto: 'Repte del dia', shareLiga: 'Lliga en línia',
@@ -169,6 +170,8 @@ export const L = LANG === 'ca' ? CA : ES;
 // 3,5 cm / 12 cm / 1,2 m
 function fmtCm(v) { if (v === null || v === undefined) return '—'; v = Number(v); return v >= 100 ? (v / 100).toFixed(2).replace('.', ',').replace(/,?0+$/, '') + ' m' : (Math.round(v * 10) / 10).toString().replace('.', ',') + ' cm'; }
 export { fmtCm };
+// la marca de un reto, tal como la guarda el servidor (cm o, en los de puntos, 2900 − puntos), dicha como toca ese día
+export function fmtReto(v, dia = hoy()) { const t = Retos.tipoDe(dia), x = Retos.deServidor(t, v); return x === null ? '—' : Retos.esPuntos(t) ? Retos.R.pts(x) : fmtCm(x); }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- divisiones (las mismas cuentas que el servidor) ---------- */
@@ -498,8 +501,9 @@ async function paintRank(p) {
     else { q = 'tabla=liga'; fmt = L.valueLiga; extra = L.extraLiga; badge = true; }
   } else if (tab === 'reto') {
     filters.innerHTML = seg('retoD', [['hoy', L.today], ['ayer', L.yesterday]]);
-    why.textContent = L.retoWhy;
-    q = 'tabla=reto&dia=' + (STATE.retoD === 'ayer' ? ayer() : hoy()); fmt = L.valueCm; extra = L.extraReto;
+    const dia = STATE.retoD === 'ayer' ? ayer() : hoy(), nom = Retos.nombre(Retos.tipoDe(dia));
+    why.textContent = STATE.retoD === 'ayer' ? Retos.R.porqueAyer(nom) : Retos.R.porque(nom);
+    q = 'tabla=reto&dia=' + dia; fmt = (v) => fmtReto(v, dia); extra = L.extraReto;
   } else if (tab === 'racha') {
     filters.innerHTML = seg('racha', Object.entries(L.diff)) + seg('rachaP', [['mes', L.month], ['siempre', L.always]]);
     why.textContent = L.rachaWhy;

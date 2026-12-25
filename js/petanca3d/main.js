@@ -3,13 +3,14 @@
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld } from './world.js?v=4';
-import { CHARS, loadCharacter, makePortraits } from './characters.js?v=6';   // (?v=: como el de i18n.js, más abajo)
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=7';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
 import { T, BIO, LANG } from './i18n.js?v=9';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
 import { openOnline, netError } from './online.js?v=6';
 import { setupInstall } from './install.js?v=4';
-import * as Liga from './liga.js?v=3';   // liga online, clasificaciones, reto del día, logros y compartir
+import * as Retos from './retos.js?v=1';   // los siete retos del día: cuál toca, su pista y sus puntos (el mismo ?v= en liga.js)
+import * as Liga from './liga.js?v=4';   // liga online, clasificaciones, reto del día, logros y compartir
 const { L } = Liga;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -31,6 +32,10 @@ try {
   throw e;
 }
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+// Si el navegador pierde el contexto gráfico (el iPhone lo hace cuando anda justo de memoria o al volver de otra app),
+// todo se queda en negro para siempre: al recuperarlo se vuelve a cargar el juego, que es lo único que lo deja bien.
+canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => location.reload());
 // Los móviles potentes (8 GB de memoria según el navegador; o, donde no lo dice —el iPhone—, 6 núcleos o más) dibujan como
 // un portátil: sombras al doble de detalle y hasta 2 píxeles por punto. Si luego no van sueltos, adaptQuality baja primero
 // la resolución y después las sombras, así que pasarse aquí solo cuesta unos segundos.
@@ -89,12 +94,12 @@ const BENCH_SEATS = [ // posiciones en los dos bancos (mirando a la pista)
 const STAND_SPOTS = [ // de pie, mirando a la pista: entre el banco de delante y la papelera, y más allá del banco del fondo
   { x: 4.25, z: 0.45, r: -Math.PI / 2 + 0.12 }, { x: 4.55, z: 1.75, r: -Math.PI / 2 - 0.05 }, { x: 3.35, z: -4.35, r: -Math.PI / 2 + 0.5 },
 ];
-function placeChar(c, x, z, rotY, pose = 'idle') { c.root.visible = true; c.seated = false; c.root.position.set(x, 0, z); c.root.rotation.y = rotY; c.rig.pose(pose); }
+function placeChar(c, x, z, rotY, pose = 'idle') { c.root.visible = true; c.seated = false; c.afoot = false; c.root.position.set(x, 0, z); c.root.rotation.y = rotY; c.rig.pose(pose); }
 function seat(c, s) {
   const ax = Math.cos(s.r), az = -Math.sin(s.r);   // eje largo del banco
   const fx = Math.sin(s.r), fz = Math.cos(s.r);    // hacia delante del banco
   placeChar(c, s.x + ax * s.o + fx * 0.06, s.z + az * s.o + fz * 0.06, s.r);
-  c.rig.snap('sit'); c.seated = true; c.bench = BENCH_SEATS.indexOf(s) >> 1;   // (bench: 0, el banco del fondo; 1, el de delante)
+  c.rig.snap('sit'); c.seated = true; c.afoot = false; c.bench = BENCH_SEATS.indexOf(s) >> 1;   // (bench: 0, el banco del fondo; 1, el de delante)
 }
 
 /* ---------- bolas ---------- */
@@ -287,7 +292,7 @@ function screenTitle() {
   Liga.retoEstado().then((r) => { const el = $('#retoSub'); if (el && G.phase === 'title') el.textContent = retoSubText(r); });
   Liga.flush();
 }
-const retoSubText = (r) => L.retoTitleSub(Math.max(0, 3 - r.intentos), r.mejor);
+const retoSubText = (r) => Retos.nombre(Retos.tipoDe(Liga.hoy())) + ' · ' + L.retoTitleSub(Math.max(0, 3 - r.intentos), r.mejor);
 // «Dos jugadores»: en el mismo móvil (os lo pasáis), juntos cada uno con el suyo (uno lee el QR del otro) o cada uno
 // desde su casa, por internet (partidas abiertas o código)
 function screenTwo() {
@@ -499,7 +504,7 @@ function hud() {
   const you = (team) => G.mode === 'online' && team === G.me ? `<small class="p3d-you">${T.you}</small>` : '';
   show(`<div class="p3d-hud">
       <div class="p3d-score p3d-score-p"><img src="${PORTRAIT[pd.id]}" alt=""><div><span>${pd.name}${you('p')}</span><b id="scP">${G.score.p}</b><i id="pipsP"></i></div></div>
-      <div class="p3d-mene">${G.mode === 'reto' ? `<b id="meneN">${RETO.official ? L.retoOfficial(Liga.retoLocal().intentos + 1) : L.retoPracticeTag}</b><span>${L.retoTitle}</span>` : `<b id="meneN">${T.mene} ${G.mene}</b><span>${T.pointsTo} ${G.target}</span>`}</div>
+      <div class="p3d-mene">${G.mode === 'reto' ? `<b id="meneN">${RETO.official ? L.retoOfficial(Liga.retoLocal().intentos + 1) : L.retoPracticeTag}</b><span>${Retos.nombre(RETO.tipo)}</span>` : `<b id="meneN">${T.mene} ${G.mene}</b><span>${T.pointsTo} ${G.target}</span>`}</div>
       <div class="p3d-score p3d-score-c"><div><span>${you('c')}${cd.name}</span><b id="scC">${G.score.c}</b><i id="pipsC"></i></div><img src="${PORTRAIT[cd.id]}" alt=""></div>
     </div>
     <div class="p3d-turn" id="turn" aria-live="polite"></div>
@@ -522,7 +527,7 @@ function hud() {
 }
 function updatePips() {
   const pip = (n, team) => Array.from({ length: 3 }, (_, i) => `<em class="${i < n ? 'on' : ''} ${team}"></em>`).join('');
-  const a = $('#pipsP'), b = $('#pipsC'); if (a) a.innerHTML = pip(G.left.p, 'p'); if (b) b.innerHTML = pip(G.left.c, 'c');
+  const a = $('#pipsP'), b = $('#pipsC'); if (a) a.innerHTML = G.mode === 'reto' && RETO.tipo === 'sinfallo' ? '' : pip(G.left.p, 'p'); if (b) b.innerHTML = pip(G.left.c, 'c');
   const sp = $('#scP'), sc = $('#scC'), mn = $('#meneN');
   if (sp) sp.textContent = G.score.p; if (sc) sc.textContent = G.score.c; if (mn && G.mode !== 'reto') mn.textContent = `${T.mene} ${G.mene}`;
 }
@@ -572,10 +577,10 @@ function setupSpectators() {
   others.forEach((id, i) => {
     if (i < BENCH_SEATS.length) { seat(CH[id], BENCH_SEATS[i]); return; }
     const s = STAND_SPOTS[(i - BENCH_SEATS.length) % STAND_SPOTS.length];
-    placeChar(CH[id], s.x, s.z, s.r, 'idle'); CH[id].bench = -1;
+    placeChar(CH[id], s.x, s.z, s.r, 'idle'); CH[id].bench = -1; CH[id].afoot = true;   // (afoot: mira de pie; reacciona como los del banco)
   });
 }
-function clearBalls() { G.balls.forEach(removeBall); G.balls = []; G.jack = null; G.holder = null; { const pi = $('#pointInfo'); if (pi) pi.className = 'p3d-pointinfo'; } measureLines.forEach(l => scene.remove(l)); measureLines.length = 0; $('#labels') && ($('#labels').innerHTML = ''); }
+function clearBalls() { G.balls.forEach(removeBall); G.balls = []; G.jack = null; G.holder = null; quitaAros(); { const pi = $('#pointInfo'); if (pi) pi.className = 'p3d-pointinfo'; } measureLines.forEach(l => scene.remove(l)); measureLines.length = 0; $('#labels') && ($('#labels').innerHTML = ''); }
 function standBy(team) {
   // el que lanza, en el círculo; el otro espera a un lado
   const thr = team === 'p' ? P() : C(), wait = team === 'p' ? C() : P();
@@ -619,6 +624,7 @@ function nextTurn() {
   const team = nextThrower();
   if (!team) return G.mode === 'reto' ? retoEnd(false) : endMene();
   if (G.mode === 'online') netSend({ t: 'turn', team, left: G.left });
+  if (G.mode === 'reto') retoSiguiente();
   beginTurn(team);
 }
 function beginTurn(team) {
@@ -957,16 +963,16 @@ function benchReact(grade, mine = false) {
   if (!grade) return;
   const rnd = (a, b) => a + Math.random() * (b - a), plan = [];
   for (const id in CH) {
-    const c = CH[id]; if (!c.seated || !c.root.visible) continue;
-    const r = Math.random();
+    const c = CH[id]; if (!(c.seated || c.afoot) || !c.root.visible) continue;
+    const r = Math.random(), g = c.seated ? { sitCheer: 'sitCheer', sitClap: 'sitClap', sitSad: 'sitSad' } : { sitCheer: 'cheer', sitClap: 'clap', sitSad: 'sad' };   // (los de pie, los mismos gestos sin sentarse)
     // (lo que hará cada uno se decide ya, para saber a quién enfocar: [cuánto se nota, el gesto])
-    const act = grade === 'great' ? (r < 0.55 ? [3, () => c.rig.react('sitCheer', rnd(1.2, 1.8), ['sitClap', rnd(1.4, 2.2)])] : [2, () => c.rig.react('sitClap', rnd(2.4, 3.4))])
-      : grade === 'good' ? (r < 0.65 ? [2, () => c.rig.react('sitClap', rnd(1.5, 2.4))] : r < 0.8 ? [3, () => c.rig.react('sitCheer', rnd(1, 1.5))] : null)
-      : grade === 'awful' ? (r < 0.55 ? [3, () => c.rig.react('sitSad', rnd(1.8, 2.6))] : r < 0.85 ? [2, () => c.rig.no(rnd(1.2, 1.6))] : null)
-      : r < 0.3 ? [3, () => c.rig.react('sitSad', rnd(1.2, 1.8))] : r < 0.7 ? [2, () => c.rig.no(rnd(1, 1.4))] : null;
+    const act = grade === 'great' ? (r < 0.55 ? [3, () => c.rig.react(g.sitCheer, rnd(1.2, 1.8), [g.sitClap, rnd(1.4, 2.2)])] : [2, () => c.rig.react(g.sitClap, rnd(2.4, 3.4))])
+      : grade === 'good' ? (r < 0.65 ? [2, () => c.rig.react(g.sitClap, rnd(1.5, 2.4))] : r < 0.8 ? [3, () => c.rig.react(g.sitCheer, rnd(1, 1.5))] : null)
+      : grade === 'awful' ? (r < 0.55 ? [3, () => c.rig.react(g.sitSad, rnd(1.8, 2.6))] : r < 0.85 ? [2, () => c.rig.no(rnd(1.2, 1.6))] : null)
+      : r < 0.3 ? [3, () => c.rig.react(g.sitSad, rnd(1.2, 1.8))] : r < 0.7 ? [2, () => c.rig.no(rnd(1, 1.4))] : null;
     if (!act) continue;
-    plan.push({ c, w: act[0] });
-    later(rnd(0, 500), () => { if (c.seated) act[1](); });
+    if (c.seated) plan.push({ c, w: act[0] });   // (la toma del banco enfoca a los sentados)
+    later(rnd(0, 500), () => { if (c.seated || c.afoot) act[1](); });
   }
   if (!portrait() || !plan.length) return;
   if (G.mode !== 'reto' && G.left.p + G.left.c === 0) return;   // (la última bola de la melé: el banco sale enseguida, al medir)
@@ -1020,6 +1026,7 @@ function benchCut(pick, ms, at = 150) {
 function present(out, f) {
   BS.hold = 0;
   if (out.includes('null')) { if (G.mode === 'reto') toast(L.retoNoMark, L.retoJackOut, 'bad'); else toast(T.nullMene, T.nullWhy, 'bad'); benchReact('awful'); return; }
+  if (G.mode === 'reto' && Retos.esPuntos(RETO.tipo)) { retoPunto(f); return; }
   if (out.includes('carreau')) { toast(T.carreau, nameOf(f.team), 'gold'); buzz([30, 40, 60]); Audio.applause(0.8); chOf(f.team).rig.pose('cheer', 6); }
   else if (out.includes('hit')) toast(T.hit, '', 'info');
   const hold = updatePoint();
@@ -1035,6 +1042,10 @@ function present(out, f) {
 function updatePoint() {
   const el = $('#pointInfo'); G.holder = null;
   if (!G.jack) { if (el) el.className = 'p3d-pointinfo'; return null; }
+  if (G.mode === 'reto' && Retos.esPuntos(RETO.tipo)) {
+    if (el) { el.textContent = Retos.R.ahora(RETO.total); el.className = 'p3d-pointinfo' + (G.phase === 'retoIntro' ? '' : ' show p'); }
+    return null;
+  }
   if (G.mode === 'reto') {
     const bp = bestOf('p');
     if (!bp) { if (el) el.className = 'p3d-pointinfo'; return null; }
@@ -1091,7 +1102,8 @@ function endMene(forced) {
       G.starter = win; updatePips();
       toast(T.meneWon(nameOf(win)), T.scores(nameOf(win), suma), goodFor(win) ? 'gold' : 'bad');
       chOf(win).rig.pose('cheer', 6); chOf(other(win)).rig.pose('sad', 5);
-      for (const id in CH) if (CH[id].seated) { const r = Math.random(); CH[id].rig.pose(r < 0.45 ? 'sitCheer' : r < 0.85 ? 'sitClap' : 'sit', 5); }   // (fin de la melé: el banco, brazos arriba o aplaudiendo)
+      for (const id in CH) if (CH[id].seated) { const r = Math.random(); CH[id].rig.pose(r < 0.45 ? 'sitCheer' : r < 0.85 ? 'sitClap' : 'sit', 5); }
+        else if (CH[id].afoot) { const r = Math.random(); CH[id].rig.pose(r < 0.4 ? 'cheer' : r < 0.85 ? 'clap' : 'idle', 5); }   // (fin de la melé: el banco, brazos arriba o aplaudiendo)
       Audio.applause(goodFor(win) ? 1 : 0.4);
       if (portrait()) benchCut(Math.random() < 0.5 ? 2 : +(Math.random() < 0.5), 1300, 200);   // (en vertical no se les veía: un momento en primer plano y vuelta a la medición)
     }
@@ -1234,9 +1246,9 @@ function ligaEnd(won) {
 function shareEnd() {
   if (G.mode === 'reto') {
     const r = RETO.last || {};
-    const mark = r.cm === null || r.cm === undefined ? L.retoNoMark : Liga.fmtCm(r.cm);
-    Liga.compartir({ kicker: L.shareReto + ' · ' + retoFecha(RETO.dia), big: mark, sub: r.pos ? L.posLine(L.retoTitle, r.pos, r.total) : P().def.name,
-      lines: [P().def.name + ' vs ' + C().def.name], text: L.shareReto + ': ' + mark + '.', tone: 'gold' }, toast);
+    const mark = retoMarca(r.v), med = Retos.medalla(RETO.tipo, r.v ?? null);
+    Liga.compartir({ kicker: Retos.nombre(RETO.tipo) + ' · ' + retoFecha(RETO.dia), big: mark, sub: r.pos ? L.posLine(L.retoTitle, r.pos, r.total) : P().def.name,
+      lines: [med ? Retos.R.med[med - 1] : '', Retos.diario(Liga.hoy()).racha > 1 ? Retos.R.racha(Retos.diario(Liga.hoy()).racha) : ''].filter(Boolean), text: L.shareReto + ' (' + Retos.nombre(RETO.tipo) + '): ' + mark + '.', tone: 'gold' }, toast);
     return;
   }
   const meT = G.mode === 'online' ? G.me : 'p', won = G.score[meT] >= G.target;
@@ -1251,59 +1263,140 @@ function shareEnd() {
 
 /* ============================================================
    RETO DEL DÍA
-   El mismo escenario para todos, sacado de la fecha (Liga.semillaReto): el boliche ya en la pista y dos bolas del
-   «rival del día» por en medio (una en el camino y otra al lado o detrás). Tres bolas para dejar una lo más cerca
-   posible; se pueden tirar las suyas (o las propias). Tres intentos oficiales al día (cuenta el mejor, en el servidor);
-   después, a practicar. Un intento oficial cuenta desde la primera bola, aunque se deje a medias.
+   Cada día uno (retos.js): la misma pista y las mismas reglas para todos, sacadas de la fecha. Tres intentos oficiales al
+   día (cuenta el mejor, en el servidor); después, a practicar. Un intento oficial cuenta desde la primera bola, aunque se
+   deje a medias. Con ?reto=bolos (o diana, limpia, escalera, carreau, sinfallo, arrimar) se abre ese, solo de práctica.
 ============================================================ */
-const RETO = { official: false, started: false, throws: [], dia: '', last: null };
+const RETO = { official: false, started: false, throws: [], dia: '', tipo: 'arrimar', sc: null, n: 0, pts: [], total: 0, pleno: false, aros: [], last: null };
+RETO.fijo = ((t) => (Retos.TIPOS.includes(t) ? t : null))(new URLSearchParams(location.search).get('reto'));
 function retoScene(dia) {
-  const rnd = seeded(Liga.semillaReto(dia));
-  const d = 6.6 + rnd() * 3.0, jx = (rnd() - 0.5) * 1.6, jz = COURT.circleZ - d;
-  const ids = CHARS.map((c) => c.id);
-  let rival = ids[(rnd() * ids.length) | 0];
+  RETO.tipo = RETO.fijo || Retos.tipoDe(dia);
+  const semilla = Liga.semillaReto(dia), sc = Retos.escena(RETO.tipo, semilla), ids = CHARS.map((c) => c.id);
+  let rival = ids[((sc.azar ?? seeded(semilla ^ 0x5bd1)()) * ids.length) | 0];
   if (rival === G.pid) rival = ids[(ids.indexOf(rival) + 1) % ids.length];
-  const lim = COURT.halfW - 0.2, at = (a, r) => ({ x: clamp(jx + Math.sin(a) * r, -lim, lim), z: jz + Math.cos(a) * r });
-  const obs = [at((rnd() - 0.5) * 0.9, 0.25 + rnd() * 0.45)];                    // en el camino (hacia el que lanza)
-  let o2; do { o2 = at(Math.PI * 0.35 + rnd() * Math.PI * 1.3, 0.15 + rnd() * 0.35); } while (Math.hypot(o2.x - obs[0].x, o2.z - obs[0].z) < R_B * 2 + 0.03);
-  obs.push(o2);                                                                   // al lado o detrás
-  return { jack: { x: jx, z: jz }, obs, rival, d };
+  sc.rival = rival; RETO.sc = sc;
+  return sc;
 }
+function quitaAros() { for (const m of RETO.aros) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } RETO.aros.length = 0; }
+// las dianas, pintadas en la grava: un disco casi transparente y su borde (rojo y crema, alternos)
+function ponAros(lista) {
+  quitaAros();
+  lista.forEach((a, i) => {
+    const col = i % 2 ? '#fff3dc' : '#e0352f';
+    for (const [geo, op, y] of [[new THREE.CircleGeometry(a.r, 56), 0.2, 0.0035], [new THREE.RingGeometry(a.r - 0.028, a.r, 64), 0.92, 0.0065]]) {
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.rotation.x = -Math.PI / 2; m.position.set(a.x, y + i * 0.0005, a.z); m.receiveShadow = true; m.renderOrder = 2 + i; scene.add(m); RETO.aros.push(m);
+    }
+  });
+}
+function retoBola(team, x, z) { const b = makeBall(team); b.pos.set(x, b.r, z); b.state = 'rest'; b.landed = b.hopped = true; b.x0 = x; b.z0 = z; G.balls.push(b); return b; }
 function placeReto(sc) {
   clearBalls();
-  const put = (team, x, z) => { const b = makeBall(team); b.pos.set(x, b.r, z); b.state = 'rest'; b.landed = b.hopped = true; G.balls.push(b); return b; };
-  G.jack = put('j', sc.jack.x, sc.jack.z);
-  for (const o of sc.obs) put('c', o.x, o.z);
+  // (sin boliche, G.jack es solo el punto al que se apunta: no se ve ni choca, y las distancias salen de centro a centro)
+  if (sc.blanco) { const pos = V3(sc.jack.x, 0.01, sc.jack.z); G.jack = { pos, r: -R_B, mesh: { position: pos }, isJack: true, state: 'rest' }; }
+  else G.jack = retoBola('j', sc.jack.x, sc.jack.z);
+  for (const o of sc.obs) retoBola('c', o.x, o.z);
+  ponAros(sc.aros);
+}
+const retoEstadoPista = () => {
+  const f = (b) => ({ x: b.pos.x, z: b.pos.z, x0: b.x0, z0: b.z0, viva: alive(b) });
+  return { mias: G.balls.filter((b) => b.team === 'p').map(f), suyas: G.balls.filter((b) => b.team === 'c').map(f), jack: G.jack.pos, tiradas: RETO.pts };
+};
+// los puntos de la tirada que se acaba de parar, con su rótulo y su celebración
+function retoPunto(f) {
+  const sc = RETO.sc, i = RETO.n++, antes = RETO.total, X = Retos.R, b = f && f.ball;
+  let big = '', kind = 'info', nota = 0;                              // nota: 0 mal, 1 regular, 2 bien, 3 para celebrarlo
+  if (RETO.tipo === 'escalera' || RETO.tipo === 'carreau' || RETO.tipo === 'sinfallo') {
+    const h = G.hitInfo && G.hitInfo.other.team === 'c' ? (G.hitInfo.flying ? 'directo' : 'rodando') : null;
+    RETO.pts.push(b ? Retos.puntosTirada(sc, i, { x: b.pos.x, z: b.pos.z, viva: alive(b) }, h) : 0);
+  } else if (RETO.tipo === 'bolos' && !RETO.pleno && G.balls.every((q) => q.team !== 'c' || !alive(q) || Math.hypot(q.pos.x - q.x0, q.pos.z - q.z0) > Retos.BOLO)) {
+    RETO.pleno = true; RETO.pts.push([100, 50, 0][i] || 0); big = X.pleno; nota = 3;
+  }
+  const st = retoEstadoPista(), total = RETO.total = Retos.puntos(sc, st), gana = total - antes;
+  if (RETO.tipo === 'sinfallo') {
+    if (!gana) { big = X.fuera; kind = 'bad'; G.left.p = 0; } else { big = i === 9 ? X.perfecto : X.dentro; nota = i === 9 || i >= 4 ? 3 : 2; }
+  } else if (RETO.tipo === 'carreau') { nota = gana >= 110 ? 3 : gana >= 50 ? 2 : gana ? 1 : 0; big = gana >= 110 ? T.carreau : gana ? T.hit : X.nada; }
+  else if (RETO.tipo === 'bolos') { if (!big) { const n = st.suyas.filter((q) => !q.viva || Math.hypot(q.x - q.x0, q.z - q.z0) > Retos.BOLO).length; nota = gana >= 200 ? 3 : gana >= 100 ? 2 : gana ? 1 : 0; big = gana ? X.bolosN(n) : X.nada; } }
+  else if (RETO.tipo === 'limpia') { const n = st.suyas.filter((q) => !q.viva || Math.hypot(q.x - st.jack.x, q.z - st.jack.z) > Retos.FUERA).length; nota = gana >= 100 ? (n === 3 ? 3 : 2) : gana > 0 ? 1 : 0; big = gana >= 100 && n ? X.limpias(n) : gana > 0 ? X.plenoN(gana) : X.nada; }
+  else { nota = gana >= 88 ? 3 : gana >= 60 ? 2 : gana > 0 ? 1 : 0; big = gana > 0 ? X.plenoN(gana) : X.nada; }
+  toast(big, big === X.plenoN(gana) || gana <= 0 ? '' : X.plenoN(gana), kind === 'bad' || !nota ? 'bad' : nota > 1 ? 'gold' : 'info');
+  updatePoint(); updatePips();
+  benchReact(['bad', null, 'good', 'great'][nota], true);
+  const me = P().rig;
+  if (nota === 3) { me.pose('cheer', 6); Audio.applause(1.1); buzz([30, 40, 60]); confeti(70); }
+  else if (nota === 2) { me.pose('fist', 7); Audio.applause(0.5); }
+  else if (!nota) { me.pose(RETO.tipo === 'sinfallo' ? 'sad' : 'think', 4); if (RETO.tipo === 'sinfallo') Audio.ooh(); }
+}
+// antes de la bola siguiente: la diana que toca, o la bola del rival otra vez en su sitio
+function retoSiguiente() {
+  const sc = RETO.sc, i = RETO.n;
+  const quita = (t) => { for (const b of G.balls.filter((q) => q.team === t)) { removeBall(b); G.balls.splice(G.balls.indexOf(b), 1); } };
+  if (RETO.tipo === 'carreau') { quita('p'); quita('c'); retoBola('c', sc.jack.x, sc.jack.z); }
+  if (RETO.tipo === 'sinfallo') quita('p');
+  if (sc.metas) {
+    const m = sc.metas[Math.min(i, sc.metas.length - 1)];
+    G.jack.pos.set(m.x, 0.01, m.z);
+    if (RETO.tipo === 'sinfallo') { ponAros([m]); const el = $('#meneN'); if (el) el.textContent = Retos.R.nivel(i + 1); }
+  }
+}
+// confeti: papelitos por delante de todo durante un par de segundos
+function confeti(n = 90) {
+  if (reduceMotion || NORENDER) return;
+  const c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d');
+  c.className = 'p3d-confeti'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+  const cols = ['#fcbf49', '#c8201f', '#fef5e7', '#2e55a5', '#6d1a2d'];
+  const ps = Array.from({ length: n }, (_, i) => { const s = i % 2 ? 1 : -1; return { x: W / 2 - s * W * 0.52, y: H * 0.62, vx: s * W * (0.35 + Math.random() * 0.75), vy: -H * (0.6 + Math.random() * 0.75), a: Math.random() * 6, w: 5 + Math.random() * 6, k: cols[i % cols.length], v: 4 + Math.random() * 9 }; });
+  let t0 = 0, last0 = 0;
+  const paso = (t) => {
+    if (!t0) t0 = last0 = t;
+    const dt = Math.min(0.05, (t - last0) / 1000), e = (t - t0) / 2400; last0 = t;
+    if (e >= 1) { c.remove(); return; }
+    g.clearRect(0, 0, W, H); g.globalAlpha = Math.min(1, (1 - e) * 3);
+    for (const p of ps) { p.vy += H * 1.5 * dt; p.vx *= 1 - 1.4 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.v * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, Math.cos(p.a * 1.7)); g.fillStyle = p.k; g.fillRect(-p.w / 2, -p.w / 3, p.w, p.w * 0.66); g.restore(); }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
 }
 const retoFecha = (dia) => { try { return new Date(dia + 'T12:00:00').toLocaleDateString(LANG === 'ca' ? 'ca-ES' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return dia; } };
-// la presentación del reto: el escenario ya en la pista, las reglas, los intentos y la mejor marca de hoy
+const retoMarca = (v) => (v === null || v === undefined ? L.retoNoMark : Retos.esPuntos(RETO.tipo) ? Retos.R.pts(v) : Liga.fmtCm(v));
+const medallaIco = (n, s = 26) => `<svg class="p3d-med m${n}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#c8201f"/><circle cx="12" cy="15" r="7" class="d"/><circle cx="12" cy="15" r="4.6" fill="none" stroke="rgba(20,12,8,.45)" stroke-width="1.2"/></svg>`;
+// lo de mañana: qué reto será y cuánto falta (el rótulo se pone al día solo: retoReloj)
+const retoEn = () => { const f = Retos.faltan(); return Retos.R.en(f.h, f.m); };
+function retoManana() {
+  const t = Retos.tipoDe(Retos.masDias(Liga.hoy(), 1));
+  return `<div class="p3d-manana"><p><span>${Retos.R.manana}</span><em data-reloj>${retoEn()}</em></p><b>${Retos.nombre(t)}</b><small>${Retos.resumen(t)}</small></div>`;
+}
+setInterval(() => { document.querySelectorAll('[data-reloj]').forEach((e) => { e.textContent = retoEn(); }); }, 20000);
+// la presentación del reto: la pista ya puesta, las reglas, las medallas, los intentos, la mejor marca de hoy y lo de mañana
 async function retoIntro() {
   G.mode = 'reto'; G.me = 'p'; G.phase = 'retoIntro'; G.run++;
   document.body.classList.remove('p3d-playing');
   if (await Liga.retoPendiente()) toast(L.retoNoMark, L.retoAbandon, 'info');
-  RETO.dia = Liga.hoy();
+  RETO.dia = Liga.hoy(); RETO.total = 0;
   const sc = retoScene(RETO.dia); G.cid = sc.rival;
   for (const id in CH) CH[id].root.visible = false;
   hud(); placeReto(sc); updatePoint();
-  G.left = { p: 3, c: 0 }; standBy('p'); setupSpectators();
-  // (en vertical, el panel tapa la mitad de abajo: el boliche y las bolas, arriba)
-  if (innerWidth / innerHeight < 0.85) camTo(V3(sc.jack.x + 0.5, 2.3, sc.jack.z + 2.9), V3(sc.jack.x, 0, sc.jack.z + 1.25), 1.6, 50);
-  else camTo(V3(sc.jack.x - 0.2, 1.7, sc.jack.z + 2.7), V3(sc.jack.x - 0.75, 0, sc.jack.z - 0.1), 1.6, 42);   // (el panel, a la izquierda)
-  const paint = (st) => {
-    const left = Math.max(0, 3 - st.intentos);
+  G.left = { p: sc.bolas, c: 0 }; standBy('p'); setupSpectators();
+  // (en vertical, el panel tapa la mitad de abajo: la pista del reto, arriba)
+  const far = RETO.tipo === 'escalera' ? 2 : RETO.tipo === 'diana' ? 0.7 : 0;
+  if (innerWidth / innerHeight < 0.85) camTo(V3(sc.jack.x + 0.5, 2.3 + far * 0.6, sc.jack.z + 2.9 + far * 0.5), V3(sc.jack.x, 0, sc.jack.z + 1.25 - far * 0.5), 1.6, 50);
+  else camTo(V3(sc.jack.x - 0.2, 1.7 + far * 0.5, sc.jack.z + 2.7 + far * 0.6), V3(sc.jack.x - 0.75 - far * 0.3, 0, sc.jack.z - 0.1 - far * 0.5), 1.6, 42);   // (el panel, a la izquierda)
+  const M = Retos.MEDALLAS[RETO.tipo], paint = (st) => {
+    const left = RETO.fijo ? 0 : Math.max(0, 3 - st.intentos), dd = Retos.diario(RETO.dia);
     show(`<section class="p3d-screen p3d-reto">
         <div class="p3d-panel p3d-reto-box">
           <p class="p3d-kicker">${L.retoTitle} · ${escH(retoFecha(RETO.dia))}</p>
-          <h2>${L.retoTitle}</h2>
-          <p class="p3d-reto-rules">${L.retoRules(C().def.name)}</p>
-          <ul class="p3d-reto-facts"><li><b>${sc.d.toFixed(1).replace('.', ',')} m</b><span>${LANG === 'ca' ? 'fins al bolitx' : 'hasta el boliche'}</span></li><li><b>2</b><span>${LANG === 'ca' ? 'boles de ' : 'bolas de '}${C().def.name}</span></li><li><b>3</b><span>${LANG === 'ca' ? 'boles teves' : 'bolas tuyas'}</span></li></ul>
-          <p class="p3d-reto-tries">${L.retoTries(left)}</p>
-          ${st.mejor !== null ? `<p class="p3d-reto-best">${L.retoBest(st.mejor, st.pos, st.total)}</p>` : ''}
+          <h2>${Retos.nombre(RETO.tipo)}</h2>
+          <p class="p3d-reto-rules">${Retos.reglas(RETO.tipo, C().def.name)}</p>
+          <ul class="p3d-reto-meds">${M.map((v, i) => `<li>${medallaIco(i + 1)}<b>${Retos.esPuntos(RETO.tipo) ? v : Liga.fmtCm(v)}</b><span>${Retos.R.med[i]}</span></li>`).join('')}</ul>
+          <p class="p3d-reto-tries">${RETO.fijo ? L.retoPracticeTag : L.retoTries(left)}${dd.racha > 1 ? ` <strong>${Retos.R.racha(dd.racha)}</strong>` : ''}</p>
+          ${!RETO.fijo && st.mejor !== null ? `<p class="p3d-reto-best">${L.retoBest(st.mejor, st.pos, st.total)}</p>` : ''}
           <div class="p3d-actions">
             <button class="btn btn-primary p3d-big" data-act="retoGo">${left ? L.retoGo : L.retoPractice}</button>
             <button class="btn btn-ghost" data-act="ranking-reto">${L.retoTable}</button>
             <button class="p3d-link" type="button" data-act="select">${T.change}</button>
           </div>
+          ${retoManana()}
         </div>
       </section>`, 'is-reto');
   };
@@ -1314,53 +1407,63 @@ async function retoIntro() {
 function startReto() {
   Audio.ensure(); keepAwake(true); G.run++;
   document.body.classList.add('p3d-playing');
-  RETO.official = Liga.retoRestantes() > 0; RETO.started = false; RETO.throws = []; RETO.dia = Liga.hoy(); RETO.last = null;
+  RETO.official = !RETO.fijo && Liga.retoRestantes() > 0; RETO.started = false; RETO.throws = []; RETO.dia = Liga.hoy(); RETO.last = null;
+  RETO.n = 0; RETO.pts = []; RETO.total = 0; RETO.pleno = false;
   const sc = retoScene(RETO.dia); G.cid = sc.rival;
   G.score = { p: 0, c: 0 }; G.mene = 1; G.stats = newStats(); G.throwN = 0; G.firstTurnHint = true; G.target = 13;
-  G.typeOf = { p: 'point', c: 'point' }; G.aim.type = 'point'; G.starter = 'p'; G.thrower = null; G.current = null;
+  G.typeOf = { p: sc.tiro || 'point', c: 'point' }; G.aim.type = G.typeOf.p; G.starter = 'p'; G.thrower = null; G.current = null;
   for (const id in CH) CH[id].root.visible = false;
   hud(); setupSpectators(); placeReto(sc);
-  G.left = { p: 3, c: 0 }; updatePips();
+  G.left = { p: sc.bolas, c: 0 }; updatePips(); retoSiguiente();
   beginTurn('p');
 }
-// fin del intento: la marca (la mejor bola, si el boliche sigue en la pista), al servidor si es oficial, y el panel
+// fin del intento: la marca (los puntos o, al arrimar, la mejor bola), al servidor si es oficial, y el panel
 async function retoEnd(jackOut) {
   if (G.mode !== 'reto' || G.phase === 'end') return;
-  const run = G.run;
+  const run = G.run, ptos = Retos.esPuntos(RETO.tipo);
   G.phase = 'end'; G.current = null; keepAwake(false); showAim(false);
   document.body.classList.remove('p3d-playing'); $('#p3dToast').classList.remove('show');
   const t = $('#turn'); if (t) t.className = 'p3d-turn';
-  const bp = jackOut ? null : bestOf('p'), cm = bp ? Math.max(0, Math.round(bp.d * 1000) / 10) : null;
+  const bp = jackOut || ptos ? null : bestOf('p'), cm = bp ? Math.max(0, Math.round(bp.d * 1000) / 10) : null;
+  const v = jackOut ? null : ptos ? RETO.total : cm, med = Retos.medalla(RETO.tipo, v);
   // la medición: línea del boliche a la mejor bola, y la cámara encima
   if (bp && G.jack) {
     const j = G.jack.pos;
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(j.x, 0.03, j.z), V3(bp.ball.pos.x, 0.03, bp.ball.pos.z)]), new THREE.LineBasicMaterial({ color: TEAMCOL.p, depthTest: false, transparent: true }));
     l.renderOrder = 11; scene.add(l); measureLines.push(l);
     camTo(V3(j.x + 0.1, 0.9, j.z + 0.8), V3(j.x, 0, j.z - 0.05), 2.2, 42);
-  }
-  if (cm !== null) { P().rig.pose(cm < 10 ? 'cheer' : 'fist', 6); Audio.applause(cm < 5 ? 1.4 : 0.7); } else { P().rig.pose('sad', 5); Audio.ooh(); }
+  } else if (G.jack) camTo(V3(G.jack.pos.x + 0.5, 2.1, G.jack.pos.z + 2.4), V3(G.jack.pos.x, 0, G.jack.pos.z), 2.2, 46);
+  if (v !== null && (ptos ? v > 0 : true)) { P().rig.pose(med >= 2 || (cm !== null && cm < 10) ? 'cheer' : 'fist', 6); Audio.applause(med === 3 ? 1.6 : med ? 1 : 0.6); } else { P().rig.pose('sad', 5); Audio.ooh(); }
+  if (med) confeti(40 + med * 45);
   const official = RETO.official, idx = Liga.retoLocal().intentos + 1;
+  const M = Retos.MEDALLAS[RETO.tipo], dif = med < 3 ? Math.abs(M[med] - (v ?? 0)) : 0;
+  let dd = null;
   const panel = (res) => `<section class="p3d-screen p3d-end p3d-reto-end">
       <div class="p3d-panel p3d-end-box">
         <img src="${PORTRAIT[G.pid]}" alt="" width="120" height="120">
         <p class="p3d-kicker">${official ? L.retoOfficial(Math.min(3, idx)) : L.retoPracticeTag}</p>
-        <h2>${L.retoDone}</h2>
-        <p class="p3d-reto-mark"><span>${L.retoResult}</span><b>${cm === null ? L.retoNoMark : Liga.fmtCm(cm)}</b></p>
+        <h2>${Retos.nombre(RETO.tipo)}</h2>
+        <p class="p3d-reto-mark"><span>${L.retoResult}</span><b>${retoMarca(v)}</b></p>
+        ${med ? `<p class="p3d-reto-med">${medallaIco(med, 44)}<b>${Retos.R.med[med - 1]}</b></p>` : ''}
+        ${v !== null && med < 3 ? `<p class="p3d-reto-falta">${Retos.R.falta(med, ptos ? Retos.R.pts(dif) : Liga.fmtCm(dif))}</p>` : ''}
         <div class="p3d-end-rank" aria-live="polite">${res ? (res.queued ? `<p>${L.queued}</p>` : res.mejor !== null && res.mejor !== undefined ? `<button type="button" data-act="ranking-reto">${escH(L.retoBest(res.mejor, res.pos, res.total))}</button>` : '') : official ? `<p>${L.ligaSending.replace(/liga|lliga/, L.retoTitle.toLowerCase())}</p>` : ''}</div>
         ${official && !Liga.apodo() ? `<button class="p3d-link" type="button" data-act="profile">${L.noName}</button>` : ''}
-        <p class="p3d-reto-tries">${L.retoTries(Liga.retoRestantes())}</p>
+        <p class="p3d-reto-tries">${RETO.fijo ? '' : L.retoTries(Liga.retoRestantes())}</p>
         <div class="p3d-actions">
-          <button class="btn btn-primary" data-act="retoAgain">${Liga.retoRestantes() ? L.retoAgain : L.retoPracticeAgain}</button>
+          <button class="btn btn-primary" data-act="retoAgain">${!RETO.fijo && Liga.retoRestantes() ? L.retoAgain : L.retoPracticeAgain}</button>
           <button class="btn btn-ghost p3d-share" type="button" data-act="share">${SHARE_ICO}${L.share}</button>
           <button class="p3d-link" type="button" data-act="title">${T.toTitle}</button>
         </div>
+        ${dd ? `<p class="p3d-racha"><b>${Retos.R.racha(dd.racha)}</b> ${Retos.R.vuelve(dd.racha)}</p>` : ''}
+        ${retoManana()}
       </div>
     </section>`;
-  RETO.last = { cm, pos: null, total: null };
+  RETO.last = { cm, v, pos: null, total: null };
+  if (official) dd = Retos.apunta(RETO.dia, med);
   show(panel(null), 'is-end');
-  if (!official) { Liga.logrosTras({ mejorCm: cm }); return; }
-  const res = await Liga.retoTermina(cm, RETO.throws.map((d) => (d === null ? null : Math.max(0, d * 100))));
-  RETO.last = { cm, pos: res.pos || null, total: res.total || null };
+  if (!official) { if (!ptos) Liga.logrosTras({ mejorCm: cm }); return; }
+  const res = await Liga.retoTermina(Retos.aServidor(RETO.tipo, v), ptos ? [] : RETO.throws.map((d) => (d === null ? null : Math.max(0, d * 100))));
+  Object.assign(RETO.last, { pos: res.pos || null, total: res.total || null });
   Liga.logrosTras({ reto: true, retoPos: res.pos, mejorCm: cm });
   if (G.run === run && G.phase === 'end' && G.mode === 'reto') show(panel(res), 'is-end');
 }
@@ -1971,7 +2074,7 @@ async function init() {
   };
   try {
     const list = await Promise.all(CHARS.map(d => { total[d.id] = 2.2e6; got[d.id] = 0;
-      return loadCharacter(d, (e) => { if (e.total) total[d.id] = e.total; got[d.id] = e.loaded; progress(); }); }));
+      return loadCharacter(d, (e) => { if (e.total) total[d.id] = e.total; got[d.id] = e.loaded; progress(); }, mobile); }));
     for (const c of list) { CH[c.def.id] = c; c.root.visible = false; scene.add(c.root); }
   } catch (e) {
     console.error(e);
@@ -2017,4 +2120,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, ON, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, benchCut, BS, sienta: (id, i) => seat(CH[id], BENCH_SEATS[i]), pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Liga };
+window.__p3d = { G, CH, ON, tick, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, benchCut, BS, sienta: (id, i) => seat(CH[id], BENCH_SEATS[i]), pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Retos, Liga };

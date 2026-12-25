@@ -360,8 +360,29 @@ function fixSeat(model) {
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 
-export async function loadCharacter(d, onProgress) {
+/* Memoria de texturas en el móvil. Cada jugador trae unas 14 texturas (la piel a 2048, la ropa a 1024): unos 60 MB de
+   memoria gráfica cada uno, 550 MB entre los nueve. En un iPhone eso no cabe siempre: cuando el navegador se queda sin
+   memoria gráfica, las texturas que no entran se dibujan en negro (jugadores negros) y se pierde el reflejo del cielo
+   (bolas negras). En el móvil, todo lo que pasa de 512 puntos se carga a la mitad (la cuarta parte de memoria: el
+   juego entero pasa de 577 a 249 MB de texturas); la cara no pierde nada, porque va aparte, en su textura de detalle. Y la copia de trabajo se
+   suelta en cuanto la textura está en la tarjeta gráfica. */
+function shrinkTextures(model) {
+  const seen = new Set();
+  model.traverse((o) => {
+    for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'bumpMap']) {
+      const t = m[k]; if (!t || !t.image || seen.has(t.source)) continue; seen.add(t.source);   // (por imagen: dos texturas pueden compartirla)
+      const im = t.image, w = im.width, h = im.height; if (!w || Math.max(w, h) <= 512) continue;
+      const cv = document.createElement('canvas'); cv.width = w >> 1; cv.height = h >> 1;
+      const g = cv.getContext('2d'); if (!g) continue;
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+      if (im.close) im.close();
+      t.image = cv; t.needsUpdate = true; t.onUpdate = () => { cv.width = cv.height = 0; t.onUpdate = null; };
+    }
+  });
+}
+export async function loadCharacter(d, onProgress, light = false) {
   const gltf = await gltfLoader.loadAsync(MODELS + d.id + '.glb', onProgress);
+  if (light) shrinkTextures(gltf.scene);
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const model = gltf.scene; body.add(model);
   model.updateMatrixWorld(true);
@@ -529,6 +550,8 @@ P.sitCheer = { y: -0.42, j: { ...P.sit.j, shL: [-2.9, 0, 0.35], shR: [-2.9, 0, -
 // los del banco: aplaudir (las manos juntas delante del pecho; el vaivén lo pone el animador) y manos a la cabeza
 P.sitClap = { y: -0.42, j: { ...P.sit.j, shL: [-0.42, -0.5, 0.1], elL: [-1.6, 0, 0], shR: [-0.42, 0.5, -0.1], elR: [-1.6, 0, 0], spine: [0.02, 0, 0], head: [-0.05, 0, 0] } };
 P.sitSad = { y: -0.42, j: { ...P.sit.j, shL: [-2.45, 0, 0.85], shR: [-2.45, 0, -0.85], elL: [-2.3, 0, 0], elR: [-2.3, 0, 0], spine: [0.16, 0, 0], head: [0.3, 0, 0] } };
+// de pie, mirando: aplaudir (como sitClap, sin sentarse)
+P.clap = { y: 0, j: { shL: [-0.5, -0.5, 0.1], elL: [-1.55, 0, 0], shR: [-0.5, 0.5, -0.1], elR: [-1.55, 0, 0], spine: [0.03, 0, 0], head: [-0.04, 0, 0] } };
 // las poses de lanzamiento heredan de su postura base
 for (const [k, base] of [['backP', 'aimP'], ['relP', 'aimP'], ['backS', 'aimS'], ['relS', 'aimS']]) P[k].j = { ...P[base].j, ...P[k].j };
 
@@ -541,7 +564,7 @@ const LIMP = {
   crouch: { hipR: [-0.62, -0.35, -0.55], kneeR: [0.3, 0, 0], ankR: [0.3, 0, 0] },
   sit:    { hipR: [-1.22, -0.12, -0.14], kneeR: [0.85, 0, 0], ankR: [0.1, 0, 0] },
 };
-const LIMP_OF = { idle: 'stand', hero: 'stand', think: 'stand', cheer: 'stand', fist: 'stand', sad: 'stand',
+const LIMP_OF = { idle: 'stand', hero: 'stand', think: 'stand', cheer: 'stand', clap: 'stand', fist: 'stand', sad: 'stand',
                   aimP: 'crouch', backP: 'crouch', relP: 'crouch', follP: 'crouch', sit: 'sit', sitCheer: 'sit', sitClap: 'sit', sitSad: 'sit' };
 const KNEE_MAX = 0.35;
 function limpJoints(j, name, side) {
@@ -672,8 +695,14 @@ class Face {
   }
 }
 
-const STAND = new Set(['idle', 'hero', 'think', 'fist', 'watch', 'cheer', 'sad']);   // de pie: se reparte el peso
+const STAND = new Set(['idle', 'hero', 'think', 'fist', 'watch', 'cheer', 'sad', 'clap']);   // de pie: se reparte el peso
 const CALM = new Set(['idle', 'hero', 'think', 'watch', 'sit']);                      // tranquilo: mira a los lados
+/* Cambiar de postura con inercia (como en Puños de Barrio). Antes cada articulación iba hacia la postura nueva con un
+   fundido exponencial: arrancaba de golpe, a su velocidad máxima, y todas a la vez, como un muñeco. Ahora pasa por dos
+   filtros seguidos (un muelle críticamente amortiguado): arranca desde parado, acelera y frena. Y cada parte a su ritmo
+   (LAG): la cadera y el tronco van delante, los hombros los siguen, luego los codos y al final las muñecas y la cabeza,
+   que es como se mueve un cuerpo. Las piernas y la altura de la cadera van juntas, para que los pies no patinen. */
+const LAG = { hips: 1.2, spine: 1.15, chest: 1.05, neck: 0.88, head: 0.78, shL: 0.95, shR: 0.9, elL: 0.8, elR: 0.76, wrL: 0.62, wrR: 0.6 };
 const LEG = 0.855;                                                                    // muslo + pierna del esqueleto guía
 const AXZ = new THREE.Vector3(0, 0, 1);
 const preZ = (o, a) => o.quaternion.premultiply(_qa.setFromAxisAngle(AXZ, a));        // gira en los ejes del padre
@@ -682,17 +711,18 @@ class Rig {
     this.ch = ch; this.k = (ch.def.height || 1.75) / 1.75; this.limp = ch.def.limp;
     this.fit = null;                                                // (el ajuste de sentado: se calcula la primera vez que se sienta, snap)
     this.name = 'idle'; this.target = poseQ('idle', this.limp); this.y = 0; this.speed = 7; this.seq = null;
-    this.base = {}; for (const n of JOINTS) this.base[n] = this.target.q[n].clone();
+    this.base = {}; this.mid = {}; for (const n of JOINTS) { this.base[n] = this.target.q[n].clone(); this.mid[n] = this.target.q[n].clone(); }
+    this.ym = 0; this.poseT = 9;
     this.time = Math.random() * 60; this.breath = 1; this.look = null; this.lk = { yaw: 0, pitch: 0 };
     const r = Math.random;
-    this.tempo = { br: 1.45 + r() * 0.45, sw: 0.4 + r() * 0.2, hd: 0.27 + r() * 0.16, ph: [r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3] };
+    this.tempo = { clap: 2.7 + r() * 0.8, dom: 0.56 + r() * 0.14, pump: 1.9 + r() * 0.6, br: 1.45 + r() * 0.45, sw: 0.4 + r() * 0.2, hd: 0.27 + r() * 0.16, ph: [r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3] };
     this.quirk = { elL: -r() * 0.16, elR: -r() * 0.16, shL: (r() - 0.5) * 0.07, shR: (r() - 0.5) * 0.07, tilt: (r() - 0.5) * 0.04 };
     this.stand = 1; this.calm = 1; this.waveT = 9;
     this.hold = false; this.curl = { l: 1, r: 1 };   // hold: lleva la bola en la mano derecha (lo pone el juego)
     this.back = null; this.clapT = 0; this.noT = 9;
     this.gl = { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 1.5 + r() * 5 };
   }
-  pose(name, speed = 7) { this.seq = null; this.back = null; this.name = name; this.target = poseQ(name, this.limp, this.fit); this.speed = speed; }
+  pose(name, speed = 7) { if (name !== this.name) this.poseT = 0; this.seq = null; this.back = null; this.name = name; this.target = poseQ(name, this.limp, this.fit); this.speed = speed; }
   // un gesto de un rato y vuelta a la postura en que estaba (los del banco: brazos arriba, aplaudir, manos a la cabeza);
   // then: [otro gesto, segundos] para encadenar uno más antes de volver
   react(name, secs, then) { const home = this.back ? this.back.to : this.name; this.pose(name, 6); this.back = { t: secs, to: home, then }; this.clapT = Math.random(); }
@@ -701,8 +731,8 @@ class Rig {
   snap(name) {
     const put = () => {
       this.pose(name); const t = this.target;
-      for (const n of JOINTS) { this.base[n].copy(t.q[n]); this.ch.j[n].quaternion.copy(t.q[n]); }
-      this.y = t.y; this.ch.body.position.set(0, this.y * this.k, 0); retarget(this.ch);
+      for (const n of JOINTS) { this.base[n].copy(t.q[n]); this.mid[n].copy(t.q[n]); this.ch.j[n].quaternion.copy(t.q[n]); }
+      this.y = this.ym = t.y; this.ch.body.position.set(0, this.y * this.k, 0); retarget(this.ch);
     };
     put();
     // (la primera vez que se sienta: con la postura de serie puesta, se mide y se le ajusta: seatFit)
@@ -715,7 +745,7 @@ class Rig {
   // los dedos: sueltos; la derecha, abierta al saludar o celebrar y más cerrada con la bola
   hands(dt) {
     const F = this.ch.fingers; if (!F) return;
-    const up = this.name === 'hero' || this.name === 'cheer' || this.name === 'sitCheer', clap = this.name === 'sitClap' ? 0.55 : 0;
+    const up = this.name === 'hero' || this.name === 'cheer' || this.name === 'sitCheer', clap = this.name === 'sitClap' || this.name === 'clap' ? 0.55 : 0;
     const want = { l: clap || (up && this.name !== 'hero' ? 0.25 : 1), r: this.hold ? 1.35 : clap || (up ? 0.25 : this.name === 'fist' ? 2.6 : 1) };
     const f = 1 - Math.exp(-9 * dt);
     for (const s of ['l', 'r']) {
@@ -724,7 +754,7 @@ class Rig {
     }
   }
   update(dt) {
-    this.time += dt;
+    this.time += dt; this.poseT += dt;
     if (this.back && (this.back.t -= dt) <= 0) { const b = this.back; if (b.then) { this.pose(b.then[0], 6); this.back = { t: b.then[1], to: b.to }; } else this.pose(b.to, 4); }
     const J = this.ch.j, B = this.base, t = this.time, T = this.tempo, A = this.breath;
     // ---- 1. la pose
@@ -738,13 +768,13 @@ class Rig {
       const P1 = poseQ(s.t < k[0].t ? k[0].p : nxt.p, this.limp, this.fit);
       const t0 = s.t < k[0].t ? 0 : k[i].t, t1 = s.t < k[0].t ? k[0].t : nxt.t;
       const a = t1 > t0 ? ease(Math.min(1, (s.t - t0) / (t1 - t0))) : 1;
-      for (const n of JOINTS) B[n].slerpQuaternions(P0.q[n], P1.q[n], a);
-      this.y = P0.y + (P1.y - P0.y) * a;
+      for (const n of JOINTS) { B[n].slerpQuaternions(P0.q[n], P1.q[n], a); this.mid[n].copy(B[n]); }
+      this.y = this.ym = P0.y + (P1.y - P0.y) * a;
       if (s.t >= k[k.length - 1].t) { const end = s.onEnd; this.name = k[k.length - 1].p; this.target = poseQ(this.name, this.limp, this.fit); this.seq = null; end && end(); }
     } else {
-      const f = 1 - Math.exp(-this.speed * dt);
-      for (const n of JOINTS) B[n].slerp(this.target.q[n], f);
-      this.y += (this.target.y - this.y) * f;
+      const w = this.speed * 2 * dt, M = this.mid, fl = 1 - Math.exp(-w * 1.2);
+      for (const n of JOINTS) { const f = LAG[n] ? 1 - Math.exp(-w * LAG[n]) : fl; M[n].slerp(this.target.q[n], f); B[n].slerp(M[n], f); }
+      this.ym += (this.target.y - this.ym) * fl; this.y += (this.ym - this.y) * fl;
     }
     for (const n of JOINTS) J[n].quaternion.copy(B[n]);
     // cuánto de «parado»: de pie y tranquilo se nota más; agachado o lanzando, casi nada
@@ -815,12 +845,28 @@ class Rig {
     }
     // ---- 5. los gestos del banco: al aplaudir, las manos se abren y se juntan (el brazo gira sobre sí mismo y el antebrazo
     // va y viene); con los brazos arriba, se agitan un poco
-    if (this.name === 'sitClap' && !this.seq) {
-      this.clapT += dt; const open = (0.5 - 0.5 * Math.cos(this.clapT * 21.5)) * 0.26;
-      J.shL.rotateY(open); J.shR.rotateY(-open); J.elL.rotateX(open * 0.2); J.elR.rotateX(open * 0.2);
+    /* Aplaudir: antes era un vaivén de reloj, las dos manos igual. Ahora las manos se separan, vuelven deprisa, chocan y
+       rebotan (la curva tiene un pico en el golpe); una mano manda (la buena hace más recorrido) y la otra casi espera;
+       cada uno a su ritmo, que además no es fijo; el pecho y la cabeza dan un golpecito con cada palmada y el cuerpo se
+       mece cada dos; empieza cuando las manos ya han llegado delante y se va apagando antes de volver a su postura. */
+    if ((this.name === 'sitClap' || this.name === 'clap') && !this.seq) {
+      this.clapT += dt * (1 + 0.1 * Math.sin(t * 1.3 + T.ph[1]));
+      const left = this.back ? this.back.t : 9, into = Math.max(0, Math.min(1, (this.poseT - 0.22) / 0.3));
+      const env = into * into * (3 - 2 * into) * Math.min(1, 0.3 + left / 0.8);
+      const ph = this.clapT * T.clap, s = Math.abs(Math.sin(Math.PI * ph));
+      const open = Math.pow(s, 0.75) * (0.25 + 0.07 * Math.sin(t * 0.9 + T.ph[2])) * env + 0.05 * (1 - env), hit = Math.pow(1 - s, 6) * env;
+      const dR = 2 * T.dom, dL = 2 - dR, rock = Math.sin(Math.PI * ph * 0.5) * env;
+      J.shL.rotateY(open * dL); J.shR.rotateY(-open * dR); J.elL.rotateX(open * 0.22 * dL); J.elR.rotateX(open * 0.22 * dR);
+      J.shL.rotateX(-0.03 * hit); J.shR.rotateX(-0.03 * hit);
+      J.chest.rotateX(0.016 * hit); J.neck.rotateX(0.012 * hit); J.head.rotateX(0.022 * hit); J.head.rotateZ(rock * 0.022); J.spine.rotateZ(rock * 0.012);
     } else if ((this.name === 'sitCheer' || this.name === 'cheer') && !this.seq) {
-      J.shL.rotateZ(Math.sin(t * 10.5 + T.ph[0]) * 0.07); J.shR.rotateZ(Math.sin(t * 10.5 + T.ph[1]) * 0.07);
-      J.elL.rotateX(Math.sin(t * 10.5 + T.ph[2]) * 0.1); J.elR.rotateX(Math.sin(t * 10.5 + T.ph[3]) * 0.1);
+      /* Brazos arriba: en vez de un temblor, los brazos empujan hacia arriba y recogen, cada uno un poco a destiempo, con
+         más fuerza al principio y cada vez menos; el tronco se estira con cada empujón y la cabeza lo acompaña. */
+      const pt = this.poseT, en = 0.4 + 0.6 * Math.exp(-pt * 0.7), f = 6.2832 * T.pump;
+      const a = Math.sin(pt * f + T.ph[0]), b = Math.sin(pt * f + T.ph[0] + 0.7 + T.ph[1] * 0.12);
+      J.shL.rotateX(a * 0.13 * en); J.shR.rotateX(b * 0.13 * en); J.shL.rotateZ(a * 0.05 * en); J.shR.rotateZ(-b * 0.05 * en);
+      J.elL.rotateX(-(0.5 - 0.5 * a) * 0.42 * en); J.elR.rotateX(-(0.5 - 0.5 * b) * 0.42 * en);
+      J.spine.rotateX(-0.025 * en * (0.5 + 0.5 * a)); J.head.rotateX(-0.035 * en * a); J.chest.rotateZ((a - b) * 0.02 * en);
     }
     // ---- 6. el saludo con la mano (al elegirlo): el antebrazo, de lado a lado, tres veces
     if (this.waveT < 1.5) {
@@ -832,7 +878,7 @@ class Rig {
     const face = this.ch.face;
     if (face) {
       const n = this.name;
-      face.set(n === 'cheer' || n === 'sitCheer' ? 'joy' : n === 'fist' || n === 'hero' || n === 'sitClap' || this.waveT < 1.5 ? 'smile'
+      face.set(n === 'cheer' || n === 'sitCheer' ? 'joy' : n === 'fist' || n === 'hero' || n === 'sitClap' || n === 'clap' || this.waveT < 1.5 ? 'smile'
         : n === 'sad' || n === 'sitSad' || this.noT < 0 ? 'sad' : this.hold || this.seq ? 'focus' : 'neutral');
       face.update(dt);
     }

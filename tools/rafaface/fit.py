@@ -244,10 +244,23 @@ def main(cfg, dump):
     # 2. forma: de frente (la foto y su reflejo) y relieve con el perfil
     imA, imG, imP = (cv2.imread(os.path.join(lmdir, f)) for f in (fa, fg, fp))
     camA = camara(J.PhotoCam(lmj, fa), imA.shape, cfg['recorte']['a']); camG = camara(J.PhotoCam(lmj, fg), imG.shape, cfg['recorte']['a'], flip=True)
+    if cfg.get('focal_a'):                                        # (foto de frente que no es un recorte de una entera de móvil: focal en píxeles y centro del recorte)
+        for c_ in (camA, camG): c_.pp = (imA.shape[1] / 2, imA.shape[0] / 2); c_.f_fijo = cfg['focal_a']
     if cfg.get('gafas'):                                          # las gafas se quitan de las fotos (en el juego las lleva en 3D)
-        imA = sin_gafas(imA, gafas_frente(imA, camA, cfg['gafas'])); imG = cv2.flip(imA, 1)
+        if cfg['gafas'].get('trazos'):                            # la montura, marcada a mano: (grosor, puntos) de cada tramo
+            mA = np.zeros(imA.shape[:2], np.uint8)
+            for g_, t_ in cfg['gafas']['trazos']: cv2.polylines(mA, [np.array(t_, np.int32)], False, 255, g_, cv2.LINE_8)
+            mA = cv2.dilate(mA, np.ones((9, 9), np.uint8)); v_ = (mA == 0).astype(np.float32); f_ = imA.astype(np.float32)
+            for sg_ in (9, 18):                                   # (relleno suave, sin los trazos que deja INPAINT_TELEA en tramos anchos)
+                d_ = cv2.GaussianBlur(v_, (0, 0), sg_)[..., None]; rel = cv2.GaussianBlur(f_ * v_[..., None], (0, 0), sg_) / np.maximum(d_, 1e-3)
+                f_ = np.where((mA > 0)[..., None] & (d_ > 0.02), rel, f_); v_ = np.maximum(v_, (d_[..., 0] > 0.02) * 1.0).astype(np.float32)
+            bl = cv2.GaussianBlur((mA > 0).astype(np.float32), (0, 0), 3)[..., None]; imA = np.clip(imA * (1 - bl) + f_ * bl, 0, 255).astype(np.uint8)
+        else: imA = sin_gafas(imA, gafas_frente(imA, camA, cfg['gafas']))
+        imG = cv2.flip(imA, 1)
         imP = sin_gafas(imP, gafas_cajas(imP, cfg['gafas']['perfil'], cfg['gafas'].get('umbral', 80)))
         cv2.imwrite(os.path.join(dbg, 'sin_gafas_A.jpg'), imA); cv2.imwrite(os.path.join(dbg, 'sin_gafas_P.jpg'), imP)
+    for k_, z_ in cfg.get('detalle', {}).get('oscuro', []):       # (bigote y lados de la barba: más oscuros que la perilla; sin_luz los aclara de más)
+        mk_ = poly_mask(imA.shape, np.array(z_, float), feather=20)[..., None]; imA = np.clip(imA * (1 - (1 - k_) * mk_), 0, 255).astype(np.uint8); imG = cv2.flip(imA, 1)
     es = lambda S_: np.array([i in S_ for i in idx])
     lips = es(set(LIPS_OUT) | set(LIPS_IN)); jaw = es(set(JAW)); oval = es(set(FACE_OVAL))
     ry = np.array(rl['faces'][0]['lm'])[:, 1]
@@ -295,6 +308,8 @@ def main(cfg, dump):
         wt[k] = np.clip(w_, 0, 1); piel[k] = pt
         if k == 'A':                                              # zona de la barba en la foto de frente, llevada a la textura
             zb_ = np.zeros((TH, TW), np.float32); zb_[y2, x2] = R.sample(np.ascontiguousarray(zona_barba(im_, c_)), px)[:, 0]
+            if cfg.get('detalle', {}).get('zona'):               # contorno de la barba marcado en la foto
+                zb_ = np.zeros((TH, TW), np.float32); zb_[y2, x2] = R.sample(np.ascontiguousarray(poly_mask(im_.shape, np.array(cfg['detalle']['zona'], float), feather=26) * zona_barba(im_, c_) ** 0.3), px)[:, 0]
         tex[k] = M.sin_luz(t_, wt[k], mesh, Vg, pt, tp, fuerza=cfg.get('sin_luz', 0.7), nombre=k)
         ov = im_.copy(); pxl, _ = c_.project(J.landmarks_of(corr, campo, idx))
         for (x, y) in pxl.astype(int): cv2.circle(ov, (int(x), int(y)), 3, (0, 255, 0), -1)
@@ -419,6 +434,17 @@ def main(cfg, dump):
         m_ = zb2 * (0.3 + 0.7 * claro) * kc
         hsv[..., 1] *= 1 - 0.8 * m_
         out = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+    if cfg.get('detalle'):                                        # foto borrosa de cerca: encima, los poros de la piel de base y pelos de barba nítidos
+        dt = cfg['detalle']; o_ = out.astype(np.float32); sk_ = skin.astype(np.float32)
+        zb3 = np.maximum(cv2.GaussianBlur(zb_, (0, 0), 3) * np.clip(wt['A'] * 2, 0, 1), np.clip(bz, 0, 1) if isinstance(bz, np.ndarray) else 0) * (1 - pelo_m)
+        zb3 = zb3 * (1 - cv2.GaussianBlur(a_textura(ears.astype(np.float32)), (0, 0), 4))
+        poros = (sk_ - cv2.GaussianBlur(sk_, (0, 0), 3)).mean(2); o_ += (poros * np.clip(piel_m, 0, 1) * (1 - zb3) * dt.get('poros', 1.0))[..., None]
+        # la barba de la foto dice dónde es oscura y dónde cana: cada pelo sale algo más oscuro o más claro que lo que tiene debajo
+        ce_ = np.linspace(-1, 1, 41)[:, None].repeat(3, 1).astype(np.float32) * 100 + 128
+        dens_ = np.clip(zb3 * dt.get('densidad', 0.5), 0, 1)
+        c1, v1 = M.trazos((TH, TW), dens_, ce_, seed=31, length=(4, 9), count_scale=0.6, ang_mu=0.0, ang_sd=0.55)      # (en la textura, la cara va tumbada)
+        o_ += (c1 - 128 * (c1.sum(2, keepdims=True) > 0)) * (v1 * zb3 * dt.get('barba', 0.5))[..., None]
+        out = np.clip(o_, 0, 255).astype(np.uint8)
     if cfg.get('calva'):                                          # calva lisa: fuera las manchas grandes de luz y de color entre fotos
         mk = cv2.GaussianBlur(a_textura(sst(ojo_y + 0.3, ojo_y + 0.48, Vg[:, 1]) * ~ears), (0, 0), 5)
         o_ = out.astype(np.float32); sg = 38

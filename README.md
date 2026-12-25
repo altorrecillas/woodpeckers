@@ -291,6 +291,7 @@ El código está en `js/petanca3d/`:
 |---|---|
 | `main.js` | Pantallas (portada, selección, VS, marcador, resultados), turnos, cámara, puntería y CPU |
 | `world.js` | La pista y su entorno (grava y madera con textura de foto en `img/petanca3d/`; el resto, dibujado por código) |
+| `retos.js` | Los siete retos del día: calendario, escenas, puntos, medallas, racha y textos (sin nada de 3D) |
 | `characters.js` | Carga de los nueve jugadores (Juan, Germán, José, Pilar, Ramón, Elio, Rafa, Juanma y Miguel), poses, retargeting y retratos |
 | `physics.js` | Vuelo, caída en la grava, rodadura, choques, tablas y predicción de tiro |
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
@@ -921,7 +922,7 @@ No hay números por jugador: si se regenera un modelo, se vuelve a medir solo.
   (`STAND_SPOTS` y `setupSpectators` en `main.js`).
 - Pantalla de elegir: nueve fichas en una fila en ordenador y en dos filas (5 + 4) en el móvil; los retratos de las fichas
   encuadran igual con la pantalla en vertical (`makePortraits`).
-- Caché del juego instalado: `wp-juego-v13`. El logro «todos» pide ganar con los nueve.
+- Caché del juego instalado: `wp-juego-v14`. El logro «todos» pide ganar con los nueve.
 
 **Escenario** (`world.js`), todo dibujado por código, sin archivos nuevos:
 
@@ -932,6 +933,20 @@ No hay números por jugador: si se regenera un modelo, se vuelve a medir solo.
 - Muro y pilares de mampostería dibujada (la foto de piedra repetida en espejo hacía dibujos simétricos).
 - Hiedra con hojas de tres lóbulos, césped de briznas finas de varios verdes, paseo de losas con junta, valla de alambre
   más fino y cielo con nubes.
+
+### Movimientos más naturales y jugadores en negro en el iPhone (25-12-2026)
+
+- **Cambiar de postura** (`Rig.update`, `LAG` en `characters.js`): dos filtros seguidos, así que arranca desde parado,
+  acelera y frena; y cada parte a su ritmo (cadera y tronco delante; hombros, codos, muñecas y cabeza detrás). La idea
+  viene de las transiciones con inercia de Puños de Barrio.
+- **Aplaudir:** las manos se separan, chocan y rebotan; una manda más que la otra, cada jugador a su ritmo, y el pecho y
+  la cabeza acompañan. **Brazos arriba:** empujones que se van apagando, en vez de un temblor.
+- Los que miran de pie (`afoot`) también reaccionan: `clap`, `cheer` y `sad`.
+- **Memoria en el móvil:** los nueve jugadores y el escenario ocupaban 577 MB de texturas. `shrinkTextures` carga a la
+  mitad las de más de 512 puntos (249 MB). La textura de detalle de la cara no se toca. Solo en móvil.
+- **Contexto gráfico perdido** (`webglcontextrestored` en `main.js`): se recarga el juego. La partida en curso se pierde.
+- **Blender:** los modelos publicados están hechos con 4.5.14 LTS. Con 5.3.1 el generador también funciona (necesita MPFB
+  en `~/.config/blender/5.3`), pero el archivo que sale no es idéntico.
 
 ### Mover Woodpetankers a `woodpetankers.woodpeckers.es`
 
@@ -957,3 +972,19 @@ GitHub Pages admite **un dominio por repositorio**, así que el subdominio neces
 
 - **Dos idiomas:** cada página en castellano tiene su gemela en `ca/`. Cualquier cambio de contenido hay que hacerlo en las dos.
 - **Pendiente:** completar titular y NIF en los avisos legales (castellano y catalán) y sustituir las fotos de stock de la carta por fotos propias.
+
+## Retos del día variados y cara nueva de Miguel (25-12-2026)
+
+- **Siete retos** (`js/petanca3d/retos.js`): Al boliche, Bolos, La diana, Limpia la pista, La escalera, Carreau y Sin fallo.
+  Cada semana salen los siete barajados, sin repetir dos días seguidos, y el mismo para todos (sale de la fecha). La ficha del
+  reto y la del final anuncian el de mañana con cuenta atrás. Hay medallas de bronce, plata y oro (`MEDALLAS`, calibradas
+  simulando tres niveles de jugador) y racha de días, guardadas en el móvil (`wpk_p3d_retos`).
+- **`DESDE`** es el primer día con retos variados; antes sale siempre «Al boliche». Tiene que ser posterior al día en que se
+  publique, para no mezclar en la clasificación marcas de dos retos distintos.
+- **Servidor**: no cambia. Los puntos viajan como `2900 − puntos` en el mismo campo de los centímetros (menos es mejor).
+- **Probar uno**: `woodpetankers-juego.html?reto=bolos` (o `diana`, `limpia`, `escalera`, `carreau`, `sinfallo`, `arrimar`);
+  solo de práctica, no cuenta.
+- **Miguel**: cara rehecha con una foto nueva de frente y seria (`focal_a`, porque no es un recorte de una foto entera), la
+  montura de las gafas marcada a mano para borrarla de la piel (`gafas.trazos`) y, como la foto es borrosa de cerca, poros y
+  pelos de barba nítidos encima (`detalle`). Pelo en arco, castaño con los lados canos, y gafas más finas (`forma`, en
+  `make_glasses`). La boca sigue siendo la de MakeHuman, con las comisuras hacia arriba.

@@ -219,12 +219,12 @@ C = {
                 # (gesto amable: en sus fotos enseña los dientes o se ríe, y con la boca de esas fotos salía con cara de enfado;
                 # la boca es la de MakeHuman, con las comisuras algo hacia arriba, y las cejas, un poco levantadas)
                 targets={'stomach/stomach-pregnant-incr': 0.35, 'torso/measure-waist-circ-incr': 0.4, 'neck/neck-scale-horiz-incr': 0.3,
-                         'mouth/mouth-angles-up': 0.55, 'eyebrows/eyebrows-trans-up': 0.45, 'eyebrows/eyebrows-angle-up': 0.2},
+                         'mouth/mouth-angles-up': 0.85, 'eyebrows/eyebrows-trans-up': 0.45, 'eyebrows/eyebrows-angle-up': 0.2},
                 pants=dict(color=(0.3, 0.31, 0.32)), shoes_tint=(0.12, 0.12, 0.13),
                 # pelo corto y de punta arriba, castaño oscuro con canas, con la línea del pelo alta y entradas (make_quiff, en corto)
-                quiff=dict(color=(0.2, 0.17, 0.15), length=0.016, width=0.009, spacing=0.0048, volume=0.007, front=0.082, side=0.03, back=0.03,
-                           recede=0.016, temple=1.2, fill_spacing=0.0044, fuzz_spacing=0.0046, nape=0.004, rebels=0.2, wisps=0.02, ear_clear=0.03, mess=0.5),
-                glasses=dict(color=(0.022, 0.022, 0.026), width=0.049, height=0.038, rim=0.0038, depth=0.004, top=1.15, bridge=(0.0024, 0.003), temple=(0.0016, 0.0055, 0.003)), mh_brows=True, teeth_dark=0.4,
+                quiff=dict(color=(0.27, 0.235, 0.215), length=0.016, width=0.009, spacing=0.0048, volume=0.007, front=0.087, side=0.028, back=0.03,
+                           recede=0.0, temple=1.2, fill_spacing=0.0044, fuzz_spacing=0.0046, nape=0.004, rebels=0.08, wisps=0.02, ear_clear=0.03, mess=0.5),
+                glasses=dict(color=(0.022, 0.022, 0.026), width=0.049, height=0.038, rim=0.0021, forma=4.0, depth=0.003, top=1.35, bridge=(0.0024, 0.003), temple=(0.0014, 0.0036, 0.0025)), mh_brows=True, teeth_dark=0.4,
                 photo='tools/miguelface/miguel_fit.npz'),
 }
 
@@ -958,8 +958,8 @@ def make_glasses(body, rig, spec):
         nf = np.cross(ez, ex) * s_; nf = nf if nf[1] < 0 else -nf           # hacia delante
         t = np.linspace(0, 2 * np.pi, NO, endpoint=False)
         ce, se_ = np.cos(t), np.sin(t)
-        x = Wl / 2 * np.sign(ce) * np.abs(ce) ** (2 / 4.5)
-        z = Hl / 2 * np.sign(se_) * np.abs(se_) ** (2 / 4.5)
+        x = Wl / 2 * np.sign(ce) * np.abs(ce) ** (2 / spec.get('forma', 4.5))
+        z = Hl / 2 * np.sign(se_) * np.abs(se_) ** (2 / spec.get('forma', 4.5))
         x = x - 0.06 * Wl * (1 - np.abs(se_)) * (ce < 0) * (z < 0)           # por la nariz, abajo, un poco recortada
         Q = c + ex[None] * x[:, None] + ez[None] * z[:, None]
         T = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True)

@@ -808,6 +808,22 @@ body.p3d-online .p3d-top .lang-switch, body.p3d-online .p3d-exit { display: none
 .p3d-vs-liga { display: flex; align-items: center; gap: .35rem; margin-top: .35rem; font-style: normal; font-size: .85rem; font-weight: 700; color: var(--mustard); }
 
 /* reto del día */
+.p3d-confeti { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.p3d-reto-meds { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin: .9rem 0; }
+.p3d-reto-meds li { display: grid; justify-items: center; gap: .1rem; padding: .5rem .3rem; border-radius: 12px; background: rgba(254,245,231,.05); }
+.p3d-reto-meds b { font-family: var(--font-display); font-weight: 800; font-stretch: 80%; font-size: 1.35rem; line-height: 1; }
+.p3d-reto-meds span { font-size: .76rem; color: var(--cream-dim); }
+.p3d-med .d { fill: #c47a43; } .p3d-med.m2 .d { fill: #cfd6dc; } .p3d-med.m3 .d { fill: #fcbf49; }
+.p3d-reto-med { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .2rem 0; font-size: 1.3rem; }
+.p3d-reto-falta { font-weight: 600; margin: .15rem 0; }
+.p3d-reto-tries strong { color: var(--mustard); margin-left: .4rem; }
+.p3d-racha { margin-top: .9rem; font-size: .92rem; color: var(--cream-dim); }
+.p3d-racha b { color: var(--mustard); }
+.p3d-manana { margin-top: 1rem; padding: .7rem .9rem .8rem; border-radius: 12px; background: rgba(252,191,73,.1); text-align: left; display: grid; gap: .1rem; }
+.p3d-manana p { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: .82rem; color: var(--cream-dim); }
+.p3d-manana em { font-style: normal; font-variant-numeric: tabular-nums; }
+.p3d-manana b { font-family: var(--font-display); font-weight: 800; font-stretch: 80%; font-size: 1.3rem; color: var(--mustard); }
+.p3d-manana small { font-size: .85rem; }
 .p3d-reto { display: flex; align-items: flex-end; justify-content: flex-start; padding: clamp(1rem, 4vw, 3rem); padding-top: 5rem;
   background: linear-gradient(90deg, rgba(14,10,8,.75), rgba(14,10,8,0) 65%); }
 .p3d-reto-box { width: min(30rem, 100%); padding: 1.4rem 1.4rem 1.5rem; animation: p3dUp .5s var(--ease-out) both; }
@@ -848,3 +864,23 @@ body.p3d-online .p3d-top .lang-switch, body.p3d-online .p3d-exit { display: none
   .p3d-reto-box .p3d-actions { margin-top: .9rem; gap: .6rem; }
 }
 .lg-nick-why { grid-column: 1 / -1; font-size: .8rem; line-height: 1.45; color: var(--cream-dim); }
+
+/* fichas del reto: nunca debajo de la barra de arriba; en pantallas bajas, más compactas y con desplazamiento propio */
+.p3d-reto-box { max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem); overflow: auto; }
+@media (max-height: 800px) {
+  .p3d-reto { padding-top: 4rem; padding-bottom: .8rem; }
+  .p3d-reto-box { padding: 1rem 1.2rem; max-height: calc(100vh - 4.8rem); max-height: calc(100dvh - 4.8rem); }
+  .p3d-reto-box h2 { font-size: 2.1rem; margin: .1rem 0 .4rem; }
+  .p3d-reto-rules { font-size: .92rem; line-height: 1.4; }
+  .p3d-reto-meds { margin: .6rem 0; }
+  .p3d-reto-box .p3d-actions { margin-top: .7rem; }
+  .p3d-manana { margin-top: .7rem; padding: .5rem .8rem .6rem; }
+  .p3d-reto-end { padding-top: 4rem; padding-bottom: .8rem; }
+  .p3d-reto-end .p3d-end-box { padding: .9rem 1.2rem; max-height: calc(100vh - 4.8rem); max-height: calc(100dvh - 4.8rem); overflow: auto; }
+  .p3d-reto-end .p3d-end-box img { width: 60px; height: 60px; margin: 0 auto .2rem; }
+  .p3d-reto-end h2 { font-size: 1.9rem; }
+  .p3d-reto-mark { margin: .4rem 0 .2rem; }
+  .p3d-reto-mark b { font-size: 3rem; }
+}
+.p3d-manana em { white-space: nowrap; }
+@media (max-width: 520px) { .p3d-manana p { flex-wrap: wrap; gap: 0 1rem; } #meneN { font-size: .85rem; white-space: normal; } }
