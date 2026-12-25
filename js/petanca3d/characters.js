@@ -17,6 +17,10 @@ export const CHARS = [
   { id: 'pilar', name: 'Pilar', stats: { prec: 9, fuerza: 5, efecto: 7, temple: 10 }, height: 1.531, guest: true, skin: { sat: 0.72, lift: 0.1 }, hair: [0.66, 0.69, 0.75], teeth: 0.35 },   // jugadora invitada: no es de Woodpetanker's (T.guest)
   { id: 'ramon', name: 'Ramón', stats: { prec: 8, fuerza: 7, efecto: 6, temple: 8 }, height: 1.795 },
   { id: 'elio', name: 'Elio', stats: { prec: 8, fuerza: 7, efecto: 7, temple: 7 }, height: 1.752, teeth: 0.3 },   // teeth: lo que se oscurecieron sus dientes al generar el modelo (teeth_dark en tools/mkchars.py)
+  // (desde el 25-12-2026; estaturas y valores de juego, supuestos: no constan)
+  { id: 'rafa', name: 'Rafa', stats: { prec: 8, fuerza: 8, efecto: 7, temple: 7 }, height: 1.77 },
+  { id: 'juanma', name: 'Juanma', stats: { prec: 7, fuerza: 9, efecto: 6, temple: 8 }, height: 1.76 },
+  { id: 'miguel', name: 'Miguel', stats: { prec: 9, fuerza: 6, efecto: 8, temple: 7 }, height: 1.74 },
 ];
 
 /* esqueleto guía: articulación → hueso del modelo */
@@ -848,7 +852,8 @@ export function makePortraits(renderer, chars, env) {
   const key = new THREE.DirectionalLight('#ffe2bf', 2.6); key.position.set(-1.2, 2.2, 2.4); scene.add(key);
   const rim = new THREE.DirectionalLight('#9fc4ff', 2.4); rim.position.set(1.6, 1.8, -1.6); scene.add(rim);
   const size = renderer.getSize(new THREE.Vector2());
-  const cam = new THREE.PerspectiveCamera(22, size.x / size.y, 0.05, 20);
+  const asp = size.x / size.y;   // (con la pantalla en vertical, el ángulo se abre para que el cuadrado del retrato vea lo mismo que en horizontal)
+  const cam = new THREE.PerspectiveCamera(asp >= 1 ? 22 : 2 * Math.atan(Math.tan(11 * Math.PI / 180) / asp) * 180 / Math.PI, asp, 0.05, 20);
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
   for (const ch of chars) {
     const parent = ch.root.parent, vis = ch.root.visible, p = ch.root.position.clone(), ry = ch.root.rotation.y;

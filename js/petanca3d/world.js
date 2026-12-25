@@ -29,6 +29,18 @@ function speckle(g, w, h, base, cols, n, seed, size = 2) {
   for (let i = 0; i < n; i++) { g.fillStyle = cols[(r() * cols.length) | 0]; g.globalAlpha = 0.25 + r() * 0.6; const s = size * (0.5 + r()); g.fillRect(r() * w, r() * h, s, s); }
   g.globalAlpha = 1;
 }
+// manchas suaves, claras y oscuras: el desgaste de un revoco o un hormigón (en vez del punteado, que de cerca parecía ruido)
+function mottle(g, w, h, r, n, rad, a) {
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h, s = rad * (0.5 + r()), d = r() < 0.5 ? '0,0,0' : '255,255,255';
+    const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${d},${a})`); gr.addColorStop(1, `rgba(${d},0)`);
+    g.fillStyle = gr; g.fillRect(x - s, y - s, 2 * s, 2 * s);
+  }
+}
+// un grano fino por encima (poros, arena)
+function grain(g, w, h, r, n, a) {
+  for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; g.fillRect(r() * w, r() * h, 1 + r() * 1.5, 1 + r() * 1.5); }
+}
 /* La grava, de cerca. La foto de la grava da 2 mm por punto y con la cámara baja (la tirada, vista desde detrás del
    jugador) el suelo cercano se veía borroso. Encima va una capa de detalle: piedrecitas dibujadas, a 0,45 mm por punto,
    que se repite cada 46 cm; aclara y oscurece el color de la foto y le añade relieve. Su media es gris neutro, así que
@@ -94,9 +106,19 @@ function makeSky(sunDir, radius = 400) {
     uniforms: { sunDir: { value: sunDir }, zen: { value: new THREE.Color('#2f6fd0') }, hor: { value: new THREE.Color('#b9d6f3') }, gnd: { value: new THREE.Color('#8a7f6c') } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform vec3 sunDir, zen, hor, gnd; varying vec3 vD;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(hash(i), hash(i+vec2(1.,0.)), f.x), mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), f.x), f.y); }
+      float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a*noise(p); p = p*2.03 + vec2(17., 9.); a *= .5; } return s; }
       void main(){ float h = vD.y; vec3 c = mix(hor, zen, pow(clamp(h,0.,1.), .5));
-        c = mix(c, gnd, smoothstep(0., -.08, h));
         float s = max(dot(vD, normalize(sunDir)), 0.);
+        if (h > 0.01) {                                              // nubes altas y sueltas, más claras hacia el sol
+          vec2 q = vD.xz / (h + .22) * 1.3;
+          float cl = smoothstep(.5, .8, fbm(q + vec2(3.1, 1.7))) * smoothstep(.01, .16, h);
+          float sh = fbm(q * 2.1 + 5.);
+          c = mix(c, mix(vec3(.80,.84,.90), vec3(1.,.985,.96), clamp(sh * 1.25 + s * .3, 0., 1.)), cl * .82);
+        }
+        c = mix(c, gnd, smoothstep(0., -.08, h));
         c += vec3(1.,.86,.62) * (pow(s, 600.) * 4. + pow(s, 12.) * .18);
         gl_FragColor = vec4(c, 1.); }`,
   });
@@ -104,35 +126,94 @@ function makeSky(sunDir, radius = 400) {
 }
 
 /* ---------- vegetación ---------- */
+/* Los pinos (piñoneros: copa ancha y aplanada) y el arbolito. Antes eran bolas de pocas caras, que se veían de cartón.
+   Ahora la copa son masas redondeadas con el borde irregular, sombreadas por debajo (color por vértice) y con una textura
+   de acículas; el tronco lleva corteza y ramas hasta la copa. El arbolito tiene hojas sueltas (instanciadas). */
+let _veg = null;
+function veg() {
+  if (_veg) return _veg;
+  const needles = canvasTex(256, 256, (g, w, h) => {
+    const rr = rng(909); g.fillStyle = '#34512b'; g.fillRect(0, 0, w, h);
+    const cols = ['#27401f', '#48693a', '#1e3219', '#5a7c42', '#3b5d30', '#6d8a4c'];
+    for (let i = 0; i < 9000; i++) {
+      const x = rr() * w, y = rr() * h, a = rr() * 6.283, l = 4 + rr() * 8;
+      g.strokeStyle = cols[(rr() * cols.length) | 0]; g.globalAlpha = 0.5 + rr() * 0.5; g.lineWidth = 0.8 + rr() * 0.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }, { repeat: true });
+  needles.repeat.set(7, 4);
+  const bark = canvasTex(128, 256, (g, w, h) => {
+    const rr = rng(313); g.fillStyle = '#6b4a36'; g.fillRect(0, 0, w, h);
+    const cols = ['#4a3224', '#84604a', '#3a271c', '#9a765c', '#5a3d2c'];
+    for (let i = 0; i < 700; i++) {                                   // placas alargadas de corteza, con su grieta oscura
+      const x = rr() * w, y = rr() * h, a = 3 + rr() * 6, b = 10 + rr() * 26;
+      g.fillStyle = cols[(rr() * cols.length) | 0]; g.globalAlpha = 0.55 + rr() * 0.4; g.fillRect(x, y, a, b);
+      g.fillStyle = '#24170f'; g.globalAlpha = 0.5; g.fillRect(x + a, y, 1.2, b);
+    }
+    g.globalAlpha = 1;
+  }, { repeat: true });
+  bark.repeat.set(2, 5);
+  return (_veg = {
+    leaf: mat({ map: needles, bumpMap: needles, bumpScale: 1.2, roughness: 0.92, vertexColors: true }),
+    trunk: mat({ map: bark, bumpMap: bark, bumpScale: 1.5, roughness: 0.95 }),
+  });
+}
+// una masa de copa: esfera con el borde ondulado (la ondulación depende del punto: sin costuras) y oscura por debajo
+function canopyBlob(rad, flat, r) {
+  const geo = new THREE.SphereGeometry(rad, 22, 14), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+  const a = [2.1 + r() * 1.5, 2.3 + r() * 1.5, 1.9 + r() * 1.5], ph = [r() * 6, r() * 6, r() * 6];
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k) / rad, y = p.getY(k) / rad, z = p.getZ(k) / rad;
+    const f = 1 + 0.2 * Math.sin(x * a[0] * 2 + ph[0]) * Math.sin(y * a[1] * 2 + ph[1]) * Math.sin(z * a[2] * 2 + ph[2])
+                + 0.09 * Math.sin(x * 9.1 + ph[1]) * Math.sin(z * 8.3 + ph[2]) + 0.05 * Math.sin(y * 13 + x * 11 + ph[0]);
+    p.setXYZ(k, x * rad * f, y * rad * f * (y < 0 ? flat * 0.6 : flat), z * rad * f);
+    const sh = 0.42 + 0.58 * Math.min(1, Math.max(0, y * 0.9 + 0.55)), t = 0.9 + 0.2 * Math.sin(x * 5 + z * 4 + ph[0]);
+    col[k * 3] = sh * t; col[k * 3 + 1] = sh; col[k * 3 + 2] = sh * (0.92 + 0.1 * (1 - t));
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  return geo;
+}
+const _up = new THREE.Vector3(0, 1, 0);
+function limb(a, b, r0, r1, m, parent, sides = 7) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const me = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, sides), m);
+  me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(_up, d.normalize()); me.castShadow = true; parent.add(me); return me;
+}
 function pine(x, z, s, parent, r) {
-  const g = new THREE.Group();
-  const trunkM = mat({ color: '#5b4331', roughness: 0.95 });
-  const h = 7.5 * s;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.32 * s, h, 9), trunkM);
-  trunk.position.y = h / 2; trunk.rotation.z = (r() - 0.5) * 0.12; trunk.castShadow = true; g.add(trunk);
-  const leafM = mat({ color: '#2f4a2b', roughness: 0.92 });
+  const g = new THREE.Group(), V = veg();
+  const h = 7.5 * s, lean = (r() - 0.5) * 0.9 * s, top = new THREE.Vector3(lean, h, (r() - 0.5) * 0.5 * s);
+  limb(new THREE.Vector3(0, 0, 0), top, 0.33 * s, 0.17 * s, V.trunk, g, 12);
+  const fork = top.clone().multiplyScalar(0.8);
   for (let i = 0; i < 9; i++) {
-    const geo = new THREE.IcosahedronGeometry(1.6 * s * (0.7 + r() * 0.5), 2);
-    const p = geo.attributes.position;
-    for (let k = 0; k < p.count; k++) { const f = 0.85 + r() * 0.3; p.setXYZ(k, p.getX(k) * f, p.getY(k) * f * 0.55, p.getZ(k) * f); }
-    geo.computeVertexNormals();
-    const c = new THREE.Mesh(geo, leafM);
-    const a = r() * Math.PI * 2, d = r() * 2.4 * s;
-    c.position.set(Math.cos(a) * d, h + (r() - 0.3) * 1.1 * s, Math.sin(a) * d);
-    c.castShadow = true; g.add(c);
+    const a = (i / 9) * Math.PI * 2 + r() * 0.6, d = i ? (0.9 + r() * 1.7) * s : 0, rad = 1.5 * s * (0.75 + r() * 0.5);
+    const c = new THREE.Mesh(canopyBlob(rad, 0.5 + r() * 0.12, r), V.leaf);
+    c.position.set(top.x + Math.cos(a) * d, h + (r() - 0.25) * 0.9 * s + (i ? 0 : 0.5 * s), top.z + Math.sin(a) * d);
+    c.rotation.y = r() * 6.28; c.castShadow = true; g.add(c);
+    if (i && i % 2) limb(fork, c.position.clone().add(new THREE.Vector3(0, -0.25 * s, 0)), 0.1 * s, 0.045 * s, V.trunk, g, 6);
   }
   g.position.set(x, 0, z); parent.add(g); return g;
 }
 function smallTree(x, z, parent, r) {
-  const g = new THREE.Group();
-  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 2.6, 6), mat({ color: '#6a5444', roughness: 0.9 }));
-  t.position.y = 1.3; t.castShadow = true; g.add(t);
-  const cols = ['#7e3a26', '#93492b', '#5f6b32', '#a0582f', '#6d3020'];
-  for (let i = 0; i < 34; i++) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14 + r() * 0.12, 0), mat({ color: cols[(r() * 5) | 0], roughness: 0.95, flatShading: true }));
-    const a = r() * 6.28, d = r() * 0.6;
-    m.position.set(Math.cos(a) * d, 1.8 + r() * 1.5, Math.sin(a) * d); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; g.add(m);
+  const g = new THREE.Group(), V = veg(), tm = mat({ color: '#5e4a3c', roughness: 0.9 });
+  limb(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.03, 1.9, 0), 0.06, 0.04, tm, g, 8);
+  const tips = [];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * 6.283 + r(), tip = new THREE.Vector3(Math.cos(a) * (0.3 + r() * 0.35), 2.5 + r() * 0.8, Math.sin(a) * (0.3 + r() * 0.35));
+    limb(new THREE.Vector3(0.03, 1.6 + r() * 0.3, 0), tip, 0.028, 0.008, tm, g, 5); tips.push(tip);
   }
+  // hojas de otoño: una a una, con su color, alrededor de las puntas de las ramas
+  const lg = new THREE.CircleGeometry(0.05, 5); lg.scale(1.5, 1, 1);
+  const N = 1300, im = new THREE.InstancedMesh(lg, mat({ roughness: 0.85, side: THREE.DoubleSide }), N);
+  const cols = ['#8a3d22', '#a5522a', '#b8742f', '#6d7a34', '#7a2f1c', '#c08a3a', '#93492b'].map((c) => new THREE.Color(c));
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const t = tips[i % tips.length], u = r() * 6.283, v = Math.acos(2 * r() - 1), d = 0.5 * Math.pow(r(), 0.45);
+    o.position.set(t.x * (0.6 + r() * 0.5) + Math.sin(v) * Math.cos(u) * d, t.y - 0.25 + Math.cos(v) * d * 0.9, t.z * (0.6 + r() * 0.5) + Math.sin(v) * Math.sin(u) * d);
+    o.rotation.set(r() * 6.28, r() * 6.28, r() * 6.28); o.scale.setScalar(0.7 + r() * 0.8); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    im.setColorAt(i, c.copy(cols[(r() * cols.length) | 0]).multiplyScalar(0.75 + r() * 0.4));
+  }
+  im.castShadow = true; im.receiveShadow = true; g.add(im);
   g.position.set(x, 0, z); parent.add(g);
 }
 
@@ -167,16 +248,76 @@ function lamp(x, z, h, parent) {
 }
 
 /* ---------- edificios ---------- */
+/* Fachadas: revoco con manchas suaves y churretones bajo los alféizares; ventanas con hueco en sombra, marco, cristal que
+   refleja el cielo, parteluz y persiana a distinta altura; línea de forjado en cada planta y, donde toca, balcón con losa
+   y barandilla de barrotes. */
 function facadeTex(base, win, cols, rows, seed, balcony) {
-  return canvasTex(512, 512, (g, w, h) => {
-    speckle(g, w, h, base, ['#ffffff', '#000000'], 2500, seed, 2);
-    const cw = w / cols, rh = h / rows;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(i * cw + cw * 0.2 - 3, j * rh + rh * 0.22 - 3, cw * 0.6 + 6, rh * 0.55 + 6);
-      g.fillStyle = win; g.fillRect(i * cw + cw * 0.2, j * rh + rh * 0.22, cw * 0.6, rh * 0.55);
-      if (balcony) { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(i * cw + cw * 0.12, j * rh + rh * 0.78, cw * 0.76, rh * 0.06); }
+  return canvasTex(1024, 1024, (g, w, h) => {
+    const rr = rng(seed), cw = w / cols, rh = h / rows;
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, rr, 160, 70, 0.045); grain(g, w, h, rr, 9000, 0.035);
+    const blinds = ['#d9d3c4', '#b9b2a2', '#8f958b', '#c7b99a'];
+    for (let j = 0; j < rows; j++) {
+      g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, j * rh, w, 3); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, j * rh + 3, w, 2);
+      for (let i = 0; i < cols; i++) {
+        const x = i * cw + cw * 0.23, y = j * rh + rh * 0.2, ww = cw * 0.54, hh = rh * 0.56;
+        const st = g.createLinearGradient(0, y + hh, 0, y + hh + rh * 0.3); st.addColorStop(0, 'rgba(60,50,40,.16)'); st.addColorStop(1, 'rgba(60,50,40,0)');
+        g.fillStyle = st; g.fillRect(x + ww * 0.1, y + hh, ww * 0.8, rh * 0.3);
+        g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(x - 5, y - 5, ww + 10, hh + 10);
+        g.fillStyle = '#ece9e2'; g.fillRect(x - 2, y - 2, ww + 4, hh + 4);
+        const gl = g.createLinearGradient(x, y, x + ww, y + hh); gl.addColorStop(0, win); gl.addColorStop(0.5 + rr() * 0.2, '#7d99b6'); gl.addColorStop(1, win);
+        g.fillStyle = gl; g.fillRect(x, y, ww, hh);
+        if (rr() < 0.4) { g.fillStyle = 'rgba(235,228,210,.35)'; g.fillRect(x + (rr() < 0.5 ? 0 : ww * 0.55), y, ww * 0.45, hh); }   // un visillo
+        if (rr() < 0.65) {
+          const ph = hh * (0.15 + rr() * 0.8); g.fillStyle = blinds[(rr() * blinds.length) | 0]; g.fillRect(x, y, ww, ph);
+          g.fillStyle = 'rgba(0,0,0,.2)'; for (let yy = y + 4; yy < y + ph; yy += 6) g.fillRect(x, yy, ww, 1.5);
+        }
+        g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(x, y, ww, hh * 0.08); g.fillRect(x, y, ww * 0.05, hh);   // la sombra del hueco
+        g.fillStyle = '#ece9e2'; g.fillRect(x + ww / 2 - 2, y, 4, hh);
+        g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 8, y + hh + 9, ww + 16, 5);
+        g.fillStyle = '#dcd8cf'; g.fillRect(x - 9, y + hh + 2, ww + 18, 7);
+        if (balcony) {
+          const bx = i * cw + cw * 0.1, bw = cw * 0.8, by = y + hh + 8;
+          g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(bx, by + 9, bw, 12);
+          g.fillStyle = '#cfcac0'; g.fillRect(bx, by, bw, 10);
+          g.fillStyle = '#2e3236'; for (let xx = bx + 3; xx < bx + bw; xx += 9) g.fillRect(xx, y + hh * 0.5, 2, by - y - hh * 0.5);
+          g.fillRect(bx, y + hh * 0.5 - 3, bw, 4);
+        }
+      }
     }
   });
+}
+// ladrillo visto: hiladas con su llaga de mortero y ladrillos de tono desigual
+function brickTex(seed) {
+  return canvasTex(512, 512, (g, w, h) => {
+    const rr = rng(seed), bh = 16, bw = 64, cols = ['#8a4a2c', '#7a3f26', '#96532f', '#6d3620', '#a05a35', '#844427'];
+    g.fillStyle = '#b3a591'; g.fillRect(0, 0, w, h);
+    for (let j = 0; j < h / bh; j++) for (let i = -1; i < w / bw; i++) {
+      g.fillStyle = cols[(rr() * cols.length) | 0]; g.fillRect(i * bw + (j % 2 ? bw / 2 : 0) + 1.5, j * bh + 1.5, bw - 3, bh - 3);
+    }
+    mottle(g, w, h, rr, 60, 60, 0.06); grain(g, w, h, rr, 5000, 0.06);
+  });
+}
+// mampostería: piedras irregulares por hiladas, con mortero hundido y luz desde arriba
+function masonryTex(seed) {
+  return canvasTex(1024, 512, (g, w, h) => {
+    const rr = rng(seed), cols = ['#8f887c', '#a39a8a', '#7c766c', '#b3a78f', '#6f6a62', '#9c8f78', '#857a68', '#aaa294'];
+    g.fillStyle = '#4f4a42'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h;) {
+      const rh = 44 + rr() * 40;
+      for (let x = -rr() * 60; x < w;) {
+        const sw = 60 + rr() * 110, j = () => (rr() - 0.5) * 9;
+        const P = [[x + 4 + j(), y + 4 + j()], [x + sw * 0.5, y + 3 + j()], [x + sw - 4 + j(), y + 4 + j()], [x + sw - 3 + j(), y + rh * 0.5], [x + sw - 4 + j(), y + rh - 4 + j()], [x + sw * 0.5, y + rh - 3 + j()], [x + 4 + j(), y + rh - 4 + j()], [x + 3 + j(), y + rh * 0.5]];
+        g.beginPath(); P.forEach((q, k) => { const n = P[(k + 1) % 8]; if (!k) g.moveTo((q[0] + n[0]) / 2, (q[1] + n[1]) / 2); g.quadraticCurveTo(n[0], n[1], (n[0] + P[(k + 2) % 8][0]) / 2, (n[1] + P[(k + 2) % 8][1]) / 2); }); g.closePath();
+        g.fillStyle = cols[(rr() * cols.length) | 0]; g.fill();
+        const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.3)');
+        g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(30,26,22,.55)'; g.lineWidth = 2; g.stroke();
+        x += sw;
+      }
+      y += rh;
+    }
+    mottle(g, w, h, rr, 220, 26, 0.07); grain(g, w, h, rr, 16000, 0.07);
+  }, { repeat: true });
 }
 function building(x, z, w, h, d, tex, parent, rx = 1, ry = 1) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, ry);
@@ -279,18 +420,29 @@ export function buildWorld(renderer, quality) {
   plane(0.55, 22, mat({ color: '#3a3226', roughness: 1 }), -W - 1.6, 1.5, 0.003, scene);
   // hierba del parterre (instanciada)
   {
-    const geo = new THREE.ConeGeometry(0.025, 0.2, 4); geo.translate(0, 0.1, 0);
-    const im = new THREE.InstancedMesh(geo, mat({ color: '#4f7d33', roughness: 0.9 }), 900);
-    const o = new THREE.Object3D();
-    for (let i = 0; i < 900; i++) {
-      o.position.set(-W - 1.36 - r() * 0.48, 0, -9.5 + r() * 22); o.rotation.set((r() - 0.5) * 0.6, r() * 3, (r() - 0.5) * 0.6);
-      o.scale.setScalar(0.6 + r() * 1.1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    // briznas finas y curvadas, cada una con su verde (antes eran conos de un solo color, muy vivos)
+    const geo = new THREE.PlaneGeometry(0.016, 0.2, 1, 3); geo.translate(0, 0.1, 0);
+    const gp = geo.attributes.position;
+    for (let k = 0; k < gp.count; k++) { const t = gp.getY(k) / 0.2; gp.setX(k, gp.getX(k) * (1 - t * 0.88)); gp.setZ(k, t * t * 0.06); }
+    geo.computeVertexNormals();
+    const N = quality === 'low' ? 1800 : 3600, im = new THREE.InstancedMesh(geo, mat({ roughness: 0.85, side: THREE.DoubleSide }), N);
+    const cols = ['#3d6a2a', '#4a7a30', '#5b8a3a', '#6b8f3f', '#7d8c46', '#35602a'].map((c) => new THREE.Color(c));
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      o.position.set(-W - 1.36 - r() * 0.48, 0, -9.5 + r() * 22); o.rotation.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5);
+      o.scale.set(0.8 + r() * 0.8, 0.5 + r() * 1.3, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      im.setColorAt(i, c.copy(cols[(r() * cols.length) | 0]).multiplyScalar(0.8 + r() * 0.35));
     }
-    scene.add(im);
+    im.receiveShadow = true; scene.add(im);
   }
   // paseo de hormigón a la derecha
-  const concrete = canvasTex(256, 256, (g, w, h) => speckle(g, w, h, '#d2d0ca', ['#bdbab3', '#e3e1dc', '#a9a69f'], 5000, 11, 1.5), { repeat: true });
-  concrete.repeat.set(3, 26);
+  const concrete = canvasTex(512, 512, (g, w, h) => {                 // losas con su junta, manchas y poros
+    const rr = rng(11); g.fillStyle = '#bdbab2'; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, rr, 90, 80, 0.05); grain(g, w, h, rr, 14000, 0.06);
+    g.strokeStyle = 'rgba(40,38,34,.45)'; g.lineWidth = 4; g.strokeRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1.5; g.strokeRect(4, 4, w - 8, h - 8);
+  }, { repeat: true });
+  concrete.repeat.set(2, 23);
   plane(2.6, 30, mat({ map: concrete, roughness: 0.9 }), 7.3, 0, 0.004, scene);
 
   /* ---------- bordes de la pista ---------- */
@@ -320,7 +472,7 @@ export function buildWorld(renderer, quality) {
 
   /* ---------- muro blanco con hiedra (izquierda) ---------- */
   const wallTex = canvasTex(512, 512, (g, w, h) => {
-    speckle(g, w, h, '#e7e4dc', ['#d4d0c6', '#f2f0eb', '#c9c4b8'], 9000, 33, 2);
+    const rr = rng(33); g.fillStyle = '#e4e1d8'; g.fillRect(0, 0, w, h); mottle(g, w, h, rr, 120, 70, 0.04); grain(g, w, h, rr, 12000, 0.04);
     g.fillStyle = 'rgba(80,70,60,.18)'; g.fillRect(0, 0, 2, h); g.fillRect(w / 2, 0, 2, h);
     const grd = g.createLinearGradient(0, h * 0.7, 0, h); grd.addColorStop(0, 'rgba(90,80,60,0)'); grd.addColorStop(1, 'rgba(90,80,60,.22)');
     g.fillStyle = grd; g.fillRect(0, 0, w, h);
@@ -333,19 +485,22 @@ export function buildWorld(renderer, quality) {
   box(0.04, 0.04, 24, rail, -W - 2.05, 4.45, 1.5, scene, false);
   for (let z = -10; z < 13; z += 0.3) box(0.02, 1.0, 0.02, rail, -W - 2.05, 3.95, z, scene, false);
   // hiedra
-  const ivyTex = canvasTex(256, 512, (g, w, h) => {
-    const rr = rng(77);
-    for (let v = 0; v < 5; v++) {
-      let x = w * (0.2 + rr() * 0.6), y = h;
-      g.strokeStyle = '#3b4a22'; g.lineWidth = 2;
-      for (let s = 0; s < 40; s++) {
-        const nx = x + (rr() - 0.5) * 30, ny = y - 12 - rr() * 6;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
-        for (let l = 0; l < 2; l++) {
-          g.fillStyle = ['#2f6b2a', '#3f8a35', '#24561f', '#58a043'][(rr() * 4) | 0];
-          g.beginPath(); g.ellipse(nx + (rr() - 0.5) * 16, ny + (rr() - 0.5) * 10, 5 + rr() * 5, 4 + rr() * 3, rr() * 3, 0, Math.PI * 2); g.fill();
-        }
-        x = nx; y = ny; if (y < h * 0.05) break;
+  const ivyTex = canvasTex(512, 1024, (g, w, h) => {
+    const rr = rng(77), cols = ['#1f4a1c', '#2a5e24', '#356f2b', '#3f7d33', '#234f20', '#4a8a3a'];
+    const leaf = (x, y, s, a) => {                                    // hoja de hiedra: tres lóbulos y su nervio
+      g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = cols[(rr() * cols.length) | 0];
+      g.beginPath(); g.moveTo(0, s); g.quadraticCurveTo(-s * 1.2, s * 0.5, -s, -s * 0.3); g.lineTo(-s * 0.4, -s * 0.2); g.lineTo(0, -s);
+      g.lineTo(s * 0.4, -s * 0.2); g.lineTo(s, -s * 0.3); g.quadraticCurveTo(s * 1.2, s * 0.5, 0, s); g.fill();
+      g.strokeStyle = 'rgba(190,215,150,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, s * 0.8); g.lineTo(0, -s * 0.8); g.stroke();
+      g.restore();
+    };
+    for (let v = 0; v < 7; v++) {
+      let x = w * (0.15 + rr() * 0.7), y = h; const top = h * (0.04 + rr() * 0.3);
+      for (let s = 0; s < 90 && y > top; s++) {
+        const nx = Math.min(w - 30, Math.max(30, x + (rr() - 0.5) * 44)), ny = y - 10 - rr() * 10, k = 1 - 0.5 * (h - y) / h;
+        g.strokeStyle = '#3a3320'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+        for (let l = 0; l < 5; l++) leaf(nx + (rr() - 0.5) * 60 * k, ny + (rr() - 0.5) * 26, (8 + rr() * 9) * k, (rr() - 0.5) * 2.4);
+        x = nx; y = ny;
       }
     }
   });
@@ -357,10 +512,11 @@ export function buildWorld(renderer, quality) {
   }
 
   /* ---------- fondo: muro de piedra, corten, farolas ---------- */
-  const stone = photoTex('piedra.webp', 2.2, 1);
-  const stoneM = mat({ map: stone, roughness: 0.95, bumpMap: stone, bumpScale: 2 });
+  // (la foto de piedra, repetida en espejo, hacía dibujos simétricos: ahora es mampostería dibujada, a su escala)
+  const stone = masonryTex(91); stone.repeat.set(1.25, 1);
+  const stoneM = mat({ map: stone, roughness: 0.95, bumpMap: stone, bumpScale: 2.5 });
   box(6.4, 2.4, 0.55, stoneM, -0.9, 1.2, -L - 1.1, scene);
-  const pillarTex = photoTex('piedra.webp', 0.45, 1.2); const pillarM = mat({ map: pillarTex, roughness: 0.95 });
+  const pillarTex = masonryTex(92); pillarTex.repeat.set(0.2, 1.2); const pillarM = mat({ map: pillarTex, roughness: 0.95, bumpMap: pillarTex, bumpScale: 2.5 });
   box(1.0, 2.9, 0.9, pillarM, 3.4, 1.45, -L - 1.0, scene);
   box(1.0, 2.9, 0.9, pillarM, 6.0, 1.45, -L - 1.0, scene);
   lamp(2.6, -L - 0.6, 5.2, scene);
@@ -372,10 +528,10 @@ export function buildWorld(renderer, quality) {
   bin(4.7, 0.9, scene);
   smallTree(2.95, -6.2, scene, r);
   const fenceM = mat({ color: '#1f4b37', roughness: 0.5, metalness: 0.4 });
-  const meshTex = canvasTex(128, 128, (g, w, h) => {
-    g.clearRect(0, 0, w, h); g.strokeStyle = '#2a5a43'; g.lineWidth = 3;
-    for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
-    for (let j = 0; j <= h; j += 32) { g.beginPath(); g.moveTo(0, j); g.lineTo(w, j); g.stroke(); }
+  const meshTex = canvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.strokeStyle = '#24503b'; g.lineWidth = 3.4;
+    for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
+    for (let j = 0; j <= h; j += 64) { g.beginPath(); g.moveTo(0, j); g.lineTo(w, j); g.stroke(); }
   }, { repeat: true });
   meshTex.repeat.set(12, 1.3);
   const fence = new THREE.Mesh(new THREE.PlaneGeometry(24, 1.6), new THREE.MeshStandardMaterial({ map: meshTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.6 }));
@@ -395,10 +551,7 @@ export function buildWorld(renderer, quality) {
   building(-11, -9, 11, 8, 9, yellow, scene, 2, 1);
   const roofM = mat({ color: '#b5562f', roughness: 0.8 });
   for (const s of [-1, 1]) { const rf = box(11.6, 0.18, 5.4, roofM, -11, 8.9, -9 + s * 2.3, scene, false); rf.rotation.x = s * 0.42; }
-  building(1.5, -21, 28, 6.5, 8, canvasTex(256, 128, (g, w, h) => {
-    speckle(g, w, h, '#6a3a22', ['#4e2a18', '#8a4b2a', '#3a1e10'], 4000, 51, 2);
-    for (let i = 0; i < w; i += 8) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(i, 0, 2, h); }
-  }), scene, 6, 1).receiveShadow = false;                            // (queda fuera del mapa de sombras: le llegaría solo un trozo de la del pino)
+  building(1.5, -21, 28, 6.5, 8, brickTex(51), scene, 12, 3).receiveShadow = false;   // (queda fuera del mapa de sombras: le llegaría solo un trozo de la del pino)
   building(17, -15, 10, 17, 10, facadeTex('#e7b8b8', '#46515e', 4, 6, 61, true), scene, 2, 2);
   building(24, -3, 10, 13, 12, facadeTex('#cfd8e6', '#3d4754', 4, 5, 71, true), scene, 2, 2);
   building(-20, 6, 10, 10, 18, facadeTex('#ead9b5', '#4f4436', 5, 4, 81, true), scene, 2, 2);

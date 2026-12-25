@@ -2,14 +2,14 @@
    PETANCA WOODPECKER'S 3D — juego principal
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld } from './world.js?v=3';
-import { CHARS, loadCharacter, makePortraits } from './characters.js?v=5';   // (?v=: como el de i18n.js, más abajo)
+import { buildWorld } from './world.js?v=4';
+import { CHARS, loadCharacter, makePortraits } from './characters.js?v=6';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
-import { T, BIO, LANG } from './i18n.js?v=8';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
-import { openOnline, netError } from './online.js?v=5';
-import { setupInstall } from './install.js?v=3';
-import * as Liga from './liga.js?v=2';   // liga online, clasificaciones, reto del día, logros y compartir
+import { T, BIO, LANG } from './i18n.js?v=9';   // (?v=: que no se quede en caché el de antes, sin los textos nuevos)
+import { openOnline, netError } from './online.js?v=6';
+import { setupInstall } from './install.js?v=4';
+import * as Liga from './liga.js?v=3';   // liga online, clasificaciones, reto del día, logros y compartir
 const { L } = Liga;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -85,6 +85,9 @@ let PORTRAIT = {};
 const BENCH_SEATS = [ // posiciones en los dos bancos (mirando a la pista)
   { x: 3.5, z: -3.0, r: -Math.PI / 2 + 0.35, o: -0.42 }, { x: 3.5, z: -3.0, r: -Math.PI / 2 + 0.35, o: 0.42 },
   { x: 3.9, z: -0.8, r: -Math.PI / 2 + 0.25, o: -0.42 }, { x: 3.9, z: -0.8, r: -Math.PI / 2 + 0.25, o: 0.42 },
+];
+const STAND_SPOTS = [ // de pie, mirando a la pista: entre el banco de delante y la papelera, y más allá del banco del fondo
+  { x: 4.25, z: 0.45, r: -Math.PI / 2 + 0.12 }, { x: 4.55, z: 1.75, r: -Math.PI / 2 - 0.05 }, { x: 3.35, z: -4.35, r: -Math.PI / 2 + 0.5 },
 ];
 function placeChar(c, x, z, rotY, pose = 'idle') { c.root.visible = true; c.seated = false; c.root.position.set(x, 0, z); c.root.rotation.y = rotY; c.rig.pose(pose); }
 function seat(c, s) {
@@ -336,7 +339,7 @@ function takenId() {
 function screenSelect() {
   G.phase = 'select';
   for (const id in CH) CH[id].root.visible = false;
-  CHARS.forEach((d, i) => placeChar(CH[d.id], -1.75 + i * 0.7, 3.6, 0, 'idle'));
+  CHARS.forEach((d, i) => placeChar(CH[d.id], (i - (CHARS.length - 1) / 2) * 0.7, 3.6, 0, 'idle'));   // (en fila, centrados)
   camTo(V3(0, 1.35, 8.2), V3(0, 0.95, 3.6), 2.2, 40);
   // (en el mismo móvil, el jugador 2 empieza en el primero libre)
   if (!G[selKey()] || G[selKey()] === takenId()) G[selKey()] = CHARS.map((d) => d.id).find((id) => id !== takenId());
@@ -561,9 +564,16 @@ function startMatch(opts) {
   if (G.mode === 'online' && G.me === 'c') { screenVS(null); return; }
   screenVS(() => { hud(); setupSpectators(); startMene(); });
 }
+// Los que no juegan miran la partida: cuatro, sentados en los dos bancos; los demás, de pie junto a ellos (STAND_SPOTS).
+// Quién se sienta sale al azar en cada partida.
 function setupSpectators() {
   const others = CHARS.map(d => d.id).filter(id => id !== G.pid && id !== G.cid);
-  others.forEach((id, i) => seat(CH[id], BENCH_SEATS[i]));
+  for (let i = others.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [others[i], others[j]] = [others[j], others[i]]; }
+  others.forEach((id, i) => {
+    if (i < BENCH_SEATS.length) { seat(CH[id], BENCH_SEATS[i]); return; }
+    const s = STAND_SPOTS[(i - BENCH_SEATS.length) % STAND_SPOTS.length];
+    placeChar(CH[id], s.x, s.z, s.r, 'idle'); CH[id].bench = -1;
+  });
 }
 function clearBalls() { G.balls.forEach(removeBall); G.balls = []; G.jack = null; G.holder = null; { const pi = $('#pointInfo'); if (pi) pi.className = 'p3d-pointinfo'; } measureLines.forEach(l => scene.remove(l)); measureLines.length = 0; $('#labels') && ($('#labels').innerHTML = ''); }
 function standBy(team) {

@@ -3,7 +3,7 @@ export const LANG = (document.documentElement.lang || 'es').slice(0, 2) === 'ca'
 
 const ES = {
   tagline: 'Torneo de barrio en 3D', titleSub: 'El equipo de petanca de Woodpecker\'s',
-  intro: 'Seis jugadores del barrio, una pista de verdad y una sola pregunta: ¿quién deja la bola más cerca del boliche?',
+  intro: 'Nueve jugadores del barrio, una pista de verdad y una sola pregunta: ¿quién deja la bola más cerca del boliche?',
   play: 'Jugar', howto: 'Cómo se juega', backSite: 'Volver a la web',
   choose: 'Elige jugador', toCourt: '¡A la pista!', back: 'Atrás', pick: (n) => 'Jugar con ' + n, setup: 'Prepara la partida',
   guest: 'Jugadora invitada', guestTag: 'Invitada',   // (en femenino: la única invitada es Pilar)
@@ -135,7 +135,7 @@ const ES = {
 
 const CA = {
   tagline: 'Torneig de barri en 3D', titleSub: 'L\'equip de petanca del Woodpecker\'s',
-  intro: 'Sis jugadors del barri, una pista de veritat i una sola pregunta: qui deixa la bola més a prop del bolitx?',
+  intro: 'Nou jugadors del barri, una pista de veritat i una sola pregunta: qui deixa la bola més a prop del bolitx?',
   play: 'Juga', howto: "Com s'hi juga", backSite: 'Torna a la web',
   choose: 'Tria jugador', toCourt: 'A la pista!', back: 'Enrere', pick: (n) => 'Juga amb ' + n, setup: 'Prepara la partida',
   guest: 'Jugadora convidada', guestTag: 'Convidada',
@@ -281,4 +281,11 @@ export const BIO = {
            ca: ['El Capità', 'Capità de Woodpetanker’s Black. Gorra ben calada i pols ferm: quan la partida s’estreny, llança ell.'] },
   elio:  { es: ['Buen Rollo', 'Gorra calada y sonrisa puesta. Cuando le toca tirar se pone serio: mira, respira y arrima.'],
            ca: ['Bon Rotllo', 'Gorra calada i somriure posat. Quan li toca tirar es posa seriós: mira, respira i apropa.'] },
+  // (25-12-2026) Rafa, Juanma y Miguel. «El Titi» es el apodo de Juanma; los de Rafa y Miguel y los tres textos son de relleno
+  rafa:  { es: ['Mano Fina', 'Tranquilo y de pocas palabras. Mira el boliche, se toma su tiempo y la deja donde quiere.'],
+           ca: ['Mà Fina', 'Tranquil i de poques paraules. Mira el bolitx, es pren el seu temps i la deixa on vol.'] },
+  juanma: { es: ['El Titi', 'Grande, calvo y con barba blanca. Cuando tira, la bola sale con fuerza y las demás se apartan.'],
+           ca: ['El Titi', 'Gran, calb i amb barba blanca. Quan tira, la bola surt amb força i les altres s’aparten.'] },
+  miguel: { es: ['Buen Ojo', 'Gafas de pasta y pulso de relojero. Calcula la jugada antes de agacharse y rara vez se equivoca.'],
+           ca: ['Bon Ull', 'Ulleres de pasta i pols de rellotger. Calcula la jugada abans d’ajupir-se i rarament s’equivoca.'] },
 };

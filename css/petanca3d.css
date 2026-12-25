@@ -70,7 +70,7 @@ body.p3d-body::before { display: none; }
 .p3d-stat b { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--ketchup), var(--mustard)); transition: width .5s var(--ease-out); }
 .p3d-stat em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .p3d-sel-bottom { grid-column: 1 / -1; grid-row: 3; display: flex; gap: 1rem; align-items: stretch; flex-wrap: wrap; }
-.p3d-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; flex: 1 1 34rem; max-width: 50rem; align-self: end; }
+.p3d-cards { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .5rem; flex: 1 1 64rem; max-width: 80rem; align-self: end; }
 .p3d-card {
   position: relative; border-radius: 14px; overflow: hidden; padding: 0;
   background: linear-gradient(160deg, #3a2a20, #150f0c); border: 2px solid rgba(254,245,231,.14);
@@ -204,7 +204,7 @@ body.p3d-body::before { display: none; }
   .p3d-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; margin-top: .25rem; }
   .p3d-stats .p3d-stat { grid-template-columns: 4.6rem 1fr 1.1rem; gap: .4rem; margin-top: .3rem; font-size: .8rem; }
   .p3d-sel-bottom { grid-row: 4; }
-  .p3d-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); flex-basis: 100%; gap: .35rem; }
+  .p3d-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); flex-basis: 100%; gap: .3rem; }   /* nueve jugadores: dos filas (5 + 4) */
   .p3d-card span { font-size: .8rem; padding: .5rem .2rem .25rem; }
   .p3d-card-guest { top: 0; left: 0; right: 0; transform: none; border-radius: 0 0 6px 6px; border-width: 0 0 1px; padding: .1rem 0; text-align: center; font-size: .5rem; letter-spacing: -.01em; }   /* (franja arriba: en retratos de 45-55 px no cabe una pastilla) */
   .p3d-opts { flex: 1 1 100%; }
@@ -292,7 +292,7 @@ body.p3d-body { -webkit-user-select: none; user-select: none; -webkit-touch-call
   .p3d-sel-head { grid-column: 1; grid-row: 1; }
   .p3d-sel-head h2 { font-size: 1.5rem; }
   .p3d-sel-bottom { grid-column: 1; grid-row: 2; flex-direction: column; flex-wrap: nowrap; gap: .5rem; align-self: end; min-height: 0; }
-  .p3d-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; flex: none; max-width: none; align-self: stretch; }
+  .p3d-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; flex: none; max-width: none; align-self: stretch; }
   .p3d-card span { font-size: .72rem; padding: .4rem .15rem .2rem; }
   .p3d-opts { flex: none; gap: .35rem; padding: .55rem .8rem; }
   .p3d-opt span { font-size: .85rem; }

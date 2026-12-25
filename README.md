@@ -290,8 +290,8 @@ El código está en `js/petanca3d/`:
 | Archivo | Qué hace |
 |---|---|
 | `main.js` | Pantallas (portada, selección, VS, marcador, resultados), turnos, cámara, puntería y CPU |
-| `world.js` | La pista y su entorno, modelados a partir de fotos reales (texturas en `img/petanca3d/`) |
-| `characters.js` | Carga de los seis jugadores (Juan, Germán, José, Pilar, Ramón y Elio), poses, retargeting y retratos |
+| `world.js` | La pista y su entorno (grava y madera con textura de foto en `img/petanca3d/`; el resto, dibujado por código) |
+| `characters.js` | Carga de los nueve jugadores (Juan, Germán, José, Pilar, Ramón, Elio, Rafa, Juanma y Miguel), poses, retargeting y retratos |
 | `physics.js` | Vuelo, caída en la grava, rodadura, choques, tablas y predicción de tiro |
 | `audio.js` | Sonido sintetizado (sin archivos de audio) |
 | `i18n.js` | Textos en castellano y catalán, y biografías de los personajes |
@@ -899,6 +899,39 @@ muslo para que la planta llegue justo al suelo y, para la pierna que José no do
 talón. Pilar queda con la cadera a 55 cm, los muslos cayendo 15° hacia la rodilla y las puntas de los pies apoyadas,
 como se sienta en un banco quien no llega bien al suelo. A los otros cinco apenas les cambia: las suelas, a ras de suelo.
 No hay números por jugador: si se regenera un modelo, se vuelve a medir solo.
+
+### Rafa, Juanma «El Titi» y Miguel; escenario más realista (25-12-2026)
+
+**Tres jugadores más** (nueve en total), con la sudadera granate del equipo:
+
+- Entradas `rafa`, `juanma` y `miguel` en `C` (`tools/mkchars.py`), en `CHARS` (`characters.js`) y en `BIO` (`i18n.js`).
+  **Inventado, a falta de que lo diga el equipo:** estaturas, edades, valores de juego, los apodos «Mano Fina» (Rafa) y
+  «Buen Ojo» (Miguel) y los tres textos de presentación. «El Titi» sí es el apodo de Juanma.
+- La cara sale de dos fotos de cada uno (frente y perfil) con `tools/rafaface/fit.py`, que es el ajuste común a los tres:
+  `tools/juanmaface/fit.py` y `tools/miguelface/fit.py` lo cargan y le pasan su configuración (`CFG`). Las fotos y todo lo
+  que sale de ellas (recortes, `*_dump.npz`, `*_fit.npz`, `*_skin.jpg`, `_debug/`) **no se publican**: `.gitignore` deja pasar
+  solo `fit.py` de cada carpeta.
+- Para rehacer uno (de uno en uno): `JFACE_DUMP=tools/<n>face/<n>_dump.npz blender -b --python tools/mkchars.py -- <dir> <n>`
+  (volcado de la cabeza), `cd tools/<n>face && python3 fit.py <n>_dump.npz .` (ajuste), otra vez Blender sin `JFACE_DUMP`
+  y `sh tools/compress-models.sh <n>`.
+- Miguel: en sus fotos enseña los dientes o se ríe, y con esa boca salía con cara de enfado. Su boca es la de MakeHuman
+  (`sin_boca` en su `CFG`), con las comisuras algo hacia arriba y las cejas un poco levantadas (`targets`); bigote y barba
+  sí son los de la foto. Lleva gafas de pasta en 3D y pelo corto arriba con entradas (`quiff`).
+- Con nueve, siete miran: cuatro se sientan (al azar en cada partida) y los demás están de pie junto a los bancos
+  (`STAND_SPOTS` y `setupSpectators` en `main.js`).
+- Pantalla de elegir: nueve fichas en una fila en ordenador y en dos filas (5 + 4) en el móvil; los retratos de las fichas
+  encuadran igual con la pantalla en vertical (`makePortraits`).
+- Caché del juego instalado: `wp-juego-v13`. El logro «todos» pide ganar con los nueve.
+
+**Escenario** (`world.js`), todo dibujado por código, sin archivos nuevos:
+
+- Pinos piñoneros de copa redondeada (con sombra propia por debajo, textura de acículas, corteza y ramas) y arbolito con
+  hojas sueltas de otoño, en vez de bolas de pocas caras.
+- Fachadas con ventanas de verdad (hueco en sombra, marco, cristal que refleja el cielo, persianas a distinta altura,
+  alféizar, balcones con barandilla) y revoco con manchas suaves; edificio del fondo de ladrillo visto.
+- Muro y pilares de mampostería dibujada (la foto de piedra repetida en espejo hacía dibujos simétricos).
+- Hiedra con hojas de tres lóbulos, césped de briznas finas de varios verdes, paseo de losas con junta, valla de alambre
+  más fino y cielo con nubes.
 
 ### Mover Woodpetankers a `woodpetankers.woodpeckers.es`
 

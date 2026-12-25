@@ -89,3 +89,12 @@ tools/elioface/*
 !tools/elioface/fit.py
 tools/pilarface/*
 !tools/pilarface/fit.py
+
+# Rafa, Juanma y Miguel (25-12-2026): igual que Elio y Pilar. Sus fotos y todo lo que sale de ellas se quedan en local
+# (el juego usa models/rafa.glb, models/juanma.glb y models/miguel.glb); de estas tres carpetas solo se publica el guion de ajuste.
+tools/rafaface/*
+!tools/rafaface/fit.py
+tools/juanmaface/*
+!tools/juanmaface/fit.py
+tools/miguelface/*
+!tools/miguelface/fit.py

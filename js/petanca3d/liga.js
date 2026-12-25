@@ -12,7 +12,7 @@
    Si el servidor no está (o no contesta), el juego sigue igual: solo se avisa en estas pantallas.
    Los textos (castellano / catalán), en L, al principio.
 ============================================================ */
-import { LANG } from './i18n.js?v=8';
+import { LANG } from './i18n.js?v=9';
 
 const Q = new URLSearchParams(location.search);
 // (para las pruebas: ?liga=http://127.0.0.1:8787 usa otro servidor)
@@ -379,7 +379,7 @@ const ACH = {
     cm1: ['Al milímetro', 'Deja una bola a 1 cm o menos del boliche.'], reto: ['Reto cumplido', 'Termina un intento oficial del reto del día.'],
     retotop: ['Podio del día', 'Acaba el reto del día entre los tres primeros.'], liga1: ['Debut en la liga', 'Juega tu primera partida de la liga online.'],
     liga10: ['Veterano', 'Gana 10 partidas de la liga online.'], club: ['Socio de club', 'Llega a la división Club de la liga.'],
-    leyenda: ['Leyenda del barrio', 'Llega a la división Leyenda.'], todos: ['Todo el equipo', 'Gana una partida con cada uno de los seis jugadores.'],
+    leyenda: ['Leyenda del barrio', 'Llega a la división Leyenda.'], todos: ['Todo el equipo', 'Gana una partida con cada uno de los nueve jugadores.'],
   },
   ca: {
     primera: ['Primera victòria', 'Guanya una partida.'], carreau: ['Carreau!', 'Treu una bola rival i queda’t al seu lloc.'],
@@ -389,7 +389,7 @@ const ACH = {
     cm1: ['Al mil·límetre', 'Deixa una bola a 1 cm o menys del bolitx.'], reto: ['Repte superat', 'Acaba un intent oficial del repte del dia.'],
     retotop: ['Podi del dia', 'Acaba el repte del dia entre els tres primers.'], liga1: ['Debut a la lliga', 'Juga la teva primera partida de la lliga en línia.'],
     liga10: ['Veterà', 'Guanya 10 partides de la lliga en línia.'], club: ['Soci de club', 'Arriba a la divisió Club de la lliga.'],
-    leyenda: ['Llegenda del barri', 'Arriba a la divisió Llegenda.'], todos: ['Tot l’equip', 'Guanya una partida amb cadascun dels sis jugadors.'],
+    leyenda: ['Llegenda del barri', 'Arriba a la divisió Llegenda.'], todos: ['Tot l’equip', 'Guanya una partida amb cadascun dels nou jugadors.'],
   },
 };
 const ACH_ICO = { primera: 'trophy', carreau: 'bolt', fanny: 'heart', remontada: 'up', racha5: 'flame', dificil: 'skull', cm1: 'target', reto: 'cal', retotop: 'podium', liga1: 'globe', liga10: 'medal', club: 'crown', leyenda: 'crown', todos: 'team' };
@@ -405,7 +405,7 @@ export function logrosTras(ev) {
     got('primera');
     if (ev.rivalPts === 0) got('fanny');
     if (ev.maxDeficit >= 5) got('remontada');
-    if (ev.char) { o.winsWith[ev.char] = (o.winsWith[ev.char] || 0) + 1; if (Object.keys(o.winsWith).length >= 6) got('todos'); }
+    if (ev.char) { o.winsWith[ev.char] = (o.winsWith[ev.char] || 0) + 1; if (Object.keys(o.winsWith).length >= 9) got('todos'); }
     if (ev.dif === 'hard') got('dificil');
     if (ev.liga) o.ligaWins = (o.ligaWins || 0) + 1;
   }

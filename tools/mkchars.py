@@ -189,6 +189,43 @@ C = {
                          crest='img/woodpetankers-escudo-320.webp', crest_mono=(0.8, 0.81, 0.84)),
                 cap_hair=dict(color=(0.26, 0.19, 0.14), front=0.011, side=0.022, back=0.028),      # castaño oscuro: le asoma bajo la gorra
                 photo='tools/elioface/elio_fit.npz'),
+  # Rafa, Juanma y Miguel (25-12-2026): caras a partir de sus fotos de ese día en el bar (una de frente y una de perfil cada
+  # uno; tools/rafaface/, tools/juanmaface/ y tools/miguelface/). Los tres, con la sudadera del equipo. Edades y estaturas,
+  # supuestas (no constan).
+  # Rafa: cuarenta y tantos, complexión media, pelo corto castaño muy oscuro peinado hacia arriba y atrás, con alguna cana
+  # (make_quiff, en corto), barba de tres días (va en la textura), vaqueros claros y zapatillas blancas
+  'rafa':  dict(ph=dict(gender=1.0, age=age(43), muscle=0.55, weight=0.6, height=0.55, proportions=0.5), race='caucasian',
+                skin='young_caucasian_male/young_caucasian_male.mhmat', hair='', brows='eyebrow009/eyebrow009.mhclo', eyes=('brownlight', 1.0),
+                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit04/male_casualsuit04.mhclo', 'shoes05/shoes05.mhclo'],
+                targets={'stomach/stomach-pregnant-incr': 0.2, 'torso/measure-waist-circ-incr': 0.25, 'neck/neck-scale-horiz-incr': 0.25},
+                quiff=dict(color=(0.15, 0.12, 0.1), length=0.04, width=0.013, spacing=0.0046, volume=0.02, front=0.054, side=0.03, back=0.03,
+                           recede=0.004, temple=1.2, fill_spacing=0.0042, fuzz_spacing=0.0042, nape=0.004, rebels=0.03, wisps=0.04, ear_clear=0.03),
+                photo='tools/rafaface/rafa_fit.npz'),
+  # Juanma («el Titi»): cincuenta y tantos, corpulento y ancho, con barriga; calvo (rapado), barba corta canosa (en la
+  # textura), pantalón verde oliva y zapatillas blancas
+  'juanma': dict(ph=dict(gender=1.0, age=age(52), muscle=0.6, weight=0.95, height=0.5, proportions=0.45), race='caucasian',
+                skin='young_caucasian_male/young_caucasian_male.mhmat', hair='', brows='eyebrow009/eyebrow009.mhclo', eyes=('brown', 0.9),
+                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit06/male_casualsuit06.mhclo', 'shoes05/shoes05.mhclo'],
+                targets={'stomach/stomach-pregnant-incr': 0.55, 'torso/measure-waist-circ-incr': 0.6, 'torso/torso-scale-depth-incr': 0.3,
+                         'torso/torso-scale-horiz-incr': 0.3, 'neck/neck-scale-horiz-incr': 0.5, 'neck/neck-double-incr': 0.3},
+                pants=dict(color=(0.3, 0.31, 0.2)),
+                hoodie=dict(drape=10),
+                photo='tools/juanmaface/juanma_fit.npz'),
+  # Miguel: cerca de sesenta, complexión media con algo de barriga, pelo muy corto con entradas (pintado en la textura),
+  # barba corta canosa, gafas de pasta negra, vaqueros grises y zapatos negros
+  'miguel': dict(ph=dict(gender=1.0, age=age(58), muscle=0.5, weight=0.68, height=0.55, proportions=0.5), race='caucasian',
+                skin='middleage_caucasian_male/middleage_caucasian_male.mhmat', hair='', brows='eyebrow009/eyebrow009.mhclo', eyes=('brown', 0.9),
+                lashes='eyelashes01/eyelashes01.mhclo', clothes=['male_casualsuit01/male_casualsuit01.mhclo', 'shoes02/shoes02.mhclo'],
+                # (gesto amable: en sus fotos enseña los dientes o se ríe, y con la boca de esas fotos salía con cara de enfado;
+                # la boca es la de MakeHuman, con las comisuras algo hacia arriba, y las cejas, un poco levantadas)
+                targets={'stomach/stomach-pregnant-incr': 0.35, 'torso/measure-waist-circ-incr': 0.4, 'neck/neck-scale-horiz-incr': 0.3,
+                         'mouth/mouth-angles-up': 0.55, 'eyebrows/eyebrows-trans-up': 0.45, 'eyebrows/eyebrows-angle-up': 0.2},
+                pants=dict(color=(0.3, 0.31, 0.32)), shoes_tint=(0.12, 0.12, 0.13),
+                # pelo corto y de punta arriba, castaño oscuro con canas, con la línea del pelo alta y entradas (make_quiff, en corto)
+                quiff=dict(color=(0.2, 0.17, 0.15), length=0.016, width=0.009, spacing=0.0048, volume=0.007, front=0.082, side=0.03, back=0.03,
+                           recede=0.016, temple=1.2, fill_spacing=0.0044, fuzz_spacing=0.0046, nape=0.004, rebels=0.2, wisps=0.02, ear_clear=0.03, mess=0.5),
+                glasses=dict(color=(0.022, 0.022, 0.026), width=0.049, height=0.038, rim=0.0038, depth=0.004, top=1.15, bridge=(0.0024, 0.003), temple=(0.0016, 0.0055, 0.003)), mh_brows=True, teeth_dark=0.4,
+                photo='tools/miguelface/miguel_fit.npz'),
 }
 
 def dump_head(path, body):
@@ -1131,7 +1168,7 @@ def make_quiff(body, rig, spec):
     kd_e = KDTree(len(E))
     for i, q in enumerate(E): kd_e.insert(tuple(q), i)
     kd_e.balance()
-    clear = np.array([kd_e.find(tuple(q))[2] > 0.005 for q in Pa])
+    clear = np.array([kd_e.find(tuple(q))[2] > spec.get('ear_clear', 0.005) for q in Pa])   # (ear_clear: lo que el pelo corto se aparta de la oreja)
     w_side = sst(zh, zh + 0.005, z) * (1 - sst(zcut + 0.012, zcut + 0.03, z)) * clear
 
     col = spec.get('color', (0.8, 0.79, 0.77))

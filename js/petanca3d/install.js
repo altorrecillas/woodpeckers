@@ -7,7 +7,7 @@
      · si no (iPhone y iPad, Safari en el Mac, Firefox, o el navegador ya no lo ofrece), los pasos para este aparato;
      · y, plegados, los pasos para los demás aparatos (para instalarlo en otro móvil u ordenador).
    - La página del equipo enlaza aquí con ?instalar=1, que abre el panel al cargar (main.js). */
-import { T } from './i18n.js?v=8';
+import { T } from './i18n.js?v=9';
 
 // iconos pequeños para los pasos
 const ICON = {

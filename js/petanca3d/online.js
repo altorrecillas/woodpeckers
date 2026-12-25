@@ -17,7 +17,7 @@ import { lanKey, LanFinder, OnlineFinder } from './net/lan.js?v=3';
 import { QRScanner, qrCanvas } from './net/qr.js?v=2';
 import { chooseServer, serverState } from './net/servidor.js?v=3';
 import { VERSION } from './net/config.js?v=3';
-import { T } from './i18n.js?v=8';
+import { T } from './i18n.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
