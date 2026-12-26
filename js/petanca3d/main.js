@@ -532,7 +532,13 @@ function updatePips() {
   const sp = $('#scP'), sc = $('#scC'), mn = $('#meneN');
   if (sp) sp.textContent = G.score.p; if (sc) sc.textContent = G.score.c; if (mn && G.mode !== 'reto') mn.textContent = `${T.mene} ${G.mene}`;
 }
-function setTurn(txt, team) { const t = $('#turn'); if (!t) return; t.textContent = txt; t.className = 'p3d-turn show ' + (team || ''); }
+// de quién es el turno: el cartel sale un momento y se apaga solo (no tapa la tirada); la ficha de quien tira se queda encendida
+let turnoT = 0;
+function setTurn(txt, team) {
+  const t = $('#turn'); if (!t) return; t.textContent = txt; t.className = 'p3d-turn show ' + (team || '');
+  const h = $('.p3d-hud'); if (h) h.dataset.turno = team || '';
+  clearTimeout(turnoT); turnoT = setTimeout(() => t.classList.add('fuera'), 2400);
+}
 
 /* ============================================================
    PARTIDA
@@ -857,7 +863,7 @@ function throwCam(ch, type) {
 }
 const smooth01 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 function throwBall(team, type, ang, power, isJackThrow, seed = (Math.random() * 4294967296) >>> 0) {
-  G.phase = 'throw'; G.throwN++;
+  G.phase = 'throw'; G.throwN++; document.body.classList.add('p3d-ya-lanzo');   // (la ayuda de cómo se lanza ya no hace falta)
   const ch = chOf(team), run = G.run;
   const tc = reduceMotion ? null : throwCam(ch, type);
   if (tc) camTo(tc.pos, tc.look, 3.4, tc.fov);
@@ -2041,7 +2047,7 @@ function leaveOnline() {
 }
 /* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
    también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
-const VERSION = '0.35';
+const VERSION = '0.36';
 ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,

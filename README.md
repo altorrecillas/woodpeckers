@@ -1022,3 +1022,10 @@ Hecho con once fotos y un vídeo del sitio (los originales no se publican; solo 
 - En 3D, con medidas calculadas de las fotos: el muro de piedra con su puerta, las farolas, el arbolito sin hojas con sus tutores
   y su jardinera, la valla, los juegos del parque de perros y la escalera con la franja granate.
 - Ya no se usan `muro.webp`, `muro_n.webp` ni `tejas.webp`.
+
+## En partida, la pista despejada (0.36, 26-12-2026)
+
+Mientras se juega (`body.p3d-playing`) no salen ni «Volver a la web» ni el idioma: se sale por el escudo, que lleva a la portada del juego. El cartel
+del turno se apaga a los 2,4 s (`setTurn`) y queda encendida la ficha de quien tira (`.p3d-hud[data-turno]`). En el móvil, además, con
+el marcador en fichas pequeñas a los lados y la fuerza en una línea; la ayuda de cómo se lanza se va
+después de la primera bola (`p3d-ya-lanzo`).

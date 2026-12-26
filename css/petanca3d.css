@@ -893,3 +893,63 @@ body.p3d-online .p3d-top .lang-switch, body.p3d-online .p3d-exit { display: none
 
 /* portada en móviles bajos: el rótulo de arriba quedaba debajo del escudo de la cabecera */
 @media (max-width: 520px) and (max-height: 820px) { .p3d-title .p3d-kicker { display: none; } }
+
+/* ---- en partida, la pista despejada (0.36) ----
+   El cartel del turno se apaga solo y queda encendida la ficha de quien tira. En el móvil, además: sin idioma ni «Volver a la
+   web» mientras se juega (el escudo lleva al inicio), marcador en fichas pequeñas a los lados y barra de fuerza en una línea. */
+.p3d-turn, .p3d-pointinfo { z-index: 2; }
+/* (jugando, arriba solo quedan el escudo, por el que se sale, el sonido y la pantalla completa: el idioma se elige antes) */
+body.p3d-playing .p3d-top { background: none; }
+body.p3d-playing .p3d-top .p3d-exit, body.p3d-playing .p3d-top .lang-switch, body.p3d-playing .p3d-top .p3d-tag { display: none; }
+body.p3d-playing .p3d-top #p3dSound { margin-left: auto; }
+/* (el estado de la conexión, debajo de la ficha de la derecha: arriba tapaba el marcador) */
+body.p3d-playing .p3d-top .p3d-net { position: absolute; margin: 0; right: max(.9rem, env(safe-area-inset-right, 0px)); top: calc(4.9rem + env(safe-area-inset-top, 0px)); }
+@media (min-width: 761px) and (min-height: 501px) {
+  .p3d-hud { top: calc(.7rem + env(safe-area-inset-top, 0px)); width: min(34rem, calc(100% - 16rem)); }
+  .p3d-score { padding: .3rem .6rem; background: rgba(16,11,9,.6); }
+  .p3d-score img { width: 42px; height: 42px; } .p3d-score b { font-size: 1.9rem; }
+  .p3d-mene span { color: var(--cream); }
+  .p3d-turn, .p3d-pointinfo { top: calc(4.9rem + env(safe-area-inset-top, 0px)); }
+  body.p3d-ya-lanzo .p3d-hint { display: none; }
+}
+.p3d-turn.show.fuera { opacity: 0; }
+.p3d-turn.show:not(.fuera) + .p3d-pointinfo { opacity: 0; }
+.p3d-score { transition: border-color .3s, box-shadow .3s; }
+.p3d-hud[data-turno="p"] .p3d-score-p { border-color: var(--mustard); box-shadow: 0 0 0 1px var(--mustard); }
+.p3d-hud[data-turno="c"] .p3d-score-c { border-color: #ff6b6f; box-shadow: 0 0 0 1px #ff6b6f; }
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .p3d-hud { left: 0; right: 0; width: auto; transform: none; justify-content: space-between; align-items: flex-start; padding: 0 .7rem; }
+  .p3d-score { flex: 0 0 auto; gap: .4rem; padding: .2rem .5rem .2rem .25rem; border-radius: 11px; background: rgba(16,11,9,.55); }
+  .p3d-score-c { padding: .2rem .25rem .2rem .5rem; }
+  .p3d-score img { width: 32px; height: 32px; border-radius: 8px; }
+  .p3d-score div { grid-template-columns: auto auto; column-gap: .5rem; row-gap: .1rem; align-items: center; }
+  .p3d-score span { grid-area: 1 / 1; font-size: .78rem; line-height: 1.15; }
+  .p3d-score i { grid-area: 2 / 1; }
+  .p3d-score b { grid-area: 1 / 2 / 3 / 3; font-size: 1.6rem; }
+  .p3d-score-c span { grid-area: 1 / 2; } .p3d-score-c i { grid-area: 2 / 2; } .p3d-score-c b { grid-area: 1 / 1 / 3 / 2; }
+  .p3d-score em { width: 8px; height: 8px; }
+  .p3d-mene { position: absolute; left: 50%; transform: translateX(-50%); padding: 0; }
+  .p3d-mene b, #meneN { font-size: .95rem; line-height: 1.15; white-space: nowrap; } .p3d-mene span { font-size: .72rem; color: var(--cream); text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+  .p3d-turn { font-size: .82rem; padding: .3rem .85rem; }
+  .p3d-pointinfo { font-size: .76rem; padding: .2rem .7rem; }
+  .p3d-power { background: rgba(16,11,9,.55); }
+  body.p3d-ya-lanzo .p3d-hint { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .p3d-hud { top: calc(3.7rem + env(safe-area-inset-top, 0px)); }
+  .p3d-mene { top: -2.75rem; }
+  body.p3d-playing .p3d-top .p3d-net { top: calc(8.7rem + env(safe-area-inset-top, 0px)); }
+  .p3d-turn, .p3d-pointinfo { top: calc(6.7rem + env(safe-area-inset-top, 0px)); }
+  .p3d-power { flex-direction: row; align-items: center; gap: .5rem; }
+  .p3d-power i { flex: 1; height: 8px; } .p3d-power span { font-size: .8rem; white-space: nowrap; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .p3d-hud { top: calc(.4rem + env(safe-area-inset-top, 0px)); padding-left: calc(max(.9rem, env(safe-area-inset-left, 0px)) + 3rem); padding-right: calc(max(.9rem, env(safe-area-inset-right, 0px)) + 6.6rem); }
+  body.p3d-playing .p3d-top .p3d-net { top: calc(3.3rem + env(safe-area-inset-top, 0px)); }
+  .p3d-mene { top: .1rem; }
+  .p3d-turn, .p3d-pointinfo { top: calc(2.9rem + env(safe-area-inset-top, 0px)); }
+  .p3d-controls { left: max(1rem, env(safe-area-inset-left, 0px)); right: max(1rem, env(safe-area-inset-right, 0px)); width: auto; transform: none; animation: none; bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px)); grid-template-columns: auto minmax(8rem, 15rem) 1fr auto; }
+  .p3d-controls .p3d-view { justify-self: end; }
+  .p3d-power { flex-direction: row; align-items: center; gap: .6rem; padding: .5rem .7rem; }
+  .p3d-power i { flex: 1; height: 8px; } .p3d-power span { font-size: .8rem; white-space: nowrap; }
+}
