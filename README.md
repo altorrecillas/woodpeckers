@@ -1033,8 +1033,8 @@ después de la primera bola (`p3d-ya-lanzo`).
 ## El animador del balcón (0.37, 26-12-2026)
 
 En los buenos puntos y los buenos tiros (`shotGrade` «good» o «great») la cámara ya no va al banco: gira al bloque de la derecha de la pista y se
-acerca a un balcón donde un animador baila con pompones (`balconCut` en `main.js`; 2,9 s o 4 s). Los del banco siguen aplaudiendo, y salen ellos en las
-tiradas malas, al medir y si el animador aún no se ha descargado. Con «reducir movimiento» no hay corte.
+acerca a un balcón donde un animador baila con pompones (`balconCut` en `main.js`; 2,9 s o 4 s). Desde la 0.38 se turnan: un buen punto el
+animador y el siguiente los del banco (`BS.balcon`). Los del banco salen también en las tiradas malas, al medir y si el animador aún no se ha descargado. Con «reducir movimiento» no hay corte.
 
 - El personaje es **inventado**, no representa a nadie: `tools/mkchars.py`, entrada `animador` (sin fotos), con el uniforme que hace `make_uniform`
   (telas en `tools/animador/`). Se genera con Blender y se comprime con `tools/compress-models.sh animador`.

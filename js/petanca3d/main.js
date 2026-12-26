@@ -982,11 +982,13 @@ function benchReact(grade, mine = false) {
     if (c.seated) plan.push({ c, w: act[0] });   // (la toma del banco enfoca a los sentados)
     later(rnd(0, 500), () => { if (c.seated || c.afoot) act[1](); });
   }
-  if ((grade === 'great' || grade === 'good') && balconCut(grade === 'great' ? 4000 : 2900)) return;   // (los buenos puntos se celebran en el balcón)
-  if (!portrait() || !plan.length) return;
+  // los buenos puntos, por turnos: uno lo celebra el animador del balcón y el siguiente, los compañeros (si ninguno va a hacer nada, el animador)
+  const bueno = grade === 'great' || grade === 'good';
+  if (bueno) { BS.balcon = !BS.balcon || !plan.length; if (BS.balcon && balconCut(grade === 'great' ? 4000 : 2900)) return; }
+  if (!(portrait() || (bueno && ANIM && !reduceMotion)) || !plan.length) return;   // (en horizontal, el banco solo cuando se turna con el animador)
   if (G.mode !== 'reto' && G.left.p + G.left.c === 0) return;   // (la última bola de la melé: el banco sale enseguida, al medir)
   const big = grade === 'great' || grade === 'awful';
-  if (!big && (BS.last === G.throwN - 1 || Math.random() > (mine ? 0.8 : 0.45))) return;
+  if (!big && !bueno && (BS.last === G.throwN - 1 || Math.random() > (mine ? 0.8 : 0.45))) return;
   BS.last = G.throwN;
   const w = [0, 0]; for (const q of plan) if (q.c.bench >= 0) w[q.c.bench] += q.w;
   benchCut(w[0] && w[1] ? (Math.random() < (grade === 'great' ? 0.6 : 0.4) ? 2 : w[0] > w[1] ? 0 : w[1] > w[0] ? 1 : +(Math.random() < 0.5)) : w[0] ? 0 : 1, grade === 'great' ? 2000 : 1650);
@@ -2073,7 +2075,7 @@ function leaveOnline() {
 }
 /* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
    también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
-const VERSION = '0.37';
+const VERSION = '0.38';
 ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
