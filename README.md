@@ -1009,3 +1009,16 @@ Rehecha con dos fotos de la pista del 13-11-2026 (sin personas; solo se publican
 - El tope del fondo es de tablones (no de acero), detrás del muro hay un edificio de acero oscuro (no de ladrillo), el cielo está
   limpio, los bloques quedan más lejos, y la hiedra, los pinos, los bancos y la jardinera se han rehecho.
 - `photoTex` descarga cada imagen una sola vez, aunque la usen varios materiales.
+
+## El entorno, con fotos de verdad (0.35, 26-12-2026)
+
+Hecho con once fotos y un vídeo del sitio (los originales no se publican; solo lo que sale de ellos, sin personas):
+
+- `panorama.webp` (4096 × 810, con el cielo transparente): cuatro fotos cosidas, de la casa amarilla al bloque de la derecha. Va en
+  un cilindro centrado donde se hicieron, así que desde ahí todo cuadra con lo que está en 3D. Se han quitado la persona que
+  pasaba, las farolas y el arbolito (van en 3D), y lo que tapan los muros.
+- `muro_blanco.webp`: el muro con su hiedra y su humedad, enderezado; el último tramo, del vídeo. `piedra_real.webp` (con su
+  relieve, `piedra_real_n.webp`) y `pilar.webp`: el muro de piedra, del vídeo. `seto.webp`, `bloque_blanco.webp`, `escalon.webp`.
+- En 3D, con medidas calculadas de las fotos: el muro de piedra con su puerta, las farolas, el arbolito sin hojas con sus tutores
+  y su jardinera, la valla, los juegos del parque de perros y la escalera con la franja granate.
+- Ya no se usan `muro.webp`, `muro_n.webp` ni `tejas.webp`.

@@ -2,7 +2,7 @@
    PETANCA WOODPECKER'S 3D — juego principal
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld } from './world.js?v=5';
+import { buildWorld } from './world.js?v=6';
 import { CHARS, loadCharacter, makePortraits } from './characters.js?v=7';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
@@ -2041,7 +2041,7 @@ function leaveOnline() {
 }
 /* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
    también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
-const VERSION = '0.34';
+const VERSION = '0.35';
 ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
