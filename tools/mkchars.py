@@ -226,6 +226,12 @@ C = {
                            recede=0.0, temple=1.2, fill_spacing=0.0044, fuzz_spacing=0.0046, nape=0.004, rebels=0.08, wisps=0.02, ear_clear=0.03, mess=0.5),
                 glasses=dict(color=(0.022, 0.022, 0.026), width=0.049, height=0.038, rim=0.0021, forma=4.0, depth=0.003, top=1.35, bridge=(0.0024, 0.003), temple=(0.0014, 0.0036, 0.0025)), mh_brows=True, teeth_dark=0.4,
                 photo='tools/miguelface/miguel_fit.npz'),
+  # El animador del balcón (26-12-2026): personaje INVENTADO, no sale de ninguna foto ni se parece a nadie del equipo. Alto y
+  # delgado, afeitado y canoso, con uniforme de animadora granate y dorado (make_uniform); los pompones los pone el juego
+  'animador': dict(ph=dict(gender=1.0, age=age(48), muscle=0.55, weight=0.42, height=0.72, proportions=0.7), race='caucasian',
+                   skin='middleage_caucasian_male/middleage_caucasian_male.mhmat', skin_mul=(1.0, 0.94, 0.88), hair='short02/short02.mhclo', hair_tint=(0.40, 0.375, 0.345),
+                   brows='eyebrow009/eyebrow009.mhclo', lashes='eyelashes01/eyelashes01.mhclo', eyes=('green', 0.9), clothes=['shoes05/shoes05.mhclo'], uniforme=dict(falda=True),
+                   targets={'head/head-oval': 0.7, 'nose/nose-scale-vert-incr': 0.4, 'chin/chin-height-incr': 0.4, 'cheek/l-cheek-bones-incr': 0.5, 'cheek/r-cheek-bones-incr': 0.5}),
 }
 
 def dump_head(path, body):
@@ -2146,6 +2152,153 @@ def make_hoodie(body, rig, spec):
             print('PATROCINADOR: %.0f × %.0f cm, de %.1f a %.1f cm por debajo del escote' % (Sx * 100, Sy * 100, (zb_ - cz - Sy / 2) * 100, (zb_ - cz + Sy / 2) * 100))
     print('SUDADERA', len(P), 'vértices; bajo a %.2f m, escote %.2f m; capucha %d vértices' % (hem_z, base, len(me_k.vertices)))
 
+# ---------------------------------------------------------------- el animador del balcón (personaje inventado, sin fotos de nadie)
+def _recorta(P, F, f, extra):
+    """Recorta una malla de triángulos por donde el campo f (por vértice) vale 0: se queda con f > 0 y el borde sale liso."""
+    P = list(map(tuple, P)); E = list(map(tuple, extra)); f = list(f); corte = {}; out = []
+    def medio(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in corte:
+            t = f[a] / (f[a] - f[b]); corte[k] = len(P)
+            P.append(tuple(np.array(P[a]) * (1 - t) + np.array(P[b]) * t)); E.append(tuple(np.array(E[a]) * (1 - t) + np.array(E[b]) * t)); f.append(0.0)
+        return corte[k]
+    for t in F:
+        d = [f[i] > 0 for i in t]; n = sum(d)
+        if n == 3: out.append(tuple(t))
+        elif n:
+            k = next(j for j in range(3) if d[j] == (n == 1)); a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; ab, ac = medio(a, b), medio(a, c)
+            if n == 1: out.append((a, ab, ac))
+            else: out += [(ab, b, c), (ab, c, ac)]
+    P = np.array(P); E = np.array(E); us = np.unique(np.array(out)); m = -np.ones(len(P), int); m[us] = np.arange(len(us))
+    return P[us], m[np.array(out)], E[us]
+
+def make_uniform(body, rig, spec):
+    """Camiseta sin mangas con cuello de pico y malla corta de una pieza (la piel que tapa se quita), falda plisada y lazo."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    n = 13380; V = _mezcla(body)[:n]                         # (los primeros 13380 vértices son la piel)
+    bones = [b.name for b in rig.data.bones]; bi = {b: k for k, b in enumerate(bones)}; gi = {g.index: bi.get(g.name) for g in body.vertex_groups}
+    Wt = np.zeros((n, len(bones)), np.float32)
+    for v in body.data.vertices[:n]:
+        for g in v.groups:
+            if gi.get(g.group) is not None: Wt[v.index, gi[g.group]] = g.weight
+    Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-6)
+    polys = [tuple(q.vertices) for q in body.data.polygons if max(q.vertices) < n]
+    tri = np.array([(q[0], q[k], q[k + 1]) for q in polys for k in range(1, len(q) - 1)])
+    edges = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), 1), axis=0)
+    H = lambda b: np.array(rig.matrix_world @ rig.data.bones[b].head_local)
+    pel, cue, mus = H('pelvis'), H('neck_01'), H('thigh_l')
+    col = lambda pref: sum(Wt[:, k] for b, k in bi.items() if b.startswith(pref))
+    brazo = col('upperarm') + col('lowerarm') + col('hand') + sum(col(p) for p in ('thumb', 'index', 'middle', 'ring', 'pinky')); cuello = col('neck') + col('head')
+    suave = lambda a: _laplace(np.repeat(a[:, None], 3, 1).astype(np.float64), edges, 6)[:, 0]
+    x, y, z = V.T
+    pico = np.where(y < cue[1], cue[2] - 0.085 + 1.15 * np.abs(x) - z, 1.0)          # (delante, el cuello en V)
+    f = np.minimum.reduce([(0.42 - suave(brazo)) * 0.12, (0.42 - suave(cuello)) * 0.12, pico, z - (mus[2] - 0.30)])
+    # la prenda: la piel de esa zona, alisada y separada
+    A, B, C_ = V[tri[:, 0]], V[tri[:, 1]], V[tri[:, 2]]; fn = np.cross(B - A, C_ - A); N = np.zeros_like(V)
+    for k in range(3): np.add.at(N, tri[:, k], fn)
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    Q = _laplace((V + N * 0.007).astype(np.float64), edges, 5)
+    hol = ((Q - V) * N).sum(1); Q += N * np.maximum(0, 0.005 - hol)[:, None]
+    P, F, E = _recorta(Q, tri, f, Wt)
+    if f.max() <= 0: raise RuntimeError('uniforme vacío')
+    z0, z1 = mus[2] - 0.17, P[:, 2].max(); yc = float(np.median(P[np.abs(P[:, 2] - (pel[2] + 0.2)) < 0.05][:, 1]))
+    def pon(name, P, F, E, uv, mat, smooth=True):
+        me = bpy.data.meshes.new(name); me.from_pydata([tuple(q) for q in P], [], [tuple(int(i) for i in t) for t in F]); me.update()
+        o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.materials.append(mat)
+        if uv is not None:
+            l = me.uv_layers.new(name='UVMap')
+            for q in me.polygons:
+                c = np.array([uv[i] for i in q.vertices], float)
+                if name.startswith('uniforme') and c[:, 0].max() - c[:, 0].min() > 0.5: c[c[:, 0] < 0.5, 0] += 1.0     # (la costura, detrás)
+                for li, t in zip(q.loop_indices, c): l.data[li].uv = t
+        for q in me.polygons: q.use_smooth = smooth
+        gr = {b: o.vertex_groups.new(name=b) for b in bones}
+        for i, w in enumerate(E):
+            for k in np.nonzero(w > 1e-3)[0]: gr[bones[k]].add([i], float(w[k]), 'REPLACE')
+        _attach(o, rig); return o
+    img = lambda f_: bpy.data.images.load(os.path.join(ROOT, 'tools/animador', f_))
+    tela = _mat('uniforme_tela', tex=img('uniforme.png')); oro = _mat('uniforme_cinta', color=(0.83, 0.62, 0.17))
+    uv = np.stack([0.5 + np.arctan2(P[:, 0], -(P[:, 1] - yc)) / (2 * np.pi), (P[:, 2] - z0) / (z1 - z0)], 1)
+    pon('uniforme', P, F, E, uv, tela)
+    # vivos dorados en los bordes: un tubo fino que sigue cada borde
+    cnt = {}
+    for t in F:
+        for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): cnt[(a, b)] = 1
+    sig = {}
+    for a, b in cnt:
+        if (b, a) not in cnt: sig[a] = b
+    TP, TF, TE = [], [], []; vistos = set()
+    for ini in list(sig):
+        if ini in vistos: continue
+        lz = [ini]; vistos.add(ini)
+        while sig.get(lz[-1]) is not None and sig[lz[-1]] not in vistos: lz.append(sig[lz[-1]]); vistos.add(lz[-1])
+        if len(lz) < 12: continue
+        L = P[lz].copy()
+        for _ in range(8): L = 0.5 * L + 0.25 * (np.roll(L, 1, 0) + np.roll(L, -1, 0))
+        T = np.roll(L, -1, 0) - np.roll(L, 1, 0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9); c = L - np.array([0, yc, 0]); c[:, 2] = 0
+        O = c - (c * T).sum(1, keepdims=True) * T; O /= np.maximum(np.linalg.norm(O, axis=1, keepdims=True), 1e-9); S_ = np.cross(T, O); b0 = len(TP); m = 8
+        for i in range(len(L)):
+            for k in range(m):
+                a = 2 * np.pi * k / m; TP.append(L[i] + O[i] * (0.002 + 0.0045 * np.cos(a)) + S_[i] * 0.009 * np.sin(a)); TE.append(E[lz[i]])
+        for i in range(len(L)):
+            j = (i + 1) % len(L)
+            for k in range(m): q = (k + 1) % m; TF.append((b0 + i * m + k, b0 + i * m + q, b0 + j * m + q, b0 + j * m + k))
+    pon('uniforme_vivos', TP, TF, TE, None, oro)
+    # falda plisada: de la cintura a medio muslo; sigue el contorno del cuerpo y se abre hacia abajo
+    zc, largo, np_, sub, fil = pel[2] + 0.075, 0.43, 26, 6, 10; ang = np.linspace(0, 2 * np.pi, np_ * sub, endpoint=False)
+    th = np.arctan2(P[:, 0], -(P[:, 1] - yc)); rad = np.hypot(P[:, 0], P[:, 1] - yc)
+    def radio(zz):
+        r = np.zeros(len(ang))
+        for i, a in enumerate(ang):
+            d = np.abs((th - a + np.pi) % (2 * np.pi) - np.pi); m = (d < 0.2) & (np.abs(P[:, 2] - zz) < 0.03); r[i] = rad[m].max() if m.any() else np.nan
+        r = np.where(np.isnan(r), np.nanmean(r), r)
+        for _ in range(12): r = 0.5 * r + 0.25 * (np.roll(r, 1) + np.roll(r, -1))
+        return r
+    RR = []; prev = None
+    for j in range(fil + 1):
+        t = j / fil; r = radio(zc - min(largo * t, 0.2)) + 0.010; r = r if prev is None else np.maximum(r, prev + 0.012); prev = r; RR.append(r)
+    SP, SE, SU, SF = [], [], [], []
+    k_p, k_l, k_r = bi['pelvis'], bi['thigh_l'], bi['thigh_r']
+    for j in range(fil + 1):
+        t = j / fil
+        for i in range(len(ang) + 1):
+            a = ang[i % len(ang)]; fr = (i % sub) / sub; hon = (0.0 if fr < 0.68 else -1.0) * (0.004 + 0.02 * t) + 0.006 * t * (fr / 0.68 if fr < 0.68 else 0)
+            r = RR[j][i % len(ang)] + hon; SP.append((np.sin(a) * r, yc - np.cos(a) * r, zc - largo * t)); SU.append((i / sub, 1 - t))
+            w = np.zeros(len(bones)); mu = 0.85 * t ** 0.6; lado = 0.5 + 0.5 * np.tanh(np.sin(a) * 2.5); w[k_p] = 1 - mu; w[k_l] = mu * lado; w[k_r] = mu * (1 - lado); SE.append(w)
+    m = len(ang) + 1
+    for j in range(fil):
+        for i in range(m - 1): q = (j * m + i, (j + 1) * m + i, (j + 1) * m + i + 1, j * m + i + 1); SF.append(q)
+    pon('uniforme_falda', SP, SF, SE, SU, _mat('uniforme_falda', tex=img('falda.png')))
+    pon('uniforme_forro', (np.array(SP) - [0, yc, 0]) * [0.985, 0.985, 1] + [0, yc, 0], [q[::-1] for q in SF], SE, None, _mat('uniforme_forro', color=(0.25, 0.05, 0.1)))
+    cw = np.array(SP[:m - 1]); BP, BF, BE = [], [], []              # la cinturilla
+    for dz, k in ((0.018, 1.006), (0.018, 1.03), (-0.012, 1.035), (-0.012, 1.01)):
+        for q in cw: BP.append(((q[0]) * k, yc + (q[1] - yc) * k, q[2] + dz)); BE.append(SE[0])
+    for j in range(3):
+        for i in range(m - 1): i2 = (i + 1) % (m - 1); BF.append((j * (m - 1) + i, (j + 1) * (m - 1) + i, (j + 1) * (m - 1) + i2, j * (m - 1) + i2))
+    pon('uniforme_cinturilla', BP, BF, BE, None, oro)
+    # el lazo, en lo alto de la cabeza
+    cab = V[Wt[:, bi['head']] > 0.6]; alto = cab[:, 2].max(); cen = np.array([0, cab[cab[:, 2] > alto - 0.03][:, 1].mean() - 0.035, alto + 0.022]); wh = np.zeros(len(bones)); wh[bi['head']] = 1
+    LP, LF, LO = [], [], []
+    def cinta(pts, anchos, oro_):
+        b = len(LP); pts = np.array(pts, float); k = 6
+        for i, (p_, an) in enumerate(zip(pts, anchos)):
+            for j in range(k + 1): s_ = j / k * 2 - 1; LP.append(cen + p_ + np.array([0, -0.004 * (1 - s_ * s_), s_ * an])); LO.append(0)
+        for i in range(len(pts) - 1):
+            for j in range(k): LF.append(((b + i * (k + 1) + j, b + (i + 1) * (k + 1) + j, b + (i + 1) * (k + 1) + j + 1, b + i * (k + 1) + j + 1), oro_ or j in (0, k - 1)))
+    for s_ in (-1, 1):
+        tt = np.linspace(0, 1, 15); lazo = [(s_ * 0.125 * np.sin(np.pi * t) ** 0.8, -0.03 * np.sin(2 * np.pi * t), 0.03 * np.sin(np.pi * t)) for t in tt]
+        cinta(lazo, [0.014 + 0.034 * np.sin(np.pi * t) for t in tt], False)
+        cinta([(s_ * (0.01 + 0.085 * t), 0.012 + 0.01 * np.sin(4 * t), -0.055 * t * t) for t in np.linspace(0, 1, 7)], [0.012 + 0.012 * t for t in np.linspace(0, 1, 7)], False)
+    cinta([(0.02 * np.sin(a), -0.02 * np.cos(a), 0) for a in np.linspace(0, 2 * np.pi, 13)], [0.02] * 13, True)
+    for nom, sel, mt in (('lazo_granate', False, _mat('lazo_granate', color=(0.40, 0.08, 0.15), rough=0.5)), ('lazo_oro', True, _mat('lazo_oro', color=(0.83, 0.62, 0.17), rough=0.5))):
+        fs = [q for q, o_ in LF if o_ == sel]; fs = fs + [q[::-1] for q in fs]; nl = len(LP)   # (por las dos caras)
+        fs = [q if i < len(fs) // 2 else tuple(a + nl for a in q) for i, q in enumerate(fs)]; pon(nom, LP + LP, fs, [wh] * (2 * nl), None, mt)
+    # fuera la piel que queda tapada (con margen)
+    import bmesh
+    tapa = f > 0.012; bm = bmesh.new(); bm.from_mesh(body.data)
+    quita = [q for q in bm.faces if all(v.index < n and tapa[v.index] for v in q.verts)]
+    print('UNIFORME: %d caras de tela; %d de piel tapadas, fuera' % (len(F), len(quita))); bmesh.ops.delete(bm, geom=quita, context='FACES_ONLY'); bm.to_mesh(body.data); bm.free()
+
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.images, bpy.data.armatures):
@@ -2701,7 +2854,8 @@ for CUR in (WHICH or list(C)):
     if d.get('quiff'): make_quiff(body, rig, d['quiff'])
     if d.get('fluff'): make_fluff(body, rig, d['fluff'])       # melena corta generada (Pilar)
     if d.get('glasses'): make_glasses(body, rig, d['glasses'])
-    if not os.environ.get('NOHOODIE'): make_hoodie(body, rig, dict(HOODIE, **d.get('hoodie', {})))      # hoodie: ajustes propios del jugador
+    if d.get('uniforme'): make_uniform(body, rig, d['uniforme'])
+    elif not os.environ.get('NOHOODIE'): make_hoodie(body, rig, dict(HOODIE, **d.get('hoodie', {})))      # hoodie: ajustes propios del jugador
     path = os.path.join(OUT, CUR + '.glb')
     gestos = None if os.environ.get('NOGESTOS') else gestos_de(body)
     cara = None if os.environ.get('NOCARA') else cara_detalle(body)

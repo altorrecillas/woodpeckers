@@ -3,6 +3,7 @@
 ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld } from './world.js?v=6';
+import { creaAnimador, OJO } from './animador.js?v=1';
 import { CHARS, loadCharacter, makePortraits } from './characters.js?v=7';   // (?v=: como el de i18n.js, más abajo)
 import { COURT, R_B, R_J, predict, solvePower, stepBalls, isMoving, releasePoint, seeded, STEP } from './physics.js?v=2';   // (el mismo ?v= en world.js: un solo módulo)
 import { Audio } from './audio.js';
@@ -981,6 +982,7 @@ function benchReact(grade, mine = false) {
     if (c.seated) plan.push({ c, w: act[0] });   // (la toma del banco enfoca a los sentados)
     later(rnd(0, 500), () => { if (c.seated || c.afoot) act[1](); });
   }
+  if ((grade === 'great' || grade === 'good') && balconCut(grade === 'great' ? 4000 : 2900)) return;   // (los buenos puntos se celebran en el balcón)
   if (!portrait() || !plan.length) return;
   if (G.mode !== 'reto' && G.left.p + G.left.c === 0) return;   // (la última bola de la melé: el banco sale enseguida, al medir)
   const big = grade === 'great' || grade === 'awful';
@@ -1026,6 +1028,29 @@ function benchCut(pick, ms, at = 150) {
       if (BS.back !== me) return;
       BS.back = null;
       if (G.run === run && cam.tLook.equals(fr.look)) camCut(me.pos, me.look, me.fov);
+    }, Math.max(0, end - performance.now()));
+  });
+  return BS.hold;
+}
+/* El animador del balcón (animador.js): en los buenos puntos la cámara se va al bloque de la derecha y se acerca hasta él, que
+   baila con los pompones; luego vuelve a donde estaba. Se carga después de la portada, sin hacer esperar a nadie: si aún no
+   ha llegado (o el móvil pide menos movimiento), lo celebra el banco, como antes. Mismas reglas que benchCut (BS). */
+let ANIM = null, animListo = null;
+function balconCut(ms, at = 250) {
+  if (!ANIM || reduceMotion) return 0;
+  const run = G.run, end = performance.now() + at + ms;
+  BS.hold = at + ms; BS.until = end + 80; BS.last = G.throwN;
+  later(at, () => {
+    const me = BS.back = { pos: cam.tPos.clone(), look: cam.tLook.clone(), fov: cam.fov }, c = ANIM.centro(), r = innerWidth / innerHeight;
+    ANIM.sale();
+    const lejos = c.clone(); lejos.y -= 2.2;   // (más abierto o más alto asoma el borde de la panorámica)
+    camCut(OJO, lejos, r < 0.85 ? 26 : 22);
+    camTo(OJO, c, 1.5, clamp(THREE.MathUtils.radToDeg(2 * Math.atan(1.3 / r / 18.8)), 10, 17));
+    setTimeout(() => {
+      ANIM.quita();
+      if (BS.back !== me) return;
+      BS.back = null;
+      if (G.run === run && cam.tLook.equals(c)) camCut(me.pos, me.look, me.fov);
     }, Math.max(0, end - performance.now()));
   });
   return BS.hold;
@@ -1584,6 +1609,7 @@ function tick(dt) {
   const sdt = dt * timeScale;
 
   for (const id in CH) if (CH[id].root.visible) CH[id].rig.update(sdt);
+  if (ANIM && ANIM.activo) ANIM.update(dt);
   feetBlobs();
   if (G.hand) { G.hand.ch.root.updateMatrixWorld(true); G.hand.ch.j.gripR.getWorldPosition(_v); G.hand.ball.pos.copy(_v); }
 
@@ -2047,7 +2073,7 @@ function leaveOnline() {
 }
 /* La versión del juego, abajo a la derecha. Se sube con cada mejora que se publica (0.33 → 0.34…). Es la única:
    también la del modo en red (dos móviles con versiones distintas no juegan entre sí: se les pide que actualicen). */
-const VERSION = '0.36';
+const VERSION = '0.37';
 ponVersion(VERSION);
 { const v = document.createElement('p'); v.className = 'p3d-version'; v.textContent = 'v' + VERSION; document.body.appendChild(v); }
 // el escudo de arriba (y el nombre, a su lado): a la pantalla principal del juego. Con una partida a medias pregunta antes,
@@ -2115,6 +2141,7 @@ async function init() {
   $('#p3dLoading') && $('#p3dLoading').remove();
   G.phase = 'title';
   screenTitle();
+  animListo = new Promise((r) => setTimeout(r, 1500)).then(() => creaAnimador(scene, mobile)).then((a) => { a.g.visible = true; renderer.compile(scene, camera); a.g.visible = false; ANIM = a; }).catch((e) => console.warn('animador:', e));
   // el QR de «Juntos» es un enlace al juego con ?unirse=<código>: leído con la cámara de fotos, abre el juego y entra
   // en esa partida (se quita de la dirección, para que al recargar no vuelva a entrar)
   // ?instalar=1 (el botón «Instalar el juego» de la página del equipo): el panel de instalar, de entrada
@@ -2140,7 +2167,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
       const sw = reg.active || reg.waiting || reg.installing;
       if (!sw) return;
       if (sw.state !== 'activated') await new Promise((ok) => { const f = () => { if (sw.state === 'activated' || sw.state === 'redundant') ok(); }; sw.addEventListener('statechange', f); f(); });
-      await Promise.resolve(cargado).catch(() => {});   // (con todo descargado: lo que aún venía de camino se quedaba fuera de la lista)
+      await Promise.resolve(cargado).catch(() => {}); await animListo;   // (con todo descargado: lo que aún venía de camino se quedaba fuera de la lista)
       const urls = [location.href, ...performance.getEntriesByType('resource').map((e) => e.name)];
       (reg.active || sw).postMessage({ guarda: urls });
     }).catch(() => {});
@@ -2148,4 +2175,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1
 }
 
 // gancho para pruebas automáticas
-window.__p3d = { G, CH, ON, tick, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, benchCut, BS, sienta: (id, i) => seat(CH[id], BENCH_SEATS[i]), pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Retos, Liga };
+window.__p3d = { get ANIM() { return ANIM; }, balconCut, benchReact, G, CH, ON, tick, camera, cam, TCAM, touch, touchStop, playerThrow, perf: () => ({ dprCap, wake: !!wakeLock }), advance: (s) => { for (let i = 0; i < s * 60; i++) tick(1 / 60); renderer.render(scene, camera); }, startMatch, selectChar, pickChar, throwBall: (t, a, p) => throwBall('p', t, a, p), launch, setType, screenSelect, screenSetup, screenTwo, toOnline, leaveOnline, bestOf, install, render: () => renderer.render(scene, camera), benchReact, benchCut, BS, sienta: (id, i) => seat(CH[id], BENCH_SEATS[i]), pausa: (fn) => { pausa = fn; }, parado: () => pausa === true, retoIntro, startReto, retoEnd, screenEnd, screenTitle, RETO, Retos, Liga };
